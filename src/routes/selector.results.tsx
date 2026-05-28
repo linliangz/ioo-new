@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Badge, ManualReviewBadge } from "@/components/site/Badges";
 import { getProductSeries, submitWorkflow } from "@/lib/ioo-api";
+import { safeDescription } from "@/lib/ioo-format";
 
 export const Route = createFileRoute("/selector/results")({
   head: () => ({
@@ -116,7 +117,7 @@ function ResultsPage() {
                     </div>
                     <div className="mt-1 text-sm font-semibold text-navy">{s.public_name}</div>
                     <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                      {s.description_public ?? "—"}
+                      {safeDescription(s.description_public)}
                     </p>
                   </Link>
                 ))}

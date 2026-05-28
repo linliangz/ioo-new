@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Badge } from "@/components/site/Badges";
 import { getProductSeries } from "@/lib/ioo-api";
+import { safeDescription } from "@/lib/ioo-format";
 
 export const Route = createFileRoute("/lighting")({
   head: () => ({
@@ -59,7 +60,7 @@ function LightingPage() {
                       </div>
                       <div className="mt-1 font-semibold text-navy">{s.public_name}</div>
                       <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
-                        {s.description_public ?? "—"}
+                        {safeDescription(s.description_public)}
                       </p>
                     </Link>
                   ))}

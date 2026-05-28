@@ -5,6 +5,7 @@ import { Search } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Badge } from "@/components/site/Badges";
 import { getProductSeries } from "@/lib/ioo-api";
+import { formatGeometry, safeDescription, sanitizeText } from "@/lib/ioo-format";
 
 export const Route = createFileRoute("/products/")({
   head: () => ({
@@ -83,8 +84,20 @@ function ProductsPage() {
             onChange={setIllum}
             options={illumOpts}
           />
-          <FilterGroup label="Geometry" value={geom} onChange={setGeom} options={geomOpts} />
-          <FilterGroup label="Application" value={app} onChange={setApp} options={appOpts} />
+          <FilterGroup
+            label="Geometry"
+            value={geom}
+            onChange={setGeom}
+            options={geomOpts}
+            formatLabel={formatGeometry}
+          />
+          <FilterGroup
+            label="Application"
+            value={app}
+            onChange={setApp}
+            options={appOpts}
+            formatLabel={(o) => sanitizeText(o) || o}
+          />
           <button
             onClick={() => {
               setQ("");
@@ -119,14 +132,18 @@ function ProductsPage() {
                 </div>
                 <h3 className="mt-2 text-sm font-semibold text-navy">{s.public_name}</h3>
                 <p className="mt-1 line-clamp-3 flex-1 text-sm text-muted-foreground">
-                  {s.description_public ?? "—"}
+                  {safeDescription(s.description_public)}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-1">
-                  {(s.application_tags ?? []).slice(0, 3).map((t) => (
-                    <Badge key={t} tone="muted">
-                      {t}
-                    </Badge>
-                  ))}
+                  {(s.application_tags ?? [])
+                    .map((t) => sanitizeText(t))
+                    .filter((t) => t.length > 0)
+                    .slice(0, 3)
+                    .map((t) => (
+                      <Badge key={t} tone="muted">
+                        {t}
+                      </Badge>
+                    ))}
                 </div>
                 <div className="mt-4 flex items-center gap-2 border-t border-border pt-3">
                   <Link
@@ -163,11 +180,13 @@ function FilterGroup({
   value,
   onChange,
   options,
+  formatLabel,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   options: string[];
+  formatLabel?: (v: string) => string;
 }) {
   return (
     <div>
@@ -190,10 +209,11 @@ function FilterGroup({
               checked={value === o}
               onChange={() => onChange(o)}
             />
-            <span>{o}</span>
+            <span>{formatLabel ? formatLabel(o) : o}</span>
           </label>
         ))}
       </div>
     </div>
   );
 }
+

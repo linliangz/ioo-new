@@ -27,7 +27,18 @@ export interface ProductSeries {
 export interface ProductModel {
   public_model_number: string;
   series_id?: string;
-  attributes: Record<string, string | number | null>;
+  voltage_v?: number | string | null;
+  power_w_min?: number | string | null;
+  power_w_max?: number | string | null;
+  current_ma_min?: number | string | null;
+  current_ma_max?: number | string | null;
+  outer_dim_a_mm?: number | string | null;
+  outer_dim_b_mm?: number | string | null;
+  inner_dim_c_mm?: number | string | null;
+  weight_g?: number | string | null;
+  available_colors?: string[] | null;
+  // Legacy/optional fallback for older shape
+  attributes?: Record<string, string | number | null>;
 }
 
 export interface ApplicationNote {
@@ -176,6 +187,7 @@ export async function getProductBySlug(slug: string): Promise<ProductSeries | nu
       .eq("slug", slug)
       .maybeSingle();
     if (data) return data as ProductSeries;
+    return null;
   }
   if (backendEnabled) {
     try {
