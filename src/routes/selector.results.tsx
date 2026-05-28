@@ -45,9 +45,10 @@ function ResultsPage() {
   // Submit session to backend (manual review only)
   useEffect(() => {
     if (state) {
-      submitWorkflow("selector/sessions", state).then((r) => setSubmitted(r.mode));
+      submitWorkflow("selector/sessions", { ...state }).then((r) => setSubmitted(r.mode));
     }
   }, [state]);
+
 
   const { candidates, missing, summary, approach, confidence } = useMemo(() => {
     if (!state)
