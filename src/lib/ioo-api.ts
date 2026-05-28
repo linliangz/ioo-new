@@ -11,6 +11,7 @@ export const backendEnabled = Boolean(apiBase);
 export { supabaseEnabled };
 
 export interface ProductSeries {
+  id?: string;
   slug: string;
   public_series_code: string;
   public_name: string;
@@ -20,11 +21,12 @@ export interface ProductSeries {
   application_tags: string[] | null;
   color_wavelength?: string | null;
   voltage?: string | null;
+  priority_tier?: number | null;
 }
 
 export interface ProductModel {
   public_model_number: string;
-  series_slug: string;
+  series_id?: string;
   attributes: Record<string, string | number | null>;
 }
 
@@ -151,8 +153,9 @@ export async function getProductSeries(): Promise<ProductSeries[]> {
     const { data, error } = await supabase
       .from("public_product_series")
       .select("*")
+      .order("priority_tier", { ascending: true, nullsFirst: false })
       .order("public_name", { ascending: true });
-    if (!error && data) return data as ProductSeries[];
+    if (!error && data && data.length > 0) return data as ProductSeries[];
   }
   if (backendEnabled) {
     try {
@@ -185,12 +188,13 @@ export async function getProductBySlug(slug: string): Promise<ProductSeries | nu
   return PLACEHOLDER_SERIES.find((p) => p.slug === slug) ?? null;
 }
 
-export async function getProductModels(seriesSlug: string): Promise<ProductModel[]> {
+export async function getProductModels(seriesId: string | undefined): Promise<ProductModel[]> {
+  if (!seriesId) return [];
   if (supabaseEnabled && supabase) {
     const { data } = await supabase
       .from("public_product_models")
       .select("*")
-      .eq("series_slug", seriesSlug);
+      .eq("series_id", seriesId);
     if (data) return data as ProductModel[];
   }
   return [];

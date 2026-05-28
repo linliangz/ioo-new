@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Lightbulb, FileText, Users } from "lucide-react";
 import { getProductSeries, getApplications } from "@/lib/ioo-api";
-import { EnvStatus } from "@/components/site/EnvStatus";
 import { Badge } from "@/components/site/Badges";
 
 export const Route = createFileRoute("/")({
@@ -59,12 +58,9 @@ function HomePage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-6 lg:px-6">
-        <EnvStatus />
-      </div>
-
       {/* Product family navigation */}
-      <section className="mx-auto max-w-7xl px-4 pb-10 lg:px-6">
+      <section className="mx-auto max-w-7xl px-4 pt-10 pb-10 lg:px-6">
+
         <SectionHeader
           title="Lighting Families"
           subtitle="Geometries supported in the IOO catalog."
