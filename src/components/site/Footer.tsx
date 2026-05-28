@@ -5,7 +5,7 @@ export function Footer() {
     <footer className="mt-16 border-t border-border bg-surface">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 lg:grid-cols-4 lg:px-6">
         <div>
-          <div className="text-base font-bold text-navy">IOO</div>
+          <div className="text-base font-bold text-amber">IOO</div>
           <div className="text-xs uppercase tracking-wider text-muted-foreground">
             Industrial Optics Online
           </div>
