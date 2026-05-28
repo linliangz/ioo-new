@@ -5,7 +5,8 @@ import { Search } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Badge } from "@/components/site/Badges";
 import { getProductSeries } from "@/lib/ioo-api";
-
+import { getProductSeries } from "@/lib/ioo-api";
+import { formatGeometry, safeDescription, sanitizeText } from "@/lib/ioo-format";
 export const Route = createFileRoute("/products/")({
   head: () => ({
     meta: [
