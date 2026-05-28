@@ -23,6 +23,7 @@ import { Route as ProductsIndexRouteImport } from './routes/products.index'
 import { Route as SelectorResultsRouteImport } from './routes/selector.results'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
 import { Route as ApplicationsSlugRouteImport } from './routes/applications.$slug'
+import { Route as AdminStatusRouteImport } from './routes/admin.status'
 
 const SelectorRoute = SelectorRouteImport.update({
   id: '/selector',
@@ -85,14 +86,19 @@ const SelectorResultsRoute = SelectorResultsRouteImport.update({
   getParentRoute: () => SelectorRoute,
 } as any)
 const ProductsSlugRoute = ProductsSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => ProductsRoute,
+  id: '/products/$slug',
+  path: '/products/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApplicationsSlugRoute = ApplicationsSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => ApplicationsRoute,
+} as any)
+const AdminStatusRoute = AdminStatusRouteImport.update({
+  id: '/admin/status',
+  path: '/admin/status',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/quote': typeof QuoteRoute
   '/resources': typeof ResourcesRoute
   '/selector': typeof SelectorRouteWithChildren
+  '/admin/status': typeof AdminStatusRoute
   '/applications/$slug': typeof ApplicationsSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/selector/results': typeof SelectorResultsRoute
@@ -122,6 +129,7 @@ export interface FileRoutesByTo {
   '/quote': typeof QuoteRoute
   '/resources': typeof ResourcesRoute
   '/selector': typeof SelectorRouteWithChildren
+  '/admin/status': typeof AdminStatusRoute
   '/applications/$slug': typeof ApplicationsSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/selector/results': typeof SelectorResultsRoute
@@ -139,6 +147,7 @@ export interface FileRoutesById {
   '/quote': typeof QuoteRoute
   '/resources': typeof ResourcesRoute
   '/selector': typeof SelectorRouteWithChildren
+  '/admin/status': typeof AdminStatusRoute
   '/applications/$slug': typeof ApplicationsSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/selector/results': typeof SelectorResultsRoute
@@ -157,6 +166,7 @@ export interface FileRouteTypes {
     | '/quote'
     | '/resources'
     | '/selector'
+    | '/admin/status'
     | '/applications/$slug'
     | '/products/$slug'
     | '/selector/results'
@@ -173,6 +183,7 @@ export interface FileRouteTypes {
     | '/quote'
     | '/resources'
     | '/selector'
+    | '/admin/status'
     | '/applications/$slug'
     | '/products/$slug'
     | '/selector/results'
@@ -189,6 +200,7 @@ export interface FileRouteTypes {
     | '/quote'
     | '/resources'
     | '/selector'
+    | '/admin/status'
     | '/applications/$slug'
     | '/products/$slug'
     | '/selector/results'
@@ -206,6 +218,8 @@ export interface RootRouteChildren {
   QuoteRoute: typeof QuoteRoute
   ResourcesRoute: typeof ResourcesRoute
   SelectorRoute: typeof SelectorRouteWithChildren
+  AdminStatusRoute: typeof AdminStatusRoute
+  ProductsSlugRoute: typeof ProductsSlugRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
 }
 
@@ -297,10 +311,10 @@ declare module '@tanstack/react-router' {
     }
     '/products/$slug': {
       id: '/products/$slug'
-      path: '/$slug'
+      path: '/products/$slug'
       fullPath: '/products/$slug'
       preLoaderRoute: typeof ProductsSlugRouteImport
-      parentRoute: typeof ProductsRoute
+      parentRoute: typeof rootRouteImport
     }
     '/applications/$slug': {
       id: '/applications/$slug'
@@ -308,6 +322,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/applications/$slug'
       preLoaderRoute: typeof ApplicationsSlugRouteImport
       parentRoute: typeof ApplicationsRoute
+    }
+    '/admin/status': {
+      id: '/admin/status'
+      path: '/admin/status'
+      fullPath: '/admin/status'
+      preLoaderRoute: typeof AdminStatusRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -347,6 +368,8 @@ const rootRouteChildren: RootRouteChildren = {
   QuoteRoute: QuoteRoute,
   ResourcesRoute: ResourcesRoute,
   SelectorRoute: SelectorRouteWithChildren,
+  AdminStatusRoute: AdminStatusRoute,
+  ProductsSlugRoute: ProductsSlugRoute,
   ProductsIndexRoute: ProductsIndexRoute,
 }
 export const routeTree = rootRouteImport
