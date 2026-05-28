@@ -175,11 +175,13 @@ function FilterGroup({
   value,
   onChange,
   options,
+  formatLabel,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   options: string[];
+  formatLabel?: (v: string) => string;
 }) {
   return (
     <div>
@@ -202,10 +204,11 @@ function FilterGroup({
               checked={value === o}
               onChange={() => onChange(o)}
             />
-            <span>{o}</span>
+            <span>{formatLabel ? formatLabel(o) : o}</span>
           </label>
         ))}
       </div>
     </div>
   );
 }
+
