@@ -19,7 +19,7 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 lg:px-6">
         <Link to="/" className="flex items-baseline gap-2">
-          <span className="text-lg font-bold tracking-tight text-amber">IOO</span>
+          <span className="rounded-md bg-navy px-2 py-0.5 text-lg font-bold tracking-tight text-amber">IOO</span>
           <span className="hidden text-xs uppercase tracking-wider text-muted-foreground sm:inline">
             Industrial Optics Online
           </span>
