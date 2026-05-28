@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Badge } from "@/components/site/Badges";
 import { getProductSeries } from "@/lib/ioo-api";
+import { safeDescription } from "@/lib/ioo-format";
 
 export const Route = createFileRoute("/lighting")({
   head: () => ({
