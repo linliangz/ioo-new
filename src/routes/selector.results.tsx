@@ -1,0 +1,249 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { PageHeader } from "@/components/site/PageHeader";
+import { Badge, ManualReviewBadge } from "@/components/site/Badges";
+import { getProductSeries, submitWorkflow } from "@/lib/ioo-api";
+
+export const Route = createFileRoute("/selector/results")({
+  head: () => ({
+    meta: [
+      { title: "Selector Results | IOO" },
+      {
+        name: "description",
+        content:
+          "Candidate lighting approaches for your inspection application. Manual engineering review required.",
+      },
+    ],
+  }),
+  component: ResultsPage,
+});
+
+interface Stored {
+  part: string;
+  surface: string;
+  inspectionGoal: string;
+  targetFeature: string;
+  fov: string;
+  workingDistance: string;
+  cameraKnown: string;
+  speed: string;
+  environment: string;
+  nextAction: string;
+}
+
+function ResultsPage() {
+  const [state, setState] = useState<Stored | null>(null);
+  const [submitted, setSubmitted] = useState<string | null>(null);
+  const { data: series = [] } = useQuery({ queryKey: ["series"], queryFn: getProductSeries });
+
+  useEffect(() => {
+    const raw = typeof window !== "undefined" ? sessionStorage.getItem("ioo:selector") : null;
+    if (raw) setState(JSON.parse(raw));
+  }, []);
+
+  // Submit session to backend (manual review only)
+  useEffect(() => {
+    if (state) {
+      submitWorkflow("selector/sessions", state).then((r) => setSubmitted(r.mode));
+    }
+  }, [state]);
+
+  const { candidates, missing, summary, approach, confidence } = useMemo(() => {
+    if (!state)
+      return { candidates: [], missing: [], summary: "", approach: "", confidence: "low" as const };
+    return analyze(state, series);
+  }, [state, series]);
+
+  if (!state) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
+        <h1 className="text-2xl font-bold text-navy">No selector session yet</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Open the selector and describe your application.
+        </p>
+        <Link
+          to="/selector"
+          className="mt-6 inline-flex rounded bg-navy px-4 py-2 text-sm font-semibold text-navy-foreground"
+        >
+          Open selector
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <PageHeader
+        eyebrow="Selector Results"
+        title="Candidate Lighting Approach"
+        description="Engineering-assist output. Final selection must be validated by an IOO application engineer."
+        actions={
+          <>
+            <Badge tone={confidence === "high" ? "navy" : confidence === "medium" ? "amber" : "muted"}>
+              Confidence: {confidence}
+            </Badge>
+            <ManualReviewBadge />
+          </>
+        }
+      />
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-3 lg:px-6">
+        <div className="space-y-6 lg:col-span-2">
+          <Card title="Application Summary">
+            <p className="text-sm">{summary}</p>
+          </Card>
+          <Card title="Recommended Lighting Approach">
+            <p className="text-sm">{approach}</p>
+          </Card>
+          <Card title="Candidate IOO Product Families">
+            {candidates.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Not enough information to narrow candidates. Provide more detail in the selector
+                or request an engineering review.
+              </p>
+            ) : (
+              <div className="grid gap-3 md:grid-cols-2">
+                {candidates.map((s) => (
+                  <Link
+                    key={s.slug}
+                    to="/products/$slug"
+                    params={{ slug: s.slug }}
+                    className="rounded border border-border p-3 hover:border-navy"
+                  >
+                    <div className="font-mono text-[11px] text-muted-foreground">
+                      {s.public_series_code}
+                    </div>
+                    <div className="mt-1 text-sm font-semibold text-navy">{s.public_name}</div>
+                    <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                      {s.description_public ?? "—"}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </Card>
+          <Card title="Missing Information">
+            {missing.length === 0 ? (
+              <p className="text-sm text-muted-foreground">All key fields provided.</p>
+            ) : (
+              <ul className="list-disc space-y-1 pl-5 text-sm text-foreground">
+                {missing.map((m) => (
+                  <li key={m}>{m}</li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
+
+        <aside className="space-y-3">
+          <div className="rounded border border-border bg-card p-4">
+            <div className="text-xs font-semibold uppercase tracking-wider text-navy">
+              Next Steps
+            </div>
+            <div className="mt-3 flex flex-col gap-2">
+              <Link to="/quote" className="btn-primary">
+                Request Sample
+              </Link>
+              <Link to="/quote" className="btn-primary">
+                Request Quote
+              </Link>
+              <Link to="/quote" className="btn-secondary">
+                Request Documents
+              </Link>
+              <Link to="/contact" className="btn-secondary">
+                Talk to Application Engineer
+              </Link>
+            </div>
+          </div>
+          <div className="rounded border border-border bg-surface p-3 text-xs text-muted-foreground">
+            Selector session {submitted === "backend" ? "sent to IOO backend (manual review queue)" : "captured locally for prototype review only"}.
+            No pricing, inventory, shipping, warranty, or sample approval is implied.
+          </div>
+        </aside>
+      </div>
+
+      <style>{`
+        .btn-primary { display:inline-block; text-align:center; background:var(--color-navy); color:var(--color-navy-foreground); padding:.5rem .75rem; font-size:.8rem; font-weight:600; border-radius:.375rem; }
+        .btn-primary:hover { background: oklch(from var(--color-navy) calc(l - 0.04) c h); }
+        .btn-secondary { display:inline-block; text-align:center; background:transparent; color:var(--color-navy); padding:.5rem .75rem; font-size:.8rem; font-weight:600; border-radius:.375rem; border:1px solid var(--color-border); }
+        .btn-secondary:hover { background:var(--color-secondary); }
+      `}</style>
+    </div>
+  );
+}
+
+function Card({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded border border-border bg-card">
+      <header className="border-b border-border px-4 py-2.5">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-navy">{title}</h2>
+      </header>
+      <div className="p-4">{children}</div>
+    </section>
+  );
+}
+
+function analyze(
+  s: Stored,
+  series: Awaited<ReturnType<typeof getProductSeries>>,
+) {
+  const missing: string[] = [];
+  if (!s.fov) missing.push("Field of view (mm)");
+  if (!s.workingDistance) missing.push("Working distance (mm)");
+  if (!s.surface) missing.push("Surface / reflectivity");
+  if (!s.environment) missing.push("Environment / IP requirement");
+  if (!s.cameraKnown) missing.push("Camera / lens selection status");
+
+  let approach = "Diffuse front lighting is a reasonable starting point.";
+  const want = new Set<string>();
+
+  if (s.inspectionGoal === "Dimensional measurement") {
+    approach =
+      "Use a collimated red backlight with a telecentric lens for sub-pixel edge measurement. Front lighting is generally avoided.";
+    want.add("Backlight");
+  } else if (s.inspectionGoal === "OCR / code reading") {
+    approach =
+      "Use a diffuse dome (for curved/specular) or coaxial (for flat reflective) light. Red illumination typically maximizes printed contrast.";
+    want.add("Dome");
+    want.add("Coaxial");
+  } else if (s.inspectionGoal === "Defect detection" || s.inspectionGoal === "Surface texture / finish") {
+    approach =
+      "Use a low-angle / dark-field ring to enhance topology and scratches. For high reflectivity, pair with a diffuse fallback.";
+    want.add("Ring");
+    want.add("Dome");
+  } else if (s.inspectionGoal === "Color verification") {
+    approach = "Use a diffuse dome with calibrated white illumination to avoid spectral bias.";
+    want.add("Dome");
+  } else if (s.inspectionGoal === "Presence / absence") {
+    approach =
+      "A backlight or simple bar light is usually sufficient. Choice depends on part transparency.";
+    want.add("Backlight");
+    want.add("Bar");
+  }
+
+  if (s.surface === "Specular / mirror") {
+    approach += " Avoid bright-field; suppress hotspots with diffuse dome or dark-field ring.";
+    want.add("Dome");
+    want.add("Ring");
+  }
+  if (s.speed === "High speed — strobing required") {
+    approach += " Use a strobed high-intensity spot or pulsed bar light.";
+    want.add("Spot");
+    want.add("Bar");
+  }
+
+  const candidates = series
+    .filter((p) => p.illumination_type && want.has(p.illumination_type))
+    .slice(0, 4);
+
+  const confidence: "low" | "medium" | "high" =
+    missing.length === 0 && candidates.length >= 2
+      ? "high"
+      : missing.length <= 2 && candidates.length >= 1
+        ? "medium"
+        : "low";
+
+  const summary = `${s.inspectionGoal || "Inspection"} on ${s.part || "specified part"}. Surface: ${s.surface || "—"}. FOV ${s.fov || "—"} mm, WD ${s.workingDistance || "—"} mm. Environment: ${s.environment || "—"}.`;
+
+  return { candidates, missing, summary, approach, confidence };
+}

@@ -1,0 +1,199 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { Search } from "lucide-react";
+import { PageHeader } from "@/components/site/PageHeader";
+import { Badge } from "@/components/site/Badges";
+import { getProductSeries } from "@/lib/ioo-api";
+
+export const Route = createFileRoute("/products")({
+  head: () => ({
+    meta: [
+      { title: "Product Catalog | IOO — Industrial Optics Online" },
+      {
+        name: "description",
+        content:
+          "Filterable technical catalog of IOO machine vision lighting series — by geometry, illumination type, and application.",
+      },
+    ],
+  }),
+  component: ProductsPage,
+});
+
+function unique<T>(arr: (T | null | undefined)[]): T[] {
+  return [...new Set(arr.filter((x): x is T => Boolean(x)))];
+}
+
+function ProductsPage() {
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["series"],
+    queryFn: getProductSeries,
+  });
+
+  const [q, setQ] = useState("");
+  const [illum, setIllum] = useState<string>("");
+  const [geom, setGeom] = useState<string>("");
+  const [app, setApp] = useState<string>("");
+
+  const illumOpts = useMemo(() => unique(data.map((d) => d.illumination_type)), [data]);
+  const geomOpts = useMemo(() => unique(data.map((d) => d.geometry)), [data]);
+  const appOpts = useMemo(
+    () => unique(data.flatMap((d) => d.application_tags ?? [])),
+    [data],
+  );
+
+  const filtered = data.filter((s) => {
+    if (illum && s.illumination_type !== illum) return false;
+    if (geom && s.geometry !== geom) return false;
+    if (app && !(s.application_tags ?? []).includes(app)) return false;
+    if (q) {
+      const blob = `${s.public_name} ${s.public_series_code} ${s.description_public ?? ""}`.toLowerCase();
+      if (!blob.includes(q.toLowerCase())) return false;
+    }
+    return true;
+  });
+
+  return (
+    <div>
+      <PageHeader
+        eyebrow="Catalog"
+        title="Product Catalog"
+        description="Filter by lighting family, geometry, and application. All recommendations require manual engineering review before deployment."
+      />
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[260px_1fr] lg:px-6">
+        {/* Filters */}
+        <aside className="space-y-5">
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-navy">
+              Search
+            </label>
+            <div className="relative mt-1">
+              <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Series, code, keyword…"
+                className="w-full rounded border border-input bg-background py-1.5 pl-8 pr-2 text-sm focus:border-navy focus:outline-none"
+              />
+            </div>
+          </div>
+          <FilterGroup
+            label="Illumination Type"
+            value={illum}
+            onChange={setIllum}
+            options={illumOpts}
+          />
+          <FilterGroup label="Geometry" value={geom} onChange={setGeom} options={geomOpts} />
+          <FilterGroup label="Application" value={app} onChange={setApp} options={appOpts} />
+          <button
+            onClick={() => {
+              setQ("");
+              setIllum("");
+              setGeom("");
+              setApp("");
+            }}
+            className="text-xs font-semibold uppercase tracking-wider text-amber hover:underline"
+          >
+            Clear filters
+          </button>
+        </aside>
+
+        {/* Results */}
+        <div>
+          <div className="mb-3 text-xs text-muted-foreground">
+            {isLoading ? "Loading…" : `${filtered.length} series`}
+          </div>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {filtered.map((s) => (
+              <article
+                key={s.slug}
+                className="flex flex-col rounded border border-border bg-card p-4"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    {s.public_series_code}
+                  </span>
+                  {s.illumination_type ? (
+                    <Badge tone="default">{s.illumination_type}</Badge>
+                  ) : null}
+                </div>
+                <h3 className="mt-2 text-sm font-semibold text-navy">{s.public_name}</h3>
+                <p className="mt-1 line-clamp-3 flex-1 text-sm text-muted-foreground">
+                  {s.description_public ?? "—"}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-1">
+                  {(s.application_tags ?? []).slice(0, 3).map((t) => (
+                    <Badge key={t} tone="muted">
+                      {t}
+                    </Badge>
+                  ))}
+                </div>
+                <div className="mt-4 flex items-center gap-2 border-t border-border pt-3">
+                  <Link
+                    to="/products/$slug"
+                    params={{ slug: s.slug }}
+                    className="flex-1 rounded border border-navy px-3 py-1.5 text-center text-xs font-semibold text-navy hover:bg-navy hover:text-navy-foreground"
+                  >
+                    View Details
+                  </Link>
+                  <Link
+                    to="/quote"
+                    search={{ ref: s.public_series_code }}
+                    className="flex-1 rounded bg-navy px-3 py-1.5 text-center text-xs font-semibold text-navy-foreground hover:bg-navy/90"
+                  >
+                    Request Quote
+                  </Link>
+                </div>
+              </article>
+            ))}
+            {!isLoading && filtered.length === 0 ? (
+              <div className="col-span-full rounded border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                No series match the current filters.
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FilterGroup({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: string[];
+}) {
+  return (
+    <div>
+      <div className="text-xs font-semibold uppercase tracking-wider text-navy">{label}</div>
+      <div className="mt-1 flex flex-col gap-1">
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="radio"
+            name={label}
+            checked={value === ""}
+            onChange={() => onChange("")}
+          />
+          <span className="text-muted-foreground">All</span>
+        </label>
+        {options.map((o) => (
+          <label key={o} className="flex items-center gap-2 text-sm">
+            <input
+              type="radio"
+              name={label}
+              checked={value === o}
+              onChange={() => onChange(o)}
+            />
+            <span>{o}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
