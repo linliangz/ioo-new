@@ -84,8 +84,19 @@ function ProductsPage() {
             onChange={setIllum}
             options={illumOpts}
           />
-          <FilterGroup label="Geometry" value={geom} onChange={setGeom} options={geomOpts} />
-          <FilterGroup label="Application" value={app} onChange={setApp} options={appOpts} />
+          <FilterGroup
+            label="Geometry"
+            value={geom}
+            onChange={setGeom}
+            options={geomOpts}
+            formatLabel={formatGeometry}
+          />
+          <FilterGroup
+            label="Application"
+            value={app}
+            onChange={setApp}
+            options={appOpts.map((o) => sanitizeText(o)).filter((o) => o.length > 0)}
+          />
           <button
             onClick={() => {
               setQ("");
