@@ -187,6 +187,7 @@ export async function getProductBySlug(slug: string): Promise<ProductSeries | nu
       .eq("slug", slug)
       .maybeSingle();
     if (data) return data as ProductSeries;
+    return null;
   }
   if (backendEnabled) {
     try {
