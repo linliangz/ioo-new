@@ -154,6 +154,14 @@ export async function getProductSeries(): Promise<ProductSeries[]> {
       .order("public_name", { ascending: true });
     if (!error && data) return data as ProductSeries[];
   }
+  if (backendEnabled) {
+    try {
+      const res = await fetch(`${apiBase}/api/products`);
+      if (res.ok) return (await res.json()) as ProductSeries[];
+    } catch {
+      /* fall through */
+    }
+  }
   return PLACEHOLDER_SERIES;
 }
 
@@ -165,6 +173,14 @@ export async function getProductBySlug(slug: string): Promise<ProductSeries | nu
       .eq("slug", slug)
       .maybeSingle();
     if (data) return data as ProductSeries;
+  }
+  if (backendEnabled) {
+    try {
+      const res = await fetch(`${apiBase}/api/products/${encodeURIComponent(slug)}`);
+      if (res.ok) return (await res.json()) as ProductSeries;
+    } catch {
+      /* fall through */
+    }
   }
   return PLACEHOLDER_SERIES.find((p) => p.slug === slug) ?? null;
 }
