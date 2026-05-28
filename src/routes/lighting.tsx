@@ -62,7 +62,6 @@ function LightingPage() {
                       <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
                         {safeDescription(s.description_public)}
                       </p>
-                      </p>
                     </Link>
                   ))}
                 </div>
