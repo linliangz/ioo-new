@@ -61,8 +61,8 @@ function ProductDetail() {
   const description = safeDescription(product.description_public);
   const geometry = formatGeometry(product.geometry);
   const tags = (product.application_tags ?? [])
-    .map((t) => sanitizeText(t))
-    .filter((t) => t.length > 0);
+    .map((t: string) => sanitizeText(t))
+    .filter((t: string) => t.length > 0);
 
   return (
     <div>
