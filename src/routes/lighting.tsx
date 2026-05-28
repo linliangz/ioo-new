@@ -60,7 +60,8 @@ function LightingPage() {
                       </div>
                       <div className="mt-1 font-semibold text-navy">{s.public_name}</div>
                       <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
-                        {s.description_public ?? "—"}
+                        {safeDescription(s.description_public)}
+                      </p>
                       </p>
                     </Link>
                   ))}
