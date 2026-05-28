@@ -131,14 +131,18 @@ function ProductsPage() {
                 </div>
                 <h3 className="mt-2 text-sm font-semibold text-navy">{s.public_name}</h3>
                 <p className="mt-1 line-clamp-3 flex-1 text-sm text-muted-foreground">
-                  {s.description_public ?? "—"}
+                  {safeDescription(s.description_public)}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-1">
-                  {(s.application_tags ?? []).slice(0, 3).map((t) => (
-                    <Badge key={t} tone="muted">
-                      {t}
-                    </Badge>
-                  ))}
+                  {(s.application_tags ?? [])
+                    .map((t) => sanitizeText(t))
+                    .filter((t) => t.length > 0)
+                    .slice(0, 3)
+                    .map((t) => (
+                      <Badge key={t} tone="muted">
+                        {t}
+                      </Badge>
+                    ))}
                 </div>
                 <div className="mt-4 flex items-center gap-2 border-t border-border pt-3">
                   <Link
