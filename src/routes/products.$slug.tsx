@@ -49,8 +49,8 @@ function dash<T>(v: T | null | undefined): string {
 function ProductDetail() {
   const { product } = Route.useLoaderData();
   const { data: models = [] } = useQuery({
-    queryKey: ["models", product.slug],
-    queryFn: () => getProductModels(product.slug),
+    queryKey: ["models", product.id ?? product.slug],
+    queryFn: () => getProductModels(product.id),
   });
 
   return (
