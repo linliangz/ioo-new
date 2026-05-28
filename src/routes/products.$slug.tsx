@@ -109,8 +109,7 @@ function ProductDetail() {
             </header>
             {models.length === 0 ? (
               <div className="px-4 py-6 text-sm text-muted-foreground">
-                Model breakdown is provided on request. Submit a quote or document request and an
-                IOO application engineer will share the current model matrix.
+                Model-level details available on request.
               </div>
             ) : (
               <div className="overflow-x-auto">
