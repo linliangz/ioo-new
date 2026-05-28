@@ -95,7 +95,8 @@ function ProductsPage() {
             label="Application"
             value={app}
             onChange={setApp}
-            options={appOpts.map((o) => sanitizeText(o)).filter((o) => o.length > 0)}
+            options={appOpts}
+            formatLabel={(o) => sanitizeText(o) || o}
           />
           <button
             onClick={() => {
