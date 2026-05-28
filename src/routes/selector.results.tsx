@@ -45,7 +45,7 @@ function ResultsPage() {
   // Submit session to backend (manual review only)
   useEffect(() => {
     if (state) {
-      submitWorkflow("selector/sessions", { ...state }).then((r) => setSubmitted(r.mode));
+      submitWorkflow("selector/sessions", state as unknown as Record<string, unknown>).then((r) => setSubmitted(r.mode));
     }
   }, [state]);
 
