@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SelectorRouteImport } from './routes/selector'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as QuoteRouteImport } from './routes/quote'
-import { Route as ProductsRouteImport } from './routes/products'
 import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as LightingGuideRouteImport } from './routes/lighting-guide'
 import { Route as LightingRouteImport } from './routes/lighting'
@@ -20,6 +19,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProductsIndexRouteImport } from './routes/products.index'
 import { Route as SelectorResultsRouteImport } from './routes/selector.results'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
 import { Route as ApplicationsSlugRouteImport } from './routes/applications.$slug'
@@ -37,11 +37,6 @@ const ResourcesRoute = ResourcesRouteImport.update({
 const QuoteRoute = QuoteRouteImport.update({
   id: '/quote',
   path: '/quote',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProductsRoute = ProductsRouteImport.update({
-  id: '/products',
-  path: '/products',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PartnersRoute = PartnersRouteImport.update({
@@ -79,6 +74,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProductsIndexRoute = ProductsIndexRouteImport.update({
+  id: '/products/',
+  path: '/products/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SelectorResultsRoute = SelectorResultsRouteImport.update({
   id: '/results',
   path: '/results',
@@ -103,13 +103,13 @@ export interface FileRoutesByFullPath {
   '/lighting': typeof LightingRoute
   '/lighting-guide': typeof LightingGuideRoute
   '/partners': typeof PartnersRoute
-  '/products': typeof ProductsRouteWithChildren
   '/quote': typeof QuoteRoute
   '/resources': typeof ResourcesRoute
   '/selector': typeof SelectorRouteWithChildren
   '/applications/$slug': typeof ApplicationsSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/selector/results': typeof SelectorResultsRoute
+  '/products/': typeof ProductsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -119,13 +119,13 @@ export interface FileRoutesByTo {
   '/lighting': typeof LightingRoute
   '/lighting-guide': typeof LightingGuideRoute
   '/partners': typeof PartnersRoute
-  '/products': typeof ProductsRouteWithChildren
   '/quote': typeof QuoteRoute
   '/resources': typeof ResourcesRoute
   '/selector': typeof SelectorRouteWithChildren
   '/applications/$slug': typeof ApplicationsSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/selector/results': typeof SelectorResultsRoute
+  '/products': typeof ProductsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -136,13 +136,13 @@ export interface FileRoutesById {
   '/lighting': typeof LightingRoute
   '/lighting-guide': typeof LightingGuideRoute
   '/partners': typeof PartnersRoute
-  '/products': typeof ProductsRouteWithChildren
   '/quote': typeof QuoteRoute
   '/resources': typeof ResourcesRoute
   '/selector': typeof SelectorRouteWithChildren
   '/applications/$slug': typeof ApplicationsSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/selector/results': typeof SelectorResultsRoute
+  '/products/': typeof ProductsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -154,13 +154,13 @@ export interface FileRouteTypes {
     | '/lighting'
     | '/lighting-guide'
     | '/partners'
-    | '/products'
     | '/quote'
     | '/resources'
     | '/selector'
     | '/applications/$slug'
     | '/products/$slug'
     | '/selector/results'
+    | '/products/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -170,13 +170,13 @@ export interface FileRouteTypes {
     | '/lighting'
     | '/lighting-guide'
     | '/partners'
-    | '/products'
     | '/quote'
     | '/resources'
     | '/selector'
     | '/applications/$slug'
     | '/products/$slug'
     | '/selector/results'
+    | '/products'
   id:
     | '__root__'
     | '/'
@@ -186,13 +186,13 @@ export interface FileRouteTypes {
     | '/lighting'
     | '/lighting-guide'
     | '/partners'
-    | '/products'
     | '/quote'
     | '/resources'
     | '/selector'
     | '/applications/$slug'
     | '/products/$slug'
     | '/selector/results'
+    | '/products/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -203,10 +203,10 @@ export interface RootRouteChildren {
   LightingRoute: typeof LightingRoute
   LightingGuideRoute: typeof LightingGuideRoute
   PartnersRoute: typeof PartnersRoute
-  ProductsRoute: typeof ProductsRouteWithChildren
   QuoteRoute: typeof QuoteRoute
   ResourcesRoute: typeof ResourcesRoute
   SelectorRoute: typeof SelectorRouteWithChildren
+  ProductsIndexRoute: typeof ProductsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -230,13 +230,6 @@ declare module '@tanstack/react-router' {
       path: '/quote'
       fullPath: '/quote'
       preLoaderRoute: typeof QuoteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/products': {
-      id: '/products'
-      path: '/products'
-      fullPath: '/products'
-      preLoaderRoute: typeof ProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/partners': {
@@ -288,6 +281,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/products/': {
+      id: '/products/'
+      path: '/products'
+      fullPath: '/products/'
+      preLoaderRoute: typeof ProductsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/selector/results': {
       id: '/selector/results'
       path: '/results'
@@ -324,18 +324,6 @@ const ApplicationsRouteWithChildren = ApplicationsRoute._addFileChildren(
   ApplicationsRouteChildren,
 )
 
-interface ProductsRouteChildren {
-  ProductsSlugRoute: typeof ProductsSlugRoute
-}
-
-const ProductsRouteChildren: ProductsRouteChildren = {
-  ProductsSlugRoute: ProductsSlugRoute,
-}
-
-const ProductsRouteWithChildren = ProductsRoute._addFileChildren(
-  ProductsRouteChildren,
-)
-
 interface SelectorRouteChildren {
   SelectorResultsRoute: typeof SelectorResultsRoute
 }
@@ -356,10 +344,10 @@ const rootRouteChildren: RootRouteChildren = {
   LightingRoute: LightingRoute,
   LightingGuideRoute: LightingGuideRoute,
   PartnersRoute: PartnersRoute,
-  ProductsRoute: ProductsRouteWithChildren,
   QuoteRoute: QuoteRoute,
   ResourcesRoute: ResourcesRoute,
   SelectorRoute: SelectorRouteWithChildren,
+  ProductsIndexRoute: ProductsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
