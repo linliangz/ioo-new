@@ -3,6 +3,15 @@ import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Badge, ManualReviewBadge } from "@/components/site/Badges";
 import { getProductBySlug, getProductModels } from "@/lib/ioo-api";
+import {
+  dash,
+  fmtArray,
+  fmtNum,
+  fmtRange,
+  formatGeometry,
+  safeDescription,
+  sanitizeText,
+} from "@/lib/ioo-format";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: async ({ params }) => {
@@ -19,9 +28,9 @@ export const Route = createFileRoute("/products/$slug")({
       },
       {
         name: "description",
-        content:
-          loaderData?.product.description_public ??
-          "IOO machine vision lighting product detail.",
+        content: loaderData
+          ? safeDescription(loaderData.product.description_public)
+          : "IOO machine vision lighting product detail.",
       },
     ],
   }),
@@ -42,10 +51,6 @@ export const Route = createFileRoute("/products/$slug")({
   ),
 });
 
-function dash<T>(v: T | null | undefined): string {
-  return v === null || v === undefined || v === "" ? "—" : String(v);
-}
-
 function ProductDetail() {
   const { product } = Route.useLoaderData();
   const { data: models = [] } = useQuery({
@@ -53,12 +58,18 @@ function ProductDetail() {
     queryFn: () => getProductModels(product.id),
   });
 
+  const description = safeDescription(product.description_public);
+  const geometry = formatGeometry(product.geometry);
+  const tags = (product.application_tags ?? [])
+    .map((t) => sanitizeText(t))
+    .filter((t) => t.length > 0);
+
   return (
     <div>
       <PageHeader
         eyebrow={dash(product.illumination_type)}
         title={product.public_name}
-        description={product.description_public ?? undefined}
+        description={description}
         actions={
           <>
             <Link
@@ -89,12 +100,12 @@ function ProductDetail() {
             <dl className="grid grid-cols-1 divide-y divide-border text-sm md:grid-cols-2 md:divide-y-0">
               <SpecRow label="Series Code" value={product.public_series_code} mono />
               <SpecRow label="Illumination Type" value={dash(product.illumination_type)} />
-              <SpecRow label="Geometry" value={dash(product.geometry)} />
+              <SpecRow label="Geometry" value={geometry} />
               <SpecRow label="Color / Wavelength" value={dash(product.color_wavelength)} />
               <SpecRow label="Input Voltage" value={dash(product.voltage)} />
               <SpecRow
                 label="Applications"
-                value={(product.application_tags ?? []).join(", ") || "—"}
+                value={tags.length > 0 ? tags.join(", ") : "—"}
               />
             </dl>
           </section>
@@ -116,19 +127,37 @@ function ProductDetail() {
                 <table className="w-full text-left text-sm">
                   <thead className="bg-surface text-xs uppercase tracking-wider text-muted-foreground">
                     <tr>
-                      <th className="px-4 py-2">Public Model Number</th>
-                      <th className="px-4 py-2">Attributes</th>
+                      <th className="px-4 py-2">Model Number</th>
+                      <th className="px-4 py-2">Voltage</th>
+                      <th className="px-4 py-2">Power</th>
+                      <th className="px-4 py-2">Current</th>
+                      <th className="px-4 py-2">Outer (A × B)</th>
+                      <th className="px-4 py-2">Inner (C)</th>
+                      <th className="px-4 py-2">Weight</th>
+                      <th className="px-4 py-2">Colors</th>
                     </tr>
                   </thead>
                   <tbody>
                     {models.map((m) => (
                       <tr key={m.public_model_number} className="border-t border-border">
-                        <td className="px-4 py-2 font-mono text-xs">{m.public_model_number}</td>
-                        <td className="px-4 py-2 text-xs text-muted-foreground">
-                          {Object.entries(m.attributes)
-                            .map(([k, v]) => `${k}: ${v ?? "—"}`)
-                            .join("  ·  ")}
+                        <td className="px-4 py-2 font-mono text-xs text-navy">
+                          {dash(m.public_model_number)}
                         </td>
+                        <td className="px-4 py-2 text-xs">{fmtNum(m.voltage_v, "V")}</td>
+                        <td className="px-4 py-2 text-xs">
+                          {fmtRange(m.power_w_min, m.power_w_max, "W")}
+                        </td>
+                        <td className="px-4 py-2 text-xs">
+                          {fmtRange(m.current_ma_min, m.current_ma_max, "mA")}
+                        </td>
+                        <td className="px-4 py-2 text-xs">
+                          {fmtNum(m.outer_dim_a_mm) === "—" && fmtNum(m.outer_dim_b_mm) === "—"
+                            ? "—"
+                            : `${fmtNum(m.outer_dim_a_mm)} × ${fmtNum(m.outer_dim_b_mm)} mm`}
+                        </td>
+                        <td className="px-4 py-2 text-xs">{fmtNum(m.inner_dim_c_mm, "mm")}</td>
+                        <td className="px-4 py-2 text-xs">{fmtNum(m.weight_g, "g")}</td>
+                        <td className="px-4 py-2 text-xs">{fmtArray(m.available_colors)}</td>
                       </tr>
                     ))}
                   </tbody>
