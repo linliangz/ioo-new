@@ -4,13 +4,10 @@ import { Menu, X } from "lucide-react";
 
 const NAV = [
   { to: "/lighting", label: "Lighting" },
-  { to: "/products", label: "Catalog" },
-  { to: "/selector", label: "Selector" },
   { to: "/applications", label: "Applications" },
-  { to: "/lighting-guide", label: "Guide" },
+  { to: "/selector", label: "Selection Assistant" },
   { to: "/partners", label: "Partners" },
-  { to: "/resources", label: "Resources" },
-  { to: "/about", label: "About" },
+  { to: "/contact", label: "Contact" },
 ] as const;
 
 export function Header() {
@@ -36,10 +33,10 @@ export function Header() {
             </Link>
           ))}
           <Link
-            to="/quote"
-            className="ml-2 rounded bg-navy px-3 py-1.5 text-sm font-semibold text-navy-foreground transition-colors hover:bg-navy/90"
+            to="/contact"
+            className="ml-2 rounded bg-amber px-3 py-1.5 text-sm font-semibold text-amber-foreground transition-colors hover:bg-amber/90"
           >
-            Request Quote
+            Talk to an Engineer
           </Link>
         </nav>
         <button
@@ -65,11 +62,11 @@ export function Header() {
               </Link>
             ))}
             <Link
-              to="/quote"
+              to="/contact"
               onClick={() => setOpen(false)}
-              className="mt-1 rounded bg-navy px-3 py-2 text-sm font-semibold text-navy-foreground"
+              className="mt-1 rounded bg-amber px-3 py-2 text-sm font-semibold text-amber-foreground"
             >
-              Request Quote
+              Talk to an Engineer
             </Link>
           </nav>
         </div>

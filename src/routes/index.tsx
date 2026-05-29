@@ -34,12 +34,10 @@ function HomePage() {
             </span>
           </div>
           <h1 className="mt-4 max-w-3xl text-3xl font-bold leading-tight lg:text-5xl">
-            Machine Vision Lighting, Selected for Your Inspection
+            Machine Vision Lighting for Real Inspection Challenges
           </h1>
           <p className="mt-4 max-w-2xl text-sm text-navy-foreground/80 lg:text-base">
-            Technical lighting catalog, application guidance, and engineering review for
-            inspection, measurement, and automation projects. Operated by Ronisens Inc. for North
-            American integrators, OEMs, and engineering teams.
+            Technical catalog + engineering guidance for integrators, distributors, and OEM teams.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -54,18 +52,55 @@ function HomePage() {
             >
               Describe Your Application
             </Link>
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-2 rounded border border-amber/60 px-4 py-2 text-sm font-semibold text-amber hover:bg-amber/10"
+            >
+              Talk to an Engineer
+            </Link>
           </div>
+        </div>
+      </section>
+
+      {/* Role-based entry */}
+      <section className="mx-auto max-w-7xl px-4 pt-10 lg:px-6">
+        <SectionHeader
+          title="Start by Role"
+          subtitle="Pick the path that matches how you buy and deploy vision lighting."
+        />
+        <div className="grid gap-4 md:grid-cols-3">
+          <RoleCard
+            tag="01 · Priority"
+            title="System Integrators"
+            body="Specify the right geometry on the first try. Access technical specs, application notes, and engineering review before you commit a BOM."
+            cta="Open Selection Assistant"
+            to="/selector"
+          />
+          <RoleCard
+            tag="02"
+            title="Distributors / Channel Partners"
+            body="Add a technical lighting line backed by North American engineering support. Apply to the IOO channel program."
+            cta="Apply as Channel Partner"
+            to="/partners"
+          />
+          <RoleCard
+            tag="03"
+            title="OEM / End Users"
+            body="Building inspection into your own machine or line? Get a reviewed lighting direction for your fixture geometry and inspection target."
+            cta="Talk to an Engineer"
+            to="/contact"
+          />
         </div>
       </section>
 
       {/* Product family navigation */}
       <section className="mx-auto max-w-7xl px-4 pt-10 pb-10 lg:px-6">
-
         <SectionHeader
           title="Lighting Families"
           subtitle="Geometries supported in the IOO catalog."
           link={{ to: "/lighting", label: "All families" }}
         />
+
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           {(series ?? []).slice(0, 6).map((s) => (
             <Link
@@ -193,3 +228,32 @@ function EntryCard({
     </div>
   );
 }
+
+function RoleCard({
+  tag,
+  title,
+  body,
+  cta,
+  to,
+}: {
+  tag: string;
+  title: string;
+  body: string;
+  cta: string;
+  to: string;
+}) {
+  return (
+    <div className="flex flex-col rounded-lg border border-border bg-card p-5 hover:border-navy">
+      <div className="text-[11px] font-mono uppercase tracking-wider text-amber">{tag}</div>
+      <h3 className="mt-1 text-lg font-bold text-navy">{title}</h3>
+      <p className="mt-2 flex-1 text-sm text-muted-foreground">{body}</p>
+      <Link
+        to={to}
+        className="mt-4 inline-flex w-fit items-center gap-1 rounded bg-navy px-3 py-1.5 text-xs font-semibold text-navy-foreground hover:bg-navy/90"
+      >
+        {cta} <ArrowRight className="h-3.5 w-3.5" />
+      </Link>
+    </div>
+  );
+}
+

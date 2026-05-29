@@ -91,11 +91,36 @@ function ResultsPage() {
       />
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-3 lg:px-6">
         <div className="space-y-6 lg:col-span-2">
-          <Card title="Application Summary">
-            <p className="text-sm">{summary}</p>
-          </Card>
-          <Card title="Recommended Lighting Approach">
+          <Card title="1 · Recommended Lighting Direction">
             <p className="text-sm">{approach}</p>
+          </Card>
+          <Card title="2 · Why This Is Recommended">
+            <p className="text-sm">{summary}</p>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Recommendation derives from inspection goal, surface reflectivity, motion speed, and
+              FOV/working-distance constraints you provided.
+            </p>
+          </Card>
+          <Card title="3 · Risks / Unknowns">
+            {missing.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                All key fields provided. Residual risk is application-specific (ambient light,
+                production-speed margin, fixturing) and must be validated on a sample image.
+              </p>
+            ) : (
+              <ul className="list-disc space-y-1 pl-5 text-sm text-foreground">
+                {missing.map((m) => (
+                  <li key={m}>{m}</li>
+                ))}
+              </ul>
+            )}
+          </Card>
+          <Card title="4 · Next Validation Step">
+            <ol className="list-decimal space-y-1 pl-5 text-sm text-foreground">
+              <li>Capture a sample image with the recommended geometry on a representative part.</li>
+              <li>Verify contrast on the target feature at production speed (not lab speed).</li>
+              <li>Request engineering review before locking the fixture BOM.</li>
+            </ol>
           </Card>
           <Card title="Candidate IOO Product Families">
             {candidates.length === 0 ? (
@@ -124,18 +149,8 @@ function ResultsPage() {
               </div>
             )}
           </Card>
-          <Card title="Missing Information">
-            {missing.length === 0 ? (
-              <p className="text-sm text-muted-foreground">All key fields provided.</p>
-            ) : (
-              <ul className="list-disc space-y-1 pl-5 text-sm text-foreground">
-                {missing.map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
-              </ul>
-            )}
-          </Card>
         </div>
+
 
         <aside className="space-y-3">
           <div className="rounded border border-border bg-card p-4">

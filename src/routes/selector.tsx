@@ -45,6 +45,7 @@ const INITIAL: SelectorState = {
 
 function SelectorPage() {
   const [state, setState] = useState<SelectorState>(INITIAL);
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const update =
@@ -54,6 +55,15 @@ function SelectorPage() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!state.part.trim() || state.part.trim().length < 4) {
+      setError("Please describe the part / material (at least 4 characters).");
+      return;
+    }
+    if (!state.inspectionGoal) {
+      setError("Select an inspection goal so the assistant can recommend a geometry.");
+      return;
+    }
+    setError(null);
     sessionStorage.setItem("ioo:selector", JSON.stringify(state));
     navigate({ to: "/selector/results" });
   };
@@ -155,7 +165,6 @@ function SelectorPage() {
             <option value="engineer">Talk to an application engineer</option>
           </select>
         </Field>
-
         <div className="lg:col-span-2 flex flex-wrap items-center justify-between gap-3 rounded border border-border bg-surface p-4">
           <p className="text-xs text-muted-foreground">
             Results are an engineering aid only. IOO does not guarantee fit, performance, pricing,
@@ -167,8 +176,14 @@ function SelectorPage() {
           >
             Generate Candidates
           </button>
+          {error ? (
+            <div className="basis-full rounded border border-amber/60 bg-amber/10 px-3 py-2 text-xs text-amber">
+              {error}
+            </div>
+          ) : null}
         </div>
       </form>
+
 
       <style>{`
         .input {

@@ -16,6 +16,21 @@ export const Route = createFileRoute("/partners")({
   component: PartnersPage,
 });
 
+const WHY = [
+  {
+    title: "Technical Support",
+    body: "Application engineering review before quote, not after delivery. Geometry, FOV, and surface checks on real sample images.",
+  },
+  {
+    title: "Response Speed",
+    body: "North-American business-hour turnaround on partner inquiries and selection requests.",
+  },
+  {
+    title: "Channel Collaboration",
+    body: "Co-engineered fixtures for repeat OEM lines, with non-conflicting territory practice for active integrators.",
+  },
+];
+
 function PartnersPage() {
   return (
     <div>
@@ -24,6 +39,22 @@ function PartnersPage() {
         title="System Integrator & Dealer Partners"
         description="IOO works with qualified North American system integrators, technical distributors, and engineering houses. All applications are evaluated manually."
       />
+
+      <section className="mx-auto max-w-7xl px-4 pt-8 lg:px-6">
+        <h2 className="text-base font-bold text-navy">Why partner with IOO</h2>
+        <p className="text-sm text-muted-foreground">
+          Practical, technical channel collaboration — no marketing-only promises.
+        </p>
+        <div className="mt-3 grid gap-3 md:grid-cols-3">
+          {WHY.map((w) => (
+            <div key={w.title} className="rounded-lg border border-border bg-card p-4">
+              <h3 className="text-sm font-bold text-navy">{w.title}</h3>
+              <p className="mt-1 text-sm text-foreground/90">{w.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <div className="mx-auto grid max-w-5xl gap-8 px-4 py-8 lg:grid-cols-3 lg:px-6">
         <aside className="space-y-3 lg:col-span-1">
           <div className="rounded border border-border bg-card p-4">
@@ -43,7 +74,8 @@ function PartnersPage() {
         <div className="lg:col-span-2">
           <WorkflowForm
             kind="dealer-inquiries"
-            submitLabel="Submit Partner Inquiry"
+            submitLabel="Apply as Channel Partner"
+
             fields={[
               { name: "company", label: "Company", required: true },
               { name: "website", label: "Website" },
