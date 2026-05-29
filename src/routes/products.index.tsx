@@ -52,7 +52,12 @@ function ProductsPage() {
   );
 
   const filtered = data.filter((s) => {
-    if (illum && s.illumination_type !== illum) return false;
+    if (illum) {
+      // illum is canonical when set via URL; raw DB value when chosen via sidebar.
+      const sub = (s as unknown as { subcategory?: string }).subcategory;
+      const fam = mapToCanonicalFamily(s.geometry, s.illumination_type, sub);
+      if (fam !== illum && s.illumination_type !== illum) return false;
+    }
     if (geom && s.geometry !== geom) return false;
     if (app && !(s.application_tags ?? []).includes(app)) return false;
     if (q) {
