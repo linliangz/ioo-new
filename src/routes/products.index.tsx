@@ -35,10 +35,12 @@ function ProductsPage() {
     queryFn: getProductSeries,
   });
 
+  const { illum: illumInit } = Route.useSearch();
   const [q, setQ] = useState("");
-  const [illum, setIllum] = useState<string>("");
+  const [illum, setIllum] = useState<string>(illumInit ?? "");
   const [geom, setGeom] = useState<string>("");
   const [app, setApp] = useState<string>("");
+
 
   const illumOpts = useMemo(() => unique(data.map((d) => d.illumination_type)), [data]);
   const geomOpts = useMemo(() => unique(data.map((d) => d.geometry)), [data]);
