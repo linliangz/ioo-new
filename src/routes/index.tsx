@@ -59,7 +59,12 @@ function HomePage() {
               Talk to an Engineer
             </Link>
           </div>
+          <p className="mt-4 max-w-2xl text-xs text-navy-foreground/70">
+            Recommendations are reviewed by IOO engineering before final confirmation.
+          </p>
         </div>
+      </section>
+
       </section>
 
       {/* Role-based entry */}
