@@ -11,14 +11,16 @@ interface WorkflowFormProps {
     required?: boolean;
     placeholder?: string;
     options?: string[];
-    defaultValue?: string;
-  }>;
   submitLabel: string;
   intro?: ReactNode;
   /** Field name treated as the application/message summary for quality guard. Default: "application" or "message". */
   summaryField?: string;
   /** Minimum length for the summary field (anti-spam quality guard). Default 30. */
   minSummaryLength?: number;
+  /** Custom success headline (default: "Request captured"). */
+  successTitle?: string;
+  /** Custom success body text. */
+  successMessage?: string;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -30,11 +32,18 @@ export function WorkflowForm({
   intro,
   summaryField,
   minSummaryLength = 30,
+  successTitle,
+  successMessage,
 }: WorkflowFormProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{
     ok: boolean;
+    mode: string;
+    message: string;
+    reference?: string;
+  } | null>(null);
     mode: string;
     message: string;
     reference?: string;
