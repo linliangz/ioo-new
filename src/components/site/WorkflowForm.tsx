@@ -11,6 +11,8 @@ interface WorkflowFormProps {
     required?: boolean;
     placeholder?: string;
     options?: string[];
+    defaultValue?: string;
+  }>;
   submitLabel: string;
   intro?: ReactNode;
   /** Field name treated as the application/message summary for quality guard. Default: "application" or "message". */
@@ -21,9 +23,16 @@ interface WorkflowFormProps {
   successTitle?: string;
   /** Custom success body text. */
   successMessage?: string;
+  /** Optional extra payload to merge into submission (e.g., source_page). */
+  extraPayload?: Record<string, unknown>;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Block obvious free-mail / disposable when "work email" is requested
+const FREE_EMAIL_DOMAINS = new Set([
+  "gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "icloud.com",
+  "aol.com", "qq.com", "163.com", "126.com", "mail.com", "proton.me",
+]);
 
 export function WorkflowForm({
   kind,
@@ -34,16 +43,13 @@ export function WorkflowForm({
   minSummaryLength = 30,
   successTitle,
   successMessage,
+  extraPayload,
 }: WorkflowFormProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{
     ok: boolean;
-    mode: string;
-    message: string;
-    reference?: string;
-  } | null>(null);
     mode: string;
     message: string;
     reference?: string;
