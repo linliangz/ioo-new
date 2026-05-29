@@ -12,6 +12,8 @@ import {
   safeDescription,
   sanitizeText,
 } from "@/lib/ioo-format";
+import { getDisplayModel, getDisplayTitle, isSyntheticId } from "@/lib/productDisplay";
+
 
 export const Route = createFileRoute("/products/$slug")({
   loader: async ({ params }) => {
@@ -63,12 +65,17 @@ function ProductDetail() {
   const tags = (product.application_tags ?? [])
     .map((t: string) => sanitizeText(t))
     .filter((t: string) => t.length > 0);
+  const productRec = product as unknown as Record<string, unknown>;
+  const displayTitle = getDisplayTitle(productRec);
+  const displayModel = getDisplayModel(productRec);
+  const seriesCodeIsSynthetic = isSyntheticId(product.public_series_code);
 
   return (
     <div>
       <PageHeader
         eyebrow={dash(product.illumination_type)}
-        title={product.public_name}
+        title={displayTitle}
+
         description={description}
         actions={
           <>
@@ -98,7 +105,12 @@ function ProductDetail() {
               </h2>
             </header>
             <dl className="grid grid-cols-1 divide-y divide-border text-sm md:grid-cols-2 md:divide-y-0">
-              <SpecRow label="Series Code" value={product.public_series_code} mono />
+              <SpecRow
+                label={seriesCodeIsSynthetic ? "Model" : "Series Code"}
+                value={displayModel}
+                mono
+              />
+
               <SpecRow label="Illumination Type" value={dash(product.illumination_type)} />
               <SpecRow label="Geometry" value={geometry} />
               <SpecRow label="Color / Wavelength" value={dash(product.color_wavelength)} />

@@ -1,12 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Badge } from "@/components/site/Badges";
 import { getProductSeries } from "@/lib/ioo-api";
 import { formatGeometry, safeDescription, sanitizeText } from "@/lib/ioo-format";
 import { parseCanonicalFamilyParam, mapToCanonicalFamily } from "@/lib/lightingFamily";
+import {
+  auditDisplayMapping,
+  getDisplayModel,
+  getDisplayTitle,
+  isSyntheticId,
+} from "@/lib/productDisplay";
 
 export const Route = createFileRoute("/products/")({
   validateSearch: (search: Record<string, unknown>) => {
@@ -42,7 +48,16 @@ function ProductsPage() {
   const [illum, setIllum] = useState<string>(illumInit ?? "");
   const [geom, setGeom] = useState<string>("");
   const [app, setApp] = useState<string>("");
-
+  // Dev-only one-shot audit per fetch.
+  const audited = useRef<unknown>(null);
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    if (!data.length || audited.current === data) return;
+    audited.current = data;
+    const summary = auditDisplayMapping(data as unknown as Record<string, unknown>[]);
+    // eslint-disable-next-line no-console
+    console.info("[ioo] product display audit", summary);
+  }, [data]);
 
   const illumOpts = useMemo(() => unique(data.map((d) => d.illumination_type)), [data]);
   const geomOpts = useMemo(() => unique(data.map((d) => d.geometry)), [data]);
@@ -61,11 +76,24 @@ function ProductsPage() {
     if (geom && s.geometry !== geom) return false;
     if (app && !(s.application_tags ?? []).includes(app)) return false;
     if (q) {
-      const blob = `${s.public_name} ${s.public_series_code} ${s.description_public ?? ""}`.toLowerCase();
+      const rec = s as unknown as Record<string, unknown>;
+      const extras = [
+        rec.model_number,
+        rec.series_code,
+        rec.name_en,
+        rec.series_name,
+        getDisplayTitle(rec),
+        getDisplayModel(rec),
+      ]
+        .filter((v) => typeof v === "string")
+        .join(" ");
+      const blob =
+        `${s.public_name} ${s.description_public ?? ""} ${extras}`.toLowerCase();
       if (!blob.includes(q.toLowerCase())) return false;
     }
     return true;
   });
+
 
   return (
     <div>
@@ -130,20 +158,28 @@ function ProductsPage() {
             {isLoading ? "Loading…" : `${filtered.length} series`}
           </div>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {filtered.map((s) => (
+            {filtered.map((s) => {
+              const rec = s as unknown as Record<string, unknown>;
+              const displayTitle = getDisplayTitle(rec);
+              const displayModel = getDisplayModel(rec);
+              return (
               <article
                 key={s.slug}
                 className="flex flex-col rounded border border-border bg-card p-4"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] text-muted-foreground">
-                    {s.public_series_code}
+                  <span
+                    className="font-mono text-[11px] text-muted-foreground"
+                    title={isSyntheticId(s.public_series_code) ? "Internal reference" : undefined}
+                  >
+                    {displayModel}
                   </span>
                   {s.illumination_type ? (
                     <Badge tone="default">{s.illumination_type}</Badge>
                   ) : null}
                 </div>
-                <h3 className="mt-2 text-sm font-semibold text-navy">{s.public_name}</h3>
+                <h3 className="mt-2 text-sm font-semibold text-navy">{displayTitle}</h3>
+
                 <p className="mt-1 line-clamp-3 flex-1 text-sm text-muted-foreground">
                   {safeDescription(s.description_public)}
                 </p>
@@ -175,7 +211,9 @@ function ProductsPage() {
                   </Link>
                 </div>
               </article>
-            ))}
+              );
+            })}
+
             {!isLoading && filtered.length === 0 ? (
               <div className="col-span-full rounded border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
                 No series match the current filters.
