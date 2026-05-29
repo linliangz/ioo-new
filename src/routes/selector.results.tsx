@@ -75,6 +75,14 @@ function ResultsPage() {
   }
 
   const insufficient = !state.part || state.part.trim().length < 4 || !state.inspectionGoal;
+  const missingInputs: string[] = [];
+  if (!state.part || state.part.trim().length < 4) missingInputs.push("Part / material description (min 4 chars)");
+  if (!state.inspectionGoal) missingInputs.push("Inspection goal");
+
+  const debugEnabled =
+    typeof window !== "undefined" &&
+    (window.localStorage?.getItem("ioo:debug") === "1" ||
+      new URLSearchParams(window.location.search).get("debug") === "1");
 
   return (
     <div>
@@ -92,39 +100,57 @@ function ResultsPage() {
         }
       />
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-3 lg:px-6">
-        <div className="space-y-6 lg:col-span-2">
+        <div className="space-y-6 lg:col-span-2" data-testid="selector-result-card">
           {insufficient ? (
-            <Card title="Insufficient Input">
-              <p className="text-sm">
-                The selector needs at minimum a <strong>part / material description</strong> and an{" "}
-                <strong>inspection goal</strong> to suggest a lighting direction.
-              </p>
-              <ul className="mt-3 list-disc pl-5 text-sm text-muted-foreground">
-                <li>Return to the selector and complete the required fields.</li>
-                <li>Or request an engineer follow-up — we can scope the application with you directly.</li>
-              </ul>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Link to="/selector" className="rounded bg-navy px-3 py-1.5 text-xs font-semibold text-navy-foreground hover:bg-navy/90">
-                  Back to selector
-                </Link>
-                <Link to="/contact" className="rounded border border-navy px-3 py-1.5 text-xs font-semibold text-navy hover:bg-navy/5">
-                  Request engineer follow-up
-                </Link>
-              </div>
-            </Card>
+            <>
+              <Card title="1 · Recommended lighting direction">
+                <p className="text-sm">
+                  <strong>Insufficient input.</strong> Provide a part description and inspection goal to
+                  receive a directional recommendation.
+                </p>
+              </Card>
+              <Card title="2 · Why this recommendation fits">
+                <p className="text-sm text-muted-foreground">
+                  A recommendation cannot be justified without knowing what is being inspected and what the
+                  inspection must verify. IOO does not generate speculative lighting choices.
+                </p>
+              </Card>
+              <Card title="3 · Unknowns / risks to verify">
+                <ul className="list-disc space-y-1 pl-5 text-sm text-foreground">
+                  {missingInputs.map((m) => (
+                    <li key={m}>Missing: {m}</li>
+                  ))}
+                  <li>Surface reflectivity, FOV, working distance, and motion speed still need to be confirmed.</li>
+                </ul>
+              </Card>
+              <Card title="4 · Next validation step">
+                <ol className="list-decimal space-y-1 pl-5 text-sm text-foreground">
+                  <li>Return to the selector and complete the required fields.</li>
+                  <li>Or request engineer follow-up to scope the application directly.</li>
+                </ol>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link to="/selector" className="rounded bg-navy px-3 py-1.5 text-xs font-semibold text-navy-foreground hover:bg-navy/90">
+                    Back to selector
+                  </Link>
+                  <Link to="/contact" className="rounded border border-navy px-3 py-1.5 text-xs font-semibold text-navy hover:bg-navy/5">
+                    Request engineer follow-up
+                  </Link>
+                </div>
+              </Card>
+            </>
           ) : (
             <>
-              <Card title="1 · Recommended Lighting Direction">
+              <Card title="1 · Recommended lighting direction">
                 <p className="text-sm">{approach}</p>
               </Card>
-              <Card title="2 · Why This Is Recommended">
+              <Card title="2 · Why this recommendation fits">
                 <p className="text-sm">{summary}</p>
                 <p className="mt-2 text-xs text-muted-foreground">
                   Recommendation derives from inspection goal, surface reflectivity, motion speed, and
                   FOV/working-distance constraints you provided.
                 </p>
               </Card>
-              <Card title="3 · Risks / Unknowns">
+              <Card title="3 · Unknowns / risks to verify">
                 {missing.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
                     All key fields provided. Residual risk is application-specific (ambient light,
@@ -138,7 +164,7 @@ function ResultsPage() {
                   </ul>
                 )}
               </Card>
-              <Card title="4 · Next Validation Step">
+              <Card title="4 · Next validation step">
                 <ol className="list-decimal space-y-1 pl-5 text-sm text-foreground">
                   <li>Capture a sample image with the recommended geometry on a representative part.</li>
                   <li>Verify contrast on the target feature at production speed (not lab speed).</li>
@@ -182,6 +208,14 @@ function ResultsPage() {
               </Card>
             </>
           )}
+          {debugEnabled ? (
+            <div className="rounded border border-dashed border-muted-foreground/40 bg-muted/40 px-3 py-2 font-mono text-[11px] text-muted-foreground">
+              <div>[debug] selector_render: rendered</div>
+              <div>[debug] input_state: {insufficient ? `insufficient (missing: ${missingInputs.join(", ")})` : "sufficient"}</div>
+              <div>[debug] candidates: {candidates.length}</div>
+              <div>[debug] submit_mode: {submitted ?? "pending"}</div>
+            </div>
+          ) : null}
         </div>
 
 
