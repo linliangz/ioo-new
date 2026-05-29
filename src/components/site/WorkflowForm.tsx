@@ -70,23 +70,26 @@ export function WorkflowForm({
       : fields.find((x) => x.name === "message")
         ? "message"
         : fields.find((x) => x.name === "capability")
-          ? "capability"
-          : null);
-
   function validateField(f: WorkflowFormProps["fields"][number], raw: unknown): string | null {
     const v = String(raw ?? "").trim();
-    if (f.required && !v) return `${f.label} is required.`;
+    if (f.required && !v) {
+      if (f.type === "select") return `Please select a ${f.label.toLowerCase()}.`;
+      return `${f.label} is required.`;
+    }
     if (f.type === "email" && v) {
-      if (!EMAIL_RE.test(v)) return "Please enter a valid email address.";
-      if (
-        /work\s*email/i.test(f.label) &&
-        FREE_EMAIL_DOMAINS.has(v.split("@")[1]?.toLowerCase() ?? "")
-      ) {
+      const isWork = /work\s*email/i.test(f.label);
+      if (!EMAIL_RE.test(v)) {
+        return isWork ? "Valid work email is required." : "Please enter a valid email address.";
+      }
+      if (isWork && FREE_EMAIL_DOMAINS.has(v.split("@")[1]?.toLowerCase() ?? "")) {
         return "Please use a work email address so an engineer can verify the request.";
       }
     }
     if (sumKey && f.name === sumKey && v && v.length < minSummaryLength) {
-      return `Please provide at least ${minSummaryLength} characters so an engineer can review it.`;
+      return `Please enter at least ${minSummaryLength} characters.`;
+    }
+    return null;
+  }
     }
     return null;
   }
