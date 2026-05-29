@@ -10,12 +10,8 @@ import { parseCanonicalFamilyParam } from "@/lib/lightingFamily";
 
 export const Route = createFileRoute("/products/")({
   validateSearch: (search: Record<string, unknown>) => {
-    const raw = typeof search.illum === "string" ? search.illum : "";
-    const canonical = parseCanonicalFamilyParam(raw);
-    // Only persist when input maps to a real canonical family (not raw garbage),
-    // and skip the noisy "Custom" fallback when input was completely unmappable.
-    const illum = canonical && (raw.trim().length > 0) ? canonical : "";
-    return { illum };
+    const canonical = parseCanonicalFamilyParam(search.illum);
+    return { illum: canonical ?? "" };
   },
   head: () => ({
     meta: [
