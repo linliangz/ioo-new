@@ -65,7 +65,7 @@ function HomePage() {
         </div>
       </section>
 
-      </section>
+
 
       {/* Role-based entry */}
       <section className="mx-auto max-w-7xl px-4 pt-10 lg:px-6">
