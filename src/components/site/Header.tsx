@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ShoppingCart } from "lucide-react";
+import { totalQty, useCart } from "@/lib/cart";
 
 const NAV = [
   { to: "/lighting", label: "Lighting" },
@@ -12,6 +13,8 @@ const NAV = [
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const { items } = useCart();
+  const qty = totalQty(items);
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 lg:px-6">
@@ -32,6 +35,19 @@ export function Header() {
               {n.label}
             </Link>
           ))}
+          <Link
+            to="/cart"
+            className="relative ml-2 inline-flex items-center gap-1 rounded border border-border px-3 py-1.5 text-sm font-medium text-navy hover:bg-secondary"
+            aria-label="Cart"
+          >
+            <ShoppingCart className="h-4 w-4" />
+            <span>Cart</span>
+            {qty > 0 ? (
+              <span className="ml-1 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-amber px-1.5 text-[10px] font-bold text-amber-foreground">
+                {qty}
+              </span>
+            ) : null}
+          </Link>
           <Link
             to="/contact"
             className="ml-2 rounded bg-amber px-3 py-1.5 text-sm font-semibold text-amber-foreground transition-colors hover:bg-amber/90"
@@ -61,6 +77,13 @@ export function Header() {
                 {n.label}
               </Link>
             ))}
+            <Link
+              to="/cart"
+              onClick={() => setOpen(false)}
+              className="rounded px-3 py-2 text-sm font-medium text-navy hover:bg-secondary"
+            >
+              Cart{qty > 0 ? ` (${qty})` : ""}
+            </Link>
             <Link
               to="/contact"
               onClick={() => setOpen(false)}

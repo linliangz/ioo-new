@@ -16,12 +16,16 @@ import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as LightingGuideRouteImport } from './routes/lighting-guide'
 import { Route as LightingRouteImport } from './routes/lighting'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as CartRouteImport } from './routes/cart'
 import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProductsIndexRouteImport } from './routes/products.index'
 import { Route as SelectorResultsRouteImport } from './routes/selector.results'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
+import { Route as CheckoutSuccessRouteImport } from './routes/checkout.success'
+import { Route as CheckoutCancelRouteImport } from './routes/checkout.cancel'
 import { Route as ApplicationsSlugRouteImport } from './routes/applications.$slug'
 import { Route as AdminStatusRouteImport } from './routes/admin.status'
 
@@ -60,6 +64,16 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CartRoute = CartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApplicationsRoute = ApplicationsRouteImport.update({
   id: '/applications',
   path: '/applications',
@@ -90,6 +104,16 @@ const ProductsSlugRoute = ProductsSlugRouteImport.update({
   path: '/products/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CheckoutSuccessRoute = CheckoutSuccessRouteImport.update({
+  id: '/success',
+  path: '/success',
+  getParentRoute: () => CheckoutRoute,
+} as any)
+const CheckoutCancelRoute = CheckoutCancelRouteImport.update({
+  id: '/cancel',
+  path: '/cancel',
+  getParentRoute: () => CheckoutRoute,
+} as any)
 const ApplicationsSlugRoute = ApplicationsSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -105,6 +129,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/applications': typeof ApplicationsRouteWithChildren
+  '/cart': typeof CartRoute
+  '/checkout': typeof CheckoutRouteWithChildren
   '/contact': typeof ContactRoute
   '/lighting': typeof LightingRoute
   '/lighting-guide': typeof LightingGuideRoute
@@ -114,6 +140,8 @@ export interface FileRoutesByFullPath {
   '/selector': typeof SelectorRouteWithChildren
   '/admin/status': typeof AdminStatusRoute
   '/applications/$slug': typeof ApplicationsSlugRoute
+  '/checkout/cancel': typeof CheckoutCancelRoute
+  '/checkout/success': typeof CheckoutSuccessRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/selector/results': typeof SelectorResultsRoute
   '/products/': typeof ProductsIndexRoute
@@ -122,6 +150,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/applications': typeof ApplicationsRouteWithChildren
+  '/cart': typeof CartRoute
+  '/checkout': typeof CheckoutRouteWithChildren
   '/contact': typeof ContactRoute
   '/lighting': typeof LightingRoute
   '/lighting-guide': typeof LightingGuideRoute
@@ -131,6 +161,8 @@ export interface FileRoutesByTo {
   '/selector': typeof SelectorRouteWithChildren
   '/admin/status': typeof AdminStatusRoute
   '/applications/$slug': typeof ApplicationsSlugRoute
+  '/checkout/cancel': typeof CheckoutCancelRoute
+  '/checkout/success': typeof CheckoutSuccessRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/selector/results': typeof SelectorResultsRoute
   '/products': typeof ProductsIndexRoute
@@ -140,6 +172,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/applications': typeof ApplicationsRouteWithChildren
+  '/cart': typeof CartRoute
+  '/checkout': typeof CheckoutRouteWithChildren
   '/contact': typeof ContactRoute
   '/lighting': typeof LightingRoute
   '/lighting-guide': typeof LightingGuideRoute
@@ -149,6 +183,8 @@ export interface FileRoutesById {
   '/selector': typeof SelectorRouteWithChildren
   '/admin/status': typeof AdminStatusRoute
   '/applications/$slug': typeof ApplicationsSlugRoute
+  '/checkout/cancel': typeof CheckoutCancelRoute
+  '/checkout/success': typeof CheckoutSuccessRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/selector/results': typeof SelectorResultsRoute
   '/products/': typeof ProductsIndexRoute
@@ -159,6 +195,8 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/applications'
+    | '/cart'
+    | '/checkout'
     | '/contact'
     | '/lighting'
     | '/lighting-guide'
@@ -168,6 +206,8 @@ export interface FileRouteTypes {
     | '/selector'
     | '/admin/status'
     | '/applications/$slug'
+    | '/checkout/cancel'
+    | '/checkout/success'
     | '/products/$slug'
     | '/selector/results'
     | '/products/'
@@ -176,6 +216,8 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/applications'
+    | '/cart'
+    | '/checkout'
     | '/contact'
     | '/lighting'
     | '/lighting-guide'
@@ -185,6 +227,8 @@ export interface FileRouteTypes {
     | '/selector'
     | '/admin/status'
     | '/applications/$slug'
+    | '/checkout/cancel'
+    | '/checkout/success'
     | '/products/$slug'
     | '/selector/results'
     | '/products'
@@ -193,6 +237,8 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/applications'
+    | '/cart'
+    | '/checkout'
     | '/contact'
     | '/lighting'
     | '/lighting-guide'
@@ -202,6 +248,8 @@ export interface FileRouteTypes {
     | '/selector'
     | '/admin/status'
     | '/applications/$slug'
+    | '/checkout/cancel'
+    | '/checkout/success'
     | '/products/$slug'
     | '/selector/results'
     | '/products/'
@@ -211,6 +259,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   ApplicationsRoute: typeof ApplicationsRouteWithChildren
+  CartRoute: typeof CartRoute
+  CheckoutRoute: typeof CheckoutRouteWithChildren
   ContactRoute: typeof ContactRoute
   LightingRoute: typeof LightingRoute
   LightingGuideRoute: typeof LightingGuideRoute
@@ -274,6 +324,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cart': {
+      id: '/cart'
+      path: '/cart'
+      fullPath: '/cart'
+      preLoaderRoute: typeof CartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/applications': {
       id: '/applications'
       path: '/applications'
@@ -316,6 +380,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checkout/success': {
+      id: '/checkout/success'
+      path: '/success'
+      fullPath: '/checkout/success'
+      preLoaderRoute: typeof CheckoutSuccessRouteImport
+      parentRoute: typeof CheckoutRoute
+    }
+    '/checkout/cancel': {
+      id: '/checkout/cancel'
+      path: '/cancel'
+      fullPath: '/checkout/cancel'
+      preLoaderRoute: typeof CheckoutCancelRouteImport
+      parentRoute: typeof CheckoutRoute
+    }
     '/applications/$slug': {
       id: '/applications/$slug'
       path: '/$slug'
@@ -345,6 +423,20 @@ const ApplicationsRouteWithChildren = ApplicationsRoute._addFileChildren(
   ApplicationsRouteChildren,
 )
 
+interface CheckoutRouteChildren {
+  CheckoutCancelRoute: typeof CheckoutCancelRoute
+  CheckoutSuccessRoute: typeof CheckoutSuccessRoute
+}
+
+const CheckoutRouteChildren: CheckoutRouteChildren = {
+  CheckoutCancelRoute: CheckoutCancelRoute,
+  CheckoutSuccessRoute: CheckoutSuccessRoute,
+}
+
+const CheckoutRouteWithChildren = CheckoutRoute._addFileChildren(
+  CheckoutRouteChildren,
+)
+
 interface SelectorRouteChildren {
   SelectorResultsRoute: typeof SelectorResultsRoute
 }
@@ -361,6 +453,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   ApplicationsRoute: ApplicationsRouteWithChildren,
+  CartRoute: CartRoute,
+  CheckoutRoute: CheckoutRouteWithChildren,
   ContactRoute: ContactRoute,
   LightingRoute: LightingRoute,
   LightingGuideRoute: LightingGuideRoute,
