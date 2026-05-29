@@ -78,7 +78,30 @@ function LightingPage() {
       if (isDev) console.info("[lighting] lighting_fetch_started");
       try {
         const rows = await getProductSeries();
-        if (isDev) console.info("[lighting] lighting_fetch_success", { count: rows.length });
+        if (isDev) {
+          const counts: Record<CanonicalFamily, number> = {
+            Bar: 0, Ring: 0, Backlight: 0, Coaxial: 0, Dome: 0, Spot: 0, Custom: 0,
+          };
+          const unmatched: Array<Record<string, unknown>> = [];
+          for (const r of rows) {
+            const sub = (r as unknown as { subcategory?: string }).subcategory;
+            const fam = mapToCanonicalFamily(r.geometry, r.illumination_type, sub);
+            counts[fam]++;
+            if (fam === "Custom" && unmatched.length < 10) {
+              unmatched.push({
+                slug: r.slug,
+                shape: r.geometry,
+                illumination_type: r.illumination_type,
+                subcategory: sub ?? null,
+              });
+            }
+          }
+          console.info("[lighting] lighting_fetch_success", {
+            total: rows.length,
+            counts,
+            unmatched_sample: unmatched,
+          });
+        }
         return rows;
       } catch (e) {
         if (isDev) console.error("[lighting] lighting_fetch_failed", e);
