@@ -70,6 +70,9 @@ export function WorkflowForm({
       : fields.find((x) => x.name === "message")
         ? "message"
         : fields.find((x) => x.name === "capability")
+          ? "capability"
+          : null);
+
   function validateField(f: WorkflowFormProps["fields"][number], raw: unknown): string | null {
     const v = String(raw ?? "").trim();
     if (f.required && !v) {
@@ -87,9 +90,6 @@ export function WorkflowForm({
     }
     if (sumKey && f.name === sumKey && v && v.length < minSummaryLength) {
       return `Please enter at least ${minSummaryLength} characters.`;
-    }
-    return null;
-  }
     }
     return null;
   }
