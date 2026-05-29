@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Badge } from "@/components/site/Badges";
 import { getProductSeries, type ProductSeries } from "@/lib/ioo-api";
+import { mapToCanonicalFamily, type CanonicalFamily } from "@/lib/lightingFamily";
 
 export const Route = createFileRoute("/lighting")({
   head: () => ({
