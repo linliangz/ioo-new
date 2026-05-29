@@ -74,6 +74,8 @@ function ResultsPage() {
     );
   }
 
+  const insufficient = !state.part || state.part.trim().length < 4 || !state.inspectionGoal;
+
   return (
     <div>
       <PageHeader
@@ -91,65 +93,97 @@ function ResultsPage() {
       />
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-3 lg:px-6">
         <div className="space-y-6 lg:col-span-2">
-          <Card title="1 · Recommended Lighting Direction">
-            <p className="text-sm">{approach}</p>
-          </Card>
-          <Card title="2 · Why This Is Recommended">
-            <p className="text-sm">{summary}</p>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Recommendation derives from inspection goal, surface reflectivity, motion speed, and
-              FOV/working-distance constraints you provided.
-            </p>
-          </Card>
-          <Card title="3 · Risks / Unknowns">
-            {missing.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                All key fields provided. Residual risk is application-specific (ambient light,
-                production-speed margin, fixturing) and must be validated on a sample image.
+          {insufficient ? (
+            <Card title="Insufficient Input">
+              <p className="text-sm">
+                The selector needs at minimum a <strong>part / material description</strong> and an{" "}
+                <strong>inspection goal</strong> to suggest a lighting direction.
               </p>
-            ) : (
-              <ul className="list-disc space-y-1 pl-5 text-sm text-foreground">
-                {missing.map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
+              <ul className="mt-3 list-disc pl-5 text-sm text-muted-foreground">
+                <li>Return to the selector and complete the required fields.</li>
+                <li>Or request an engineer follow-up — we can scope the application with you directly.</li>
               </ul>
-            )}
-          </Card>
-          <Card title="4 · Next Validation Step">
-            <ol className="list-decimal space-y-1 pl-5 text-sm text-foreground">
-              <li>Capture a sample image with the recommended geometry on a representative part.</li>
-              <li>Verify contrast on the target feature at production speed (not lab speed).</li>
-              <li>Request engineering review before locking the fixture BOM.</li>
-            </ol>
-          </Card>
-          <Card title="Candidate IOO Product Families">
-            {candidates.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Not enough information to narrow candidates. Provide more detail in the selector
-                or request an engineering review.
-              </p>
-            ) : (
-              <div className="grid gap-3 md:grid-cols-2">
-                {candidates.map((s) => (
-                  <Link
-                    key={s.slug}
-                    to="/products/$slug"
-                    params={{ slug: s.slug }}
-                    className="rounded border border-border p-3 hover:border-navy"
-                  >
-                    <div className="font-mono text-[11px] text-muted-foreground">
-                      {s.public_series_code}
-                    </div>
-                    <div className="mt-1 text-sm font-semibold text-navy">{s.public_name}</div>
-                    <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                      {safeDescription(s.description_public)}
-                    </p>
-                  </Link>
-                ))}
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link to="/selector" className="rounded bg-navy px-3 py-1.5 text-xs font-semibold text-navy-foreground hover:bg-navy/90">
+                  Back to selector
+                </Link>
+                <Link to="/contact" className="rounded border border-navy px-3 py-1.5 text-xs font-semibold text-navy hover:bg-navy/5">
+                  Request engineer follow-up
+                </Link>
               </div>
-            )}
-          </Card>
+            </Card>
+          ) : (
+            <>
+              <Card title="1 · Recommended Lighting Direction">
+                <p className="text-sm">{approach}</p>
+              </Card>
+              <Card title="2 · Why This Is Recommended">
+                <p className="text-sm">{summary}</p>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Recommendation derives from inspection goal, surface reflectivity, motion speed, and
+                  FOV/working-distance constraints you provided.
+                </p>
+              </Card>
+              <Card title="3 · Risks / Unknowns">
+                {missing.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    All key fields provided. Residual risk is application-specific (ambient light,
+                    production-speed margin, fixturing) and must be validated on a sample image.
+                  </p>
+                ) : (
+                  <ul className="list-disc space-y-1 pl-5 text-sm text-foreground">
+                    {missing.map((m) => (
+                      <li key={m}>{m}</li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
+              <Card title="4 · Next Validation Step">
+                <ol className="list-decimal space-y-1 pl-5 text-sm text-foreground">
+                  <li>Capture a sample image with the recommended geometry on a representative part.</li>
+                  <li>Verify contrast on the target feature at production speed (not lab speed).</li>
+                  <li>Request engineering review before locking the fixture BOM.</li>
+                </ol>
+                <div className="mt-4">
+                  <Link
+                    to="/contact"
+                    className="inline-flex items-center rounded bg-amber px-3 py-1.5 text-xs font-semibold text-amber-foreground hover:bg-amber/90"
+                  >
+                    Request engineer follow-up →
+                  </Link>
+                </div>
+              </Card>
+              <Card title="Candidate IOO Product Families">
+                {candidates.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    Not enough information to narrow candidates. Provide more detail in the selector
+                    or request an engineering review.
+                  </p>
+                ) : (
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {candidates.map((s) => (
+                      <Link
+                        key={s.slug}
+                        to="/products/$slug"
+                        params={{ slug: s.slug }}
+                        className="rounded border border-border p-3 hover:border-navy"
+                      >
+                        <div className="font-mono text-[11px] text-muted-foreground">
+                          {s.public_series_code}
+                        </div>
+                        <div className="mt-1 text-sm font-semibold text-navy">{s.public_name}</div>
+                        <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                          {safeDescription(s.description_public)}
+                        </p>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </Card>
+            </>
+          )}
         </div>
+
 
 
         <aside className="space-y-3">
