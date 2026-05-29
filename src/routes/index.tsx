@@ -228,3 +228,32 @@ function EntryCard({
     </div>
   );
 }
+
+function RoleCard({
+  tag,
+  title,
+  body,
+  cta,
+  to,
+}: {
+  tag: string;
+  title: string;
+  body: string;
+  cta: string;
+  to: string;
+}) {
+  return (
+    <div className="flex flex-col rounded-lg border border-border bg-card p-5 hover:border-navy">
+      <div className="text-[11px] font-mono uppercase tracking-wider text-amber">{tag}</div>
+      <h3 className="mt-1 text-lg font-bold text-navy">{title}</h3>
+      <p className="mt-2 flex-1 text-sm text-muted-foreground">{body}</p>
+      <Link
+        to={to}
+        className="mt-4 inline-flex w-fit items-center gap-1 rounded bg-navy px-3 py-1.5 text-xs font-semibold text-navy-foreground hover:bg-navy/90"
+      >
+        {cta} <ArrowRight className="h-3.5 w-3.5" />
+      </Link>
+    </div>
+  );
+}
+
