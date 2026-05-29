@@ -37,7 +37,6 @@ function ContactPage() {
           </div>
         </aside>
         <div className="lg:col-span-2">
-        <div className="lg:col-span-2">
           <p className="mb-3 rounded border border-border bg-card px-3 py-2 text-xs text-muted-foreground">
             Recommendations are reviewed by IOO engineering before final confirmation.
           </p>
@@ -75,4 +74,8 @@ function ContactPage() {
             ]}
           />
         </div>
+      </div>
+    </div>
+  );
+}
 
