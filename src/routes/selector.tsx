@@ -45,6 +45,7 @@ const INITIAL: SelectorState = {
 
 function SelectorPage() {
   const [state, setState] = useState<SelectorState>(INITIAL);
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const update =
@@ -54,6 +55,15 @@ function SelectorPage() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!state.part.trim() || state.part.trim().length < 4) {
+      setError("Please describe the part / material (at least 4 characters).");
+      return;
+    }
+    if (!state.inspectionGoal) {
+      setError("Select an inspection goal so the assistant can recommend a geometry.");
+      return;
+    }
+    setError(null);
     sessionStorage.setItem("ioo:selector", JSON.stringify(state));
     navigate({ to: "/selector/results" });
   };
