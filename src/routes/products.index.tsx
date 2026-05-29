@@ -1,12 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Badge } from "@/components/site/Badges";
 import { getProductSeries } from "@/lib/ioo-api";
 import { formatGeometry, safeDescription, sanitizeText } from "@/lib/ioo-format";
 import { parseCanonicalFamilyParam, mapToCanonicalFamily } from "@/lib/lightingFamily";
+import {
+  auditDisplayMapping,
+  getDisplayModel,
+  getDisplayTitle,
+  isSyntheticId,
+} from "@/lib/productDisplay";
 
 export const Route = createFileRoute("/products/")({
   validateSearch: (search: Record<string, unknown>) => {
