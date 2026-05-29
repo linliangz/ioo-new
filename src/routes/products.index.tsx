@@ -11,16 +11,16 @@ import {
   auditDisplayMapping,
   getDisplayModel,
   getDisplayTitle,
-import {
-  auditDisplayMapping,
-  getDisplayModel,
-  getDisplayTitle,
   isSyntheticId,
 } from "@/lib/productDisplay";
 import { AddToCartButton } from "@/components/site/AddToCartButton";
 
+export const Route = createFileRoute("/products/")({
+  validateSearch: (search: Record<string, unknown>) => {
+    const canonical = parseCanonicalFamilyParam(search.illum);
     return { illum: canonical ?? "" };
   },
+
   head: () => ({
     meta: [
       { title: "Product Catalog | IOO — Industrial Optics Online" },
