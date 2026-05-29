@@ -114,26 +114,40 @@ function LightingPage() {
   const [wd, setWd] = useState<(typeof WD_OPTIONS)[number]>("Any");
   const [difficulty, setDifficulty] = useState<(typeof DIFFICULTY)[number]>("Any");
 
-  const filtered = useMemo<ProductSeries[]>(() => {
-    return data.filter((s) => {
-      const type = s.illumination_type ?? "Custom";
-      if (geometry !== "Any" && type !== geometry) return false;
-      if (!wdMatches(type, wd)) return false;
+  // Pre-compute canonical family for each row once.
+  const withFamily = useMemo(
+    () =>
+      data.map((s) => {
+        const sub = (s as unknown as { subcategory?: string }).subcategory;
+        const family = mapToCanonicalFamily(s.geometry, s.illumination_type, sub);
+        return { series: s, family };
+      }),
+    [data],
+  );
+
+  const filtered = useMemo(() => {
+    return withFamily.filter(({ family }) => {
+      if (geometry !== "Any" && family !== geometry) return false;
+      if (!wdMatches(family, wd)) return false;
       if (difficulty !== "Any") {
-        const d = DIFFICULTY_BY_TYPE[type] ?? "Standard";
+        const d = DIFFICULTY_BY_TYPE[family] ?? "Standard";
         if (d !== difficulty) return false;
       }
       return true;
     });
-  }, [data, geometry, wd, difficulty]);
+  }, [withFamily, geometry, wd, difficulty]);
 
   const grouped = useMemo(() => {
-    const map = new Map<string, ProductSeries[]>();
-    for (const c of CATEGORIES) map.set(c.key, []);
-    for (const s of filtered) {
-      const key = CATEGORIES.find((c) => c.key === s.illumination_type)?.key ?? "Custom";
-      if (!map.has(key)) map.set(key, []);
-      map.get(key)!.push(s);
+    const map = new Map<CanonicalFamily, ProductSeries[]>();
+    for (const c of CATEGORIES) map.set(c.key as CanonicalFamily, []);
+    for (const { series, family } of filtered) {
+      if (!map.has(family)) map.set(family, []);
+      // Dedupe by series_code (fallback to public_name)
+      const arr = map.get(family)!;
+      const key = series.public_series_code || series.public_name;
+      if (!arr.some((x) => (x.public_series_code || x.public_name) === key)) {
+        arr.push(series);
+      }
     }
     return map;
   }, [filtered]);
