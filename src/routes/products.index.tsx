@@ -158,20 +158,28 @@ function ProductsPage() {
             {isLoading ? "Loading…" : `${filtered.length} series`}
           </div>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {filtered.map((s) => (
+            {filtered.map((s) => {
+              const rec = s as unknown as Record<string, unknown>;
+              const displayTitle = getDisplayTitle(rec);
+              const displayModel = getDisplayModel(rec);
+              return (
               <article
                 key={s.slug}
                 className="flex flex-col rounded border border-border bg-card p-4"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] text-muted-foreground">
-                    {s.public_series_code}
+                  <span
+                    className="font-mono text-[11px] text-muted-foreground"
+                    title={isSyntheticId(s.public_series_code) ? "Internal reference" : undefined}
+                  >
+                    {displayModel}
                   </span>
                   {s.illumination_type ? (
                     <Badge tone="default">{s.illumination_type}</Badge>
                   ) : null}
                 </div>
-                <h3 className="mt-2 text-sm font-semibold text-navy">{s.public_name}</h3>
+                <h3 className="mt-2 text-sm font-semibold text-navy">{displayTitle}</h3>
+
                 <p className="mt-1 line-clamp-3 flex-1 text-sm text-muted-foreground">
                   {safeDescription(s.description_public)}
                 </p>
