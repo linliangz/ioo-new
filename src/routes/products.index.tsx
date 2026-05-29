@@ -181,6 +181,9 @@ function ProductsPage() {
                   ) : null}
                 </div>
                 <h3 className="mt-2 text-sm font-semibold text-navy">{displayTitle}</h3>
+                <div className="mt-1 text-xs font-semibold text-amber">
+                  $1,000.00 <span className="text-muted-foreground">(MVP test pricing)</span>
+                </div>
 
                 <p className="mt-1 line-clamp-3 flex-1 text-sm text-muted-foreground">
                   {safeDescription(s.description_public)}
@@ -204,14 +207,14 @@ function ProductsPage() {
                   >
                     View Details
                   </Link>
-                  <Link
-                    to="/quote"
-                    search={{ ref: s.public_series_code }}
-                    className="flex-1 rounded bg-navy px-3 py-1.5 text-center text-xs font-semibold text-navy-foreground hover:bg-navy/90"
-                  >
-                    Request Quote
-                  </Link>
+                  <AddToCartButton
+                    productId={s.slug}
+                    displayName={displayTitle}
+                    compact
+                  />
                 </div>
+              </article>
+
               </article>
               );
             })}
