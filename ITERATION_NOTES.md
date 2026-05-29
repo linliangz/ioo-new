@@ -51,3 +51,46 @@ To switch between TEST/STAGING and PROD:
 | Selection Assistant recommendation logic | **Heuristic** (rule-based in `selector.results.tsx::analyze`) — manual engineer review still required |
 | RFQ / partner / contact forms | **Functional UI**, submits via `submitWorkflow()` → local-prototype mode unless `VITE_IOO_API_BASE_URL` is set |
 | Workflow backend proxy | **Not connected** in this build (intentional) |
+
+---
+
+## Iteration v2 notes
+
+### What changed
+- **Contact form (`/contact`)**: now uses per-field inline validation, work-email heuristic (blocks common free-mail domains on the "Work Email" field), 20-char minimum on `message`, `topic` is required, custom success block.
+- **WorkflowForm component**: gained `successTitle`, `successMessage`, `extraPayload` props and renders an aria-live success/error region. Submit states are explicit: `idle → submitting → success | error`. Error fallback text is now the literal "Submission failed. Please retry or contact us directly."
+- **Selector Assistant results (`/selector/results`)**: when required inputs (`part` < 4 chars, missing `inspectionGoal`) are not present, the page renders a structured "Insufficient Input" panel with both "Back to selector" and "Request engineer follow-up" CTAs instead of weak/empty output. The 4-section structure (Direction / Why / Risks / Next step) is always rendered when inputs are sufficient, and the 4th section now contains an explicit "Request engineer follow-up" CTA pointing at `/contact`.
+- **Home (`/`)**: added a one-line trust statement under the hero CTAs — "Recommendations are reviewed by IOO engineering before final confirmation." — without altering CTA hierarchy.
+
+### Validation rules added
+| Field | Rule |
+| --- | --- |
+| `name` | required, trimmed |
+| `email` | required, RFC-shape regex, work-email heuristic when label contains "Work Email" |
+| `topic` | required (Contact form) |
+| `message` | required, ≥ 20 chars (Contact); generic ≥ 30 chars elsewhere via `minSummaryLength` |
+| Selector `part` | ≥ 4 chars before submit |
+| Selector `inspectionGoal` | required before submit |
+
+### Submit states
+- `idle` — form interactive, no banner.
+- `submitting` — submit button shows "Submitting…", disabled.
+- `success` — replaces the form with an aria-live status block: "Your inquiry has been received for manual engineering review."
+- `error` — inline aria-live banner: "Submission failed. Please retry or contact us directly." Individual field errors render below their inputs in amber.
+
+### Data model (single inquiry surface)
+Both Contact submissions and Selector follow-ups should land in one logical inquiry table with fields:
+`id (uuid) · created_at · source_page (contact|selector) · name · company · role · email · phone · topic · application_summary · timeline · payload_json · status (default 'new')`.
+The frontend already tags Contact submissions with `source_page: "contact"` via `extraPayload`. The Selector results page POSTs the full session under `selector/sessions`.
+
+### TEST vs PROD switch
+Same single switch as v1, documented above: `VITE_IOO_API_BASE_URL` (empty → TEST/STAGING local-prototype mode, no production POST). Supabase catalog reads continue to use `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`. PROD is intentionally **disabled by default** — `VITE_IOO_API_BASE_URL` must be set explicitly, and only after the backend proxy enforces manual-review semantics on every workflow endpoint.
+
+### Guardrails
+- If the workflow backend is not configured (env missing), the UI does NOT silently succeed — the success block clearly labels it as "Captured (prototype)" with the manual-review badge so reviewers know the submission was not sent to a production endpoint.
+- `SERVICE_ROLE` keys remain server-only; no admin client is referenced from the browser bundle.
+
+### Known limitations
+- Inquiry persistence on the backend depends on the proxy at `VITE_IOO_API_BASE_URL`. In this preview the value is empty, so submissions are captured locally only.
+- Working-distance and application-difficulty filters on `/lighting` are still UI-only.
+- Selector heuristic is rule-based; engineer review remains mandatory.
