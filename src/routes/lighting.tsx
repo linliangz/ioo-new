@@ -140,7 +140,6 @@ function LightingPage() {
                 <div className="mt-auto pt-4">
                   <Link
                     to="/products"
-                    search={{ family: c.key } as never}
                     className="inline-flex items-center gap-1 rounded bg-navy px-3 py-1.5 text-xs font-semibold text-navy-foreground hover:bg-navy/90"
                   >
                     View Specs →
