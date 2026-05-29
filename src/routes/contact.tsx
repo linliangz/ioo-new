@@ -37,9 +37,16 @@ function ContactPage() {
           </div>
         </aside>
         <div className="lg:col-span-2">
+          <p className="mb-3 rounded border border-border bg-card px-3 py-2 text-xs text-muted-foreground">
+            Recommendations are reviewed by IOO engineering before final confirmation.
+          </p>
           <WorkflowForm
             kind="dealer-inquiries"
             submitLabel="Send Message"
+            summaryField="message"
+            minSummaryLength={20}
+            extraPayload={{ source_page: "contact" }}
+            successTitle="Your inquiry has been received for manual engineering review."
             fields={[
               { name: "name", label: "Name", required: true },
               { name: "email", label: "Work Email", type: "email", required: true },
@@ -49,6 +56,7 @@ function ContactPage() {
                 name: "topic",
                 label: "Topic",
                 type: "select",
+                required: true,
                 options: [
                   "Application engineering",
                   "Quote / sample / documents",
@@ -61,7 +69,7 @@ function ContactPage() {
                 label: "Message",
                 type: "textarea",
                 required: true,
-                placeholder: "How can IOO help?",
+                placeholder: "Describe your inspection challenge, part, surface, and goal (min 20 chars).",
               },
             ]}
           />
@@ -70,3 +78,4 @@ function ContactPage() {
     </div>
   );
 }
+

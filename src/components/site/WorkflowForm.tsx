@@ -19,9 +19,20 @@ interface WorkflowFormProps {
   summaryField?: string;
   /** Minimum length for the summary field (anti-spam quality guard). Default 30. */
   minSummaryLength?: number;
+  /** Custom success headline (default: "Request captured"). */
+  successTitle?: string;
+  /** Custom success body text. */
+  successMessage?: string;
+  /** Optional extra payload to merge into submission (e.g., source_page). */
+  extraPayload?: Record<string, unknown>;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Block obvious free-mail / disposable when "work email" is requested
+const FREE_EMAIL_DOMAINS = new Set([
+  "gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "icloud.com",
+  "aol.com", "qq.com", "163.com", "126.com", "mail.com", "proton.me",
+]);
 
 export function WorkflowForm({
   kind,
@@ -30,9 +41,13 @@ export function WorkflowForm({
   intro,
   summaryField,
   minSummaryLength = 30,
+  successTitle,
+  successMessage,
+  extraPayload,
 }: WorkflowFormProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{
     ok: boolean;
     mode: string;
@@ -43,24 +58,32 @@ export function WorkflowForm({
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+    setFieldErrors({});
     const formData = new FormData(e.currentTarget);
     const payload: Record<string, unknown> = {};
     formData.forEach((v, k) => (payload[k] = v));
 
-    // Required field guard (defense in depth — browser also enforces)
+    const errs: Record<string, string> = {};
+
+    // Required field guard (per-field inline)
     for (const f of fields) {
       if (f.required && !String(payload[f.name] ?? "").trim()) {
-        setError(`Required field missing: ${f.label}`);
-        return;
+        errs[f.name] = `${f.label} is required.`;
       }
     }
-    // Email format
+    // Email format + work-email heuristic
     const emailField = fields.find((f) => f.type === "email");
-    if (emailField) {
+    if (emailField && !errs[emailField.name]) {
       const v = String(payload[emailField.name] ?? "").trim();
       if (v && !EMAIL_RE.test(v)) {
-        setError("Please enter a valid work email address.");
-        return;
+        errs[emailField.name] = "Please enter a valid email address.";
+      } else if (
+        v &&
+        /work\s*email/i.test(emailField.label) &&
+        FREE_EMAIL_DOMAINS.has(v.split("@")[1]?.toLowerCase() ?? "")
+      ) {
+        errs[emailField.name] =
+          "Please use a work email address so an engineer can verify the request.";
       }
     }
     // Summary min length (anti-spam quality guard)
@@ -73,22 +96,26 @@ export function WorkflowForm({
           : fields.find((f) => f.name === "capability")
             ? "capability"
             : null);
-    if (sumKey) {
+    if (sumKey && !errs[sumKey]) {
       const v = String(payload[sumKey] ?? "").trim();
       if (v && v.length < minSummaryLength) {
-        setError(
-          `Please provide at least ${minSummaryLength} characters in the description so an engineer can review it.`,
-        );
-        return;
+        errs[sumKey] = `Please provide at least ${minSummaryLength} characters so an engineer can review it.`;
       }
+    }
+
+    if (Object.keys(errs).length > 0) {
+      setFieldErrors(errs);
+      setError("Please correct the highlighted fields and try again.");
+      return;
     }
 
     setBusy(true);
     try {
-      const r = await submitWorkflow(kind, payload);
+      const merged = { ...payload, ...(extraPayload ?? {}) };
+      const r = await submitWorkflow(kind, merged);
       setResult(r);
     } catch {
-      setError("Submission failed. Please retry, or contact IOO directly.");
+      setError("Submission failed. Please retry or contact us directly.");
     } finally {
       setBusy(false);
     }
@@ -96,41 +123,50 @@ export function WorkflowForm({
 
   if (result?.ok) {
     return (
-      <div className="rounded border border-border bg-surface p-6">
+      <div className="rounded border border-border bg-surface p-6" role="status" aria-live="polite">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={result.mode === "backend" ? "navy" : "warning"}>
-            {result.mode === "backend" ? "Received" : "Local prototype only"}
+            {result.mode === "backend" ? "Received" : "Captured (prototype)"}
           </Badge>
           <ManualReviewBadge />
         </div>
-        <h2 className="mt-3 text-lg font-bold text-navy">Request captured</h2>
-        <p className="mt-2 text-sm text-foreground">{result.message}</p>
+        <h2 className="mt-3 text-lg font-bold text-navy">
+          {successTitle ?? "Your inquiry has been received for manual engineering review."}
+        </h2>
+        <p className="mt-2 text-sm text-foreground">
+          {successMessage ?? result.message}
+        </p>
         {result.reference ? (
           <p className="mt-2 font-mono text-xs text-muted-foreground">
             Reference: {result.reference}
           </p>
         ) : null}
         <p className="mt-4 text-xs text-muted-foreground">
-          This is not a price, sample, document, or contract commitment. IOO application
-          engineering reviews every request manually before responding.
+          Recommendations are reviewed by IOO engineering before final confirmation. No pricing,
+          inventory, shipping, warranty, or sample approval is implied by this submission.
         </p>
       </div>
     );
   }
 
+
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
-      {intro ? <div className="rounded border border-border bg-surface p-4 text-sm">{intro}</div> : null}
       <div className="grid gap-4 md:grid-cols-2">
         {fields.map((f) => {
+          const fieldErr = fieldErrors[f.name];
           const common = {
             name: f.name,
             required: f.required,
             placeholder: f.placeholder,
             defaultValue: f.defaultValue,
+            "aria-invalid": fieldErr ? true : undefined,
             className:
-              "w-full rounded border border-input bg-background px-2.5 py-1.5 text-sm focus:border-navy focus:outline-none",
-          };
+              "w-full rounded border bg-background px-2.5 py-2 text-sm focus:outline-none " +
+              (fieldErr
+                ? "border-amber focus:border-amber"
+                : "border-input focus:border-navy"),
+          } as const;
           return (
             <label
               key={f.name}
@@ -152,6 +188,11 @@ export function WorkflowForm({
               ) : (
                 <input type={f.type ?? "text"} {...common} />
               )}
+              {fieldErr ? (
+                <div className="mt-1 text-[11px] text-amber" role="alert">
+                  {fieldErr}
+                </div>
+              ) : null}
             </label>
           );
         })}
@@ -159,13 +200,14 @@ export function WorkflowForm({
       {error ? (
         <div
           role="alert"
+          aria-live="polite"
           className="rounded border border-amber/60 bg-amber/10 px-3 py-2 text-xs text-amber"
         >
           {error}
         </div>
       ) : null}
-      <div className="flex items-center justify-between gap-3 rounded border border-border bg-surface p-3 text-xs text-muted-foreground">
-        <span>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-border bg-surface p-3 text-xs text-muted-foreground">
+        <span className="max-w-prose">
           Submitting captures your request for manual engineering review. No pricing, inventory,
           shipping, warranty, or sample approval is implied or made.
         </span>
@@ -180,3 +222,4 @@ export function WorkflowForm({
     </form>
   );
 }
+
