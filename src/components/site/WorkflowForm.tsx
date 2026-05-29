@@ -75,18 +75,21 @@ export function WorkflowForm({
 
   function validateField(f: WorkflowFormProps["fields"][number], raw: unknown): string | null {
     const v = String(raw ?? "").trim();
-    if (f.required && !v) return `${f.label} is required.`;
+    if (f.required && !v) {
+      if (f.type === "select") return `Please select a ${f.label.toLowerCase()}.`;
+      return `${f.label} is required.`;
+    }
     if (f.type === "email" && v) {
-      if (!EMAIL_RE.test(v)) return "Please enter a valid email address.";
-      if (
-        /work\s*email/i.test(f.label) &&
-        FREE_EMAIL_DOMAINS.has(v.split("@")[1]?.toLowerCase() ?? "")
-      ) {
+      const isWork = /work\s*email/i.test(f.label);
+      if (!EMAIL_RE.test(v)) {
+        return isWork ? "Valid work email is required." : "Please enter a valid email address.";
+      }
+      if (isWork && FREE_EMAIL_DOMAINS.has(v.split("@")[1]?.toLowerCase() ?? "")) {
         return "Please use a work email address so an engineer can verify the request.";
       }
     }
     if (sumKey && f.name === sumKey && v && v.length < minSummaryLength) {
-      return `Please provide at least ${minSummaryLength} characters so an engineer can review it.`;
+      return `Please enter at least ${minSummaryLength} characters.`;
     }
     return null;
   }
@@ -292,6 +295,35 @@ export function WorkflowForm({
           )}
         </button>
       </div>
+      <DebugPanel
+        submitState={busy ? "submitting" : error ? "failure" : result?.ok ? "success" : "idle"}
+        attempted={submitAttempted}
+        fieldErrors={fieldErrors}
+      />
     </form>
+  );
+}
+
+function DebugPanel({
+  submitState,
+  attempted,
+  fieldErrors,
+}: {
+  submitState: "idle" | "submitting" | "success" | "failure";
+  attempted: boolean;
+  fieldErrors: Record<string, string>;
+}) {
+  const enabled =
+    typeof window !== "undefined" &&
+    (window.localStorage?.getItem("ioo:debug") === "1" ||
+      new URLSearchParams(window.location.search).get("debug") === "1");
+  if (!enabled) return null;
+  const missing = Object.keys(fieldErrors);
+  const validation = !attempted ? "untouched" : missing.length === 0 ? "valid" : "invalid";
+  return (
+    <div className="rounded border border-dashed border-muted-foreground/40 bg-muted/40 px-3 py-2 font-mono text-[11px] text-muted-foreground">
+      <div>[debug] submit_state: {submitState}</div>
+      <div>[debug] validation: {validation}{missing.length ? ` (missing: ${missing.join(", ")})` : ""}</div>
+    </div>
   );
 }
