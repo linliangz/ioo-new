@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { Badge } from "@/components/site/Badges";
 import { getProductSeries } from "@/lib/ioo-api";
 import { formatGeometry, safeDescription, sanitizeText } from "@/lib/ioo-format";
-import { parseCanonicalFamilyParam } from "@/lib/lightingFamily";
+import { parseCanonicalFamilyParam, mapToCanonicalFamily } from "@/lib/lightingFamily";
 
 export const Route = createFileRoute("/products/")({
   validateSearch: (search: Record<string, unknown>) => {
