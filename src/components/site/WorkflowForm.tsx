@@ -218,27 +218,9 @@ export function WorkflowForm({
         >
           {busy ? "Submitting…" : submitLabel}
         </button>
-      </div>
-
-          role="alert"
-          className="rounded border border-amber/60 bg-amber/10 px-3 py-2 text-xs text-amber"
-        >
-          {error}
-        </div>
-      ) : null}
-      <div className="flex items-center justify-between gap-3 rounded border border-border bg-surface p-3 text-xs text-muted-foreground">
-        <span>
-          Submitting captures your request for manual engineering review. No pricing, inventory,
-          shipping, warranty, or sample approval is implied or made.
-        </span>
-        <button
-          type="submit"
-          disabled={busy}
-          className="rounded bg-navy px-4 py-2 text-sm font-semibold text-navy-foreground hover:bg-navy/90 disabled:opacity-60"
-        >
-          {busy ? "Submitting…" : submitLabel}
-        </button>
-      </div>
+    </form>
+  );
+}
     </form>
   );
 }
