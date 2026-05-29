@@ -227,7 +227,7 @@ function LightingPage() {
         <div className="mx-auto max-w-7xl px-4 py-8 lg:px-6">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {CATEGORIES.map((c) => {
-              const items = grouped.get(c.key) ?? [];
+              const items = grouped.get(c.key as CanonicalFamily) ?? [];
               return (
                 <article key={c.key} className="flex flex-col rounded-lg border border-border bg-card p-4">
                   <div className="flex items-center justify-between">
