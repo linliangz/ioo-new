@@ -65,12 +65,17 @@ function ProductDetail() {
   const tags = (product.application_tags ?? [])
     .map((t: string) => sanitizeText(t))
     .filter((t: string) => t.length > 0);
+  const productRec = product as unknown as Record<string, unknown>;
+  const displayTitle = getDisplayTitle(productRec);
+  const displayModel = getDisplayModel(productRec);
+  const seriesCodeIsSynthetic = isSyntheticId(product.public_series_code);
 
   return (
     <div>
       <PageHeader
         eyebrow={dash(product.illumination_type)}
-        title={product.public_name}
+        title={displayTitle}
+
         description={description}
         actions={
           <>
