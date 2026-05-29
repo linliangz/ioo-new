@@ -218,9 +218,8 @@ export function WorkflowForm({
         >
           {busy ? "Submitting…" : submitLabel}
         </button>
+      </div>
     </form>
   );
 }
-    </form>
-  );
-}
+
