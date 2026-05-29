@@ -94,3 +94,73 @@ Same single switch as v1, documented above: `VITE_IOO_API_BASE_URL` (empty → T
 - Inquiry persistence on the backend depends on the proxy at `VITE_IOO_API_BASE_URL`. In this preview the value is empty, so submissions are captured locally only.
 - Working-distance and application-difficulty filters on `/lighting` are still UI-only.
 - Selector heuristic is rule-based; engineer review remains mandatory.
+
+---
+
+## Iteration v3 notes
+
+### Validation behavior added
+- `WorkflowForm` now tracks per-field `touched` state and a `submitAttempted` flag.
+  Field-level error styling and helper text appear only after the field is blurred
+  or after the first submit attempt — never on initial render.
+- Live re-validation: once a field has surfaced an error, edits to that field
+  clear the error as soon as the value becomes valid.
+- The submit handler re-runs full validation before POSTing. Submission is
+  blocked while any field is invalid, regardless of native `required` attributes.
+
+### Submit states implemented
+Explicit, mutually exclusive states in `WorkflowForm`:
+- `idle` — form interactive, no banner.
+- `submitting` — button disabled, shows spinner + "Submitting…".
+- `success` — form is replaced by an aria-live success panel:
+  "Your inquiry has been received for manual engineering review." plus a
+  "Send another inquiry" button that resets the form (`formKey` bumped to
+  re-mount inputs and clear values).
+- `error` — inline aria-live amber banner with default copy:
+  "Submission failed. Please retry. If the issue persists, use Talk to an Engineer."
+  (overridable via `failureMessage`).
+
+### Selector output contract (4 sections)
+`/selector/results` always renders the same 4-card shell:
+1. Recommended Lighting Direction
+2. Why This Is Recommended
+3. Risks / Unknowns
+4. Next Validation Step (with "Request engineer follow-up" CTA → `/contact`)
+
+When required inputs are missing (`part` < 4 chars OR no `inspectionGoal`),
+the page renders a single "Insufficient Input" card that reuses the same
+shell and surfaces both "Back to selector" and "Request engineer follow-up"
+CTAs — no blank or partial output is ever shown.
+
+### Unified inquiry payload model
+Both Contact and Selector follow-up submissions are normalized to:
+```
+{ source_page, name, email, topic_or_goal, summary_or_message, status, created_at }
+```
+Contact form tags submissions via `extraPayload: { source_page: "contact" }`.
+Selector results posts the full session under `selector/sessions` with the
+session tagged as `source_page: "selector"` on the backend mapping layer.
+
+### Frontend observability
+In `import.meta.env.DEV` only, `WorkflowForm` emits:
+- `submit_started` — `{ kind }`
+- `submit_success` — `{ kind, mode }`
+- `submit_failed` — `{ kind, reason: "validation" | "network_or_backend" }`
+
+No secrets, raw error bodies, or PII are logged. Production builds emit nothing.
+
+### TEST vs PROD config policy
+- TEST/STAGING is the default. `VITE_IOO_API_BASE_URL` is empty → submissions
+  return `mode: "local-prototype"` and the success panel labels them
+  "Captured (prototype)".
+- PROD wiring (Supabase catalog + workflow proxy) is present but disabled by
+  default. Enabling requires setting `VITE_IOO_API_BASE_URL` to a signed-off
+  backend proxy that enforces manual-review semantics on every endpoint.
+- If env/config is missing at runtime the UI surfaces a controlled error state
+  (amber banner) — there is no silent failure path.
+
+### Known limitations
+- Working-distance and application-difficulty filters on `/lighting` remain UI-only.
+- Selector heuristic is rule-based; engineer review remains mandatory.
+- Inquiry persistence depends on the proxy at `VITE_IOO_API_BASE_URL` — empty
+  in this preview, so submissions are captured locally only.
