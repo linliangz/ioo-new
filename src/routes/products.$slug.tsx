@@ -12,6 +12,8 @@ import {
   safeDescription,
   sanitizeText,
 } from "@/lib/ioo-format";
+import { getDisplayModel, getDisplayTitle, isSyntheticId } from "@/lib/productDisplay";
+
 
 export const Route = createFileRoute("/products/$slug")({
   loader: async ({ params }) => {
