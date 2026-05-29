@@ -152,17 +152,21 @@ export function WorkflowForm({
 
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
-      {intro ? <div className="rounded border border-border bg-surface p-4 text-sm">{intro}</div> : null}
       <div className="grid gap-4 md:grid-cols-2">
         {fields.map((f) => {
+          const fieldErr = fieldErrors[f.name];
           const common = {
             name: f.name,
             required: f.required,
             placeholder: f.placeholder,
             defaultValue: f.defaultValue,
+            "aria-invalid": fieldErr ? true : undefined,
             className:
-              "w-full rounded border border-input bg-background px-2.5 py-1.5 text-sm focus:border-navy focus:outline-none",
-          };
+              "w-full rounded border bg-background px-2.5 py-2 text-sm focus:outline-none " +
+              (fieldErr
+                ? "border-amber focus:border-amber"
+                : "border-input focus:border-navy"),
+          } as const;
           return (
             <label
               key={f.name}
@@ -184,12 +188,38 @@ export function WorkflowForm({
               ) : (
                 <input type={f.type ?? "text"} {...common} />
               )}
+              {fieldErr ? (
+                <div className="mt-1 text-[11px] text-amber" role="alert">
+                  {fieldErr}
+                </div>
+              ) : null}
             </label>
           );
         })}
       </div>
       {error ? (
         <div
+          role="alert"
+          aria-live="polite"
+          className="rounded border border-amber/60 bg-amber/10 px-3 py-2 text-xs text-amber"
+        >
+          {error}
+        </div>
+      ) : null}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-border bg-surface p-3 text-xs text-muted-foreground">
+        <span className="max-w-prose">
+          Submitting captures your request for manual engineering review. No pricing, inventory,
+          shipping, warranty, or sample approval is implied or made.
+        </span>
+        <button
+          type="submit"
+          disabled={busy}
+          className="rounded bg-navy px-4 py-2 text-sm font-semibold text-navy-foreground hover:bg-navy/90 disabled:opacity-60"
+        >
+          {busy ? "Submitting…" : submitLabel}
+        </button>
+      </div>
+
           role="alert"
           className="rounded border border-amber/60 bg-amber/10 px-3 py-2 text-xs text-amber"
         >
