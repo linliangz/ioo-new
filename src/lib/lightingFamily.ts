@@ -97,9 +97,6 @@ export function explainFamilyMatch(
   return { family: "Custom", reason: "no rule matched", inputs };
 }
 
-/** Parse a URL `?illum=...` value into a canonical family, or null. */
-export function parseCanonicalFamilyParam(input: unknown): CanonicalFamily | null {
-  const tok = normalizeToken(input);
 /**
  * Parse a URL `?illum=...` value into a canonical family.
  * - Exact canonical name (case-insensitive) → that family (including "Custom").
