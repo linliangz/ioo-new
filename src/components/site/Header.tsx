@@ -31,6 +31,7 @@ export function Header() {
             >
               {n.label}
             </Link>
+          ))}
           <Link
             to="/contact"
             className="ml-2 rounded bg-amber px-3 py-1.5 text-sm font-semibold text-amber-foreground transition-colors hover:bg-amber/90"
@@ -57,15 +58,15 @@ export function Header() {
                 onClick={() => setOpen(false)}
                 className="rounded px-3 py-2 text-sm font-medium text-foreground/80 hover:bg-secondary hover:text-navy"
               >
+                {n.label}
+              </Link>
+            ))}
             <Link
               to="/contact"
               onClick={() => setOpen(false)}
               className="mt-1 rounded bg-amber px-3 py-2 text-sm font-semibold text-amber-foreground"
             >
               Talk to an Engineer
-            </Link>
-            >
-              Request Quote
             </Link>
           </nav>
         </div>
