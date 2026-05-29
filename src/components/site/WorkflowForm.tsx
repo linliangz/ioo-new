@@ -295,6 +295,36 @@ export function WorkflowForm({
           )}
         </button>
       </div>
+      <DebugPanel
+        submitState={busy ? "submitting" : error ? "failure" : result?.ok ? "success" : "idle"}
+        attempted={submitAttempted}
+        fieldErrors={fieldErrors}
+      />
     </form>
   );
+}
+
+function DebugPanel({
+  submitState,
+  attempted,
+  fieldErrors,
+}: {
+  submitState: "idle" | "submitting" | "success" | "failure";
+  attempted: boolean;
+  fieldErrors: Record<string, string>;
+}) {
+  const enabled =
+    typeof window !== "undefined" &&
+    (window.localStorage?.getItem("ioo:debug") === "1" ||
+      new URLSearchParams(window.location.search).get("debug") === "1");
+  if (!enabled) return null;
+  const missing = Object.keys(fieldErrors);
+  const validation = !attempted ? "untouched" : missing.length === 0 ? "valid" : "invalid";
+  return (
+    <div className="rounded border border-dashed border-muted-foreground/40 bg-muted/40 px-3 py-2 font-mono text-[11px] text-muted-foreground">
+      <div>[debug] submit_state: {submitState}</div>
+      <div>[debug] validation: {validation}{missing.length ? ` (missing: ${missing.join(", ")})` : ""}</div>
+    </div>
+  );
+}
 }
