@@ -327,4 +327,3 @@ function DebugPanel({
     </div>
   );
 }
-}
