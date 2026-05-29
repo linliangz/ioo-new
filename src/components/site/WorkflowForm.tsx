@@ -15,10 +15,24 @@ interface WorkflowFormProps {
   }>;
   submitLabel: string;
   intro?: ReactNode;
+  /** Field name treated as the application/message summary for quality guard. Default: "application" or "message". */
+  summaryField?: string;
+  /** Minimum length for the summary field (anti-spam quality guard). Default 30. */
+  minSummaryLength?: number;
 }
 
-export function WorkflowForm({ kind, fields, submitLabel, intro }: WorkflowFormProps) {
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export function WorkflowForm({
+  kind,
+  fields,
+  submitLabel,
+  intro,
+  summaryField,
+  minSummaryLength = 30,
+}: WorkflowFormProps) {
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{
     ok: boolean;
     mode: string;
@@ -28,13 +42,56 @@ export function WorkflowForm({ kind, fields, submitLabel, intro }: WorkflowFormP
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setBusy(true);
+    setError(null);
     const formData = new FormData(e.currentTarget);
     const payload: Record<string, unknown> = {};
     formData.forEach((v, k) => (payload[k] = v));
-    const r = await submitWorkflow(kind, payload);
-    setResult(r);
-    setBusy(false);
+
+    // Required field guard (defense in depth — browser also enforces)
+    for (const f of fields) {
+      if (f.required && !String(payload[f.name] ?? "").trim()) {
+        setError(`Required field missing: ${f.label}`);
+        return;
+      }
+    }
+    // Email format
+    const emailField = fields.find((f) => f.type === "email");
+    if (emailField) {
+      const v = String(payload[emailField.name] ?? "").trim();
+      if (v && !EMAIL_RE.test(v)) {
+        setError("Please enter a valid work email address.");
+        return;
+      }
+    }
+    // Summary min length (anti-spam quality guard)
+    const sumKey =
+      summaryField ??
+      (fields.find((f) => f.name === "application")
+        ? "application"
+        : fields.find((f) => f.name === "message")
+          ? "message"
+          : fields.find((f) => f.name === "capability")
+            ? "capability"
+            : null);
+    if (sumKey) {
+      const v = String(payload[sumKey] ?? "").trim();
+      if (v && v.length < minSummaryLength) {
+        setError(
+          `Please provide at least ${minSummaryLength} characters in the description so an engineer can review it.`,
+        );
+        return;
+      }
+    }
+
+    setBusy(true);
+    try {
+      const r = await submitWorkflow(kind, payload);
+      setResult(r);
+    } catch {
+      setError("Submission failed. Please retry, or contact IOO directly.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (result?.ok) {
@@ -62,7 +119,7 @@ export function WorkflowForm({ kind, fields, submitLabel, intro }: WorkflowFormP
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-4" noValidate>
       {intro ? <div className="rounded border border-border bg-surface p-4 text-sm">{intro}</div> : null}
       <div className="grid gap-4 md:grid-cols-2">
         {fields.map((f) => {
@@ -99,6 +156,14 @@ export function WorkflowForm({ kind, fields, submitLabel, intro }: WorkflowFormP
           );
         })}
       </div>
+      {error ? (
+        <div
+          role="alert"
+          className="rounded border border-amber/60 bg-amber/10 px-3 py-2 text-xs text-amber"
+        >
+          {error}
+        </div>
+      ) : null}
       <div className="flex items-center justify-between gap-3 rounded border border-border bg-surface p-3 text-xs text-muted-foreground">
         <span>
           Submitting captures your request for manual engineering review. No pricing, inventory,
