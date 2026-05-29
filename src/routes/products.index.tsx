@@ -8,6 +8,9 @@ import { getProductSeries } from "@/lib/ioo-api";
 import { formatGeometry, safeDescription, sanitizeText } from "@/lib/ioo-format";
 
 export const Route = createFileRoute("/products/")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    illum: typeof search.illum === "string" ? search.illum : "",
+  }),
   head: () => ({
     meta: [
       { title: "Product Catalog | IOO — Industrial Optics Online" },
@@ -21,6 +24,7 @@ export const Route = createFileRoute("/products/")({
   component: ProductsPage,
 });
 
+
 function unique<T>(arr: (T | null | undefined)[]): T[] {
   return [...new Set(arr.filter((x): x is T => Boolean(x)))];
 }
@@ -31,10 +35,12 @@ function ProductsPage() {
     queryFn: getProductSeries,
   });
 
+  const { illum: illumInit } = Route.useSearch();
   const [q, setQ] = useState("");
-  const [illum, setIllum] = useState<string>("");
+  const [illum, setIllum] = useState<string>(illumInit ?? "");
   const [geom, setGeom] = useState<string>("");
   const [app, setApp] = useState<string>("");
+
 
   const illumOpts = useMemo(() => unique(data.map((d) => d.illumination_type)), [data]);
   const geomOpts = useMemo(() => unique(data.map((d) => d.geometry)), [data]);
