@@ -228,7 +228,7 @@ function CartPage() {
           <Link
             to="/checkout"
             search={{ promo: appliedCode || undefined }}
-            disabled={items.length === 0}
+            aria-disabled={items.length === 0}
             className={`block rounded px-4 py-3 text-center text-sm font-semibold ${
               items.length === 0
                 ? "pointer-events-none bg-muted text-muted-foreground"
@@ -237,6 +237,7 @@ function CartPage() {
           >
             Proceed to Checkout
           </Link>
+
           <Link
             to="/products"
             className="block text-center text-xs font-semibold uppercase tracking-wider text-navy hover:underline"
