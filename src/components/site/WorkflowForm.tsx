@@ -43,11 +43,13 @@ export function WorkflowForm({
   minSummaryLength = 30,
   successTitle,
   successMessage,
-  extraPayload,
 }: WorkflowFormProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [formKey, setFormKey] = useState(0);
   const [result, setResult] = useState<{
     ok: boolean;
     mode: string;
@@ -55,8 +57,33 @@ export function WorkflowForm({
     reference?: string;
   } | null>(null);
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  function validateValue(f: WorkflowFormProps["fields"][number], raw: unknown): string | null {
+    const v = String(raw ?? "").trim();
+    if (f.required && !v) return `${f.label} is required.`;
+    if (f.type === "email" && v) {
+      if (!EMAIL_RE.test(v)) return "Please enter a valid email address.";
+      if (
+        /work\s*email/i.test(f.label) &&
+        FREE_EMAIL_DOMAINS.has(v.split("@")[1]?.toLowerCase() ?? "")
+      ) {
+        return "Please use a work email address so an engineer can verify the request.";
+      }
+    }
+    const sumKey =
+      summaryField ??
+      (fields.find((x) => x.name === "application")
+        ? "application"
+        : fields.find((x) => x.name === "message")
+          ? "message"
+          : fields.find((x) => x.name === "capability")
+            ? "capability"
+            : null);
+    if (sumKey && f.name === sumKey && v && v.length < minSummaryLength) {
+      return `Please provide at least ${minSummaryLength} characters so an engineer can review it.`;
+    }
+    return null;
+  }
+
     setError(null);
     setFieldErrors({});
     const formData = new FormData(e.currentTarget);
