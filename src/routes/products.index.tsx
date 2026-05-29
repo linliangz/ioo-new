@@ -211,7 +211,9 @@ function ProductsPage() {
                   </Link>
                 </div>
               </article>
-            ))}
+              );
+            })}
+
             {!isLoading && filtered.length === 0 ? (
               <div className="col-span-full rounded border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
                 No series match the current filters.
