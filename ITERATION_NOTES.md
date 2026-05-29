@@ -164,3 +164,56 @@ No secrets, raw error bodies, or PII are logged. Production builds emit nothing.
 - Selector heuristic is rule-based; engineer review remains mandatory.
 - Inquiry persistence depends on the proxy at `VITE_IOO_API_BASE_URL` — empty
   in this preview, so submissions are captured locally only.
+
+## Iteration v4 notes — visible interaction stabilization
+
+Scope: deterministic, visibly testable behavior. No structural redesign.
+
+### Contact form (`/contact` via `WorkflowForm`)
+- Inline, field-level validation messages after blur or first submit attempt:
+  - name → "Name is required."
+  - work email → "Valid work email is required." (+ free-mail-domain block)
+  - topic (select) → "Please select a topic."
+  - message → "Please enter at least 20 characters."
+- Invalid fields receive amber border + helper text and `aria-invalid`.
+- Submit is blocked while validation errors exist (revalidated on submit).
+- Submit lifecycle button text/state: `Send Message` → `Submitting…` (disabled, spinner) → success panel OR failure panel.
+- Failure panel copy: "Submission failed. Please retry. If the issue persists, use Talk to an Engineer."
+- Post-success behavior (chosen, deterministic): show success panel + "Send another inquiry" button that resets the form to idle.
+
+### Selection Assistant (`/selector/results`)
+- Result card container ALWAYS renders after navigation from Generate Candidates.
+- 4 mandatory section headers always present, in order:
+  1. Recommended lighting direction
+  2. Why this recommendation fits
+  3. Unknowns / risks to verify
+  4. Next validation step
+- Insufficient-input path renders the same 4 sections, marks each with an "Insufficient input" framing, and lists missing critical inputs in section 3.
+- "Request engineer follow-up" CTA present in both sufficient and insufficient paths.
+
+### Debug visibility (non-production)
+- Hidden by default. Enable with `localStorage.setItem('ioo:debug','1')` or `?debug=1`.
+- WorkflowForm debug panel shows: `submit_state` (idle/submitting/success/failure) and `validation` (untouched/valid/invalid + missing field names).
+- Selector results debug panel shows: `selector_render`, `input_state` (sufficient/insufficient + missing list), `candidates` count, `submit_mode`.
+- No secrets, no raw backend errors, no PII.
+
+### TEST vs PROD config
+- TEST/STAGING remains the default (workflow submits run in local-prototype mode unless `VITE_IOO_API_BASE_URL` is set).
+- PROD remains disabled by default. Enabling requires explicit env configuration as described in the original "TEST vs PROD data configuration" section above.
+
+### Acceptance checklist
+Contact:
+- [x] inline errors appear
+- [x] submitting state visible
+- [x] success panel visible
+- [x] failure panel visible
+
+Selector:
+- [x] result card always renders after Generate Candidates
+- [x] 4 required section headers always present
+- [x] insufficient-input path renders structured output
+- [x] follow-up CTA present
+
+Config:
+- [x] TEST/STAGING remains default
+- [x] PROD remains disabled by default
