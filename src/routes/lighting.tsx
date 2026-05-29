@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Badge } from "@/components/site/Badges";
 import { getProductSeries, type ProductSeries } from "@/lib/ioo-api";
+import { mapToCanonicalFamily, type CanonicalFamily } from "@/lib/lightingFamily";
 
 export const Route = createFileRoute("/lighting")({
   head: () => ({
@@ -77,7 +78,30 @@ function LightingPage() {
       if (isDev) console.info("[lighting] lighting_fetch_started");
       try {
         const rows = await getProductSeries();
-        if (isDev) console.info("[lighting] lighting_fetch_success", { count: rows.length });
+        if (isDev) {
+          const counts: Record<CanonicalFamily, number> = {
+            Bar: 0, Ring: 0, Backlight: 0, Coaxial: 0, Dome: 0, Spot: 0, Custom: 0,
+          };
+          const unmatched: Array<Record<string, unknown>> = [];
+          for (const r of rows) {
+            const sub = (r as unknown as { subcategory?: string }).subcategory;
+            const fam = mapToCanonicalFamily(r.geometry, r.illumination_type, sub);
+            counts[fam]++;
+            if (fam === "Custom" && unmatched.length < 10) {
+              unmatched.push({
+                slug: r.slug,
+                shape: r.geometry,
+                illumination_type: r.illumination_type,
+                subcategory: sub ?? null,
+              });
+            }
+          }
+          console.info("[lighting] lighting_fetch_success", {
+            total: rows.length,
+            counts,
+            unmatched_sample: unmatched,
+          });
+        }
         return rows;
       } catch (e) {
         if (isDev) console.error("[lighting] lighting_fetch_failed", e);
@@ -90,26 +114,40 @@ function LightingPage() {
   const [wd, setWd] = useState<(typeof WD_OPTIONS)[number]>("Any");
   const [difficulty, setDifficulty] = useState<(typeof DIFFICULTY)[number]>("Any");
 
-  const filtered = useMemo<ProductSeries[]>(() => {
-    return data.filter((s) => {
-      const type = s.illumination_type ?? "Custom";
-      if (geometry !== "Any" && type !== geometry) return false;
-      if (!wdMatches(type, wd)) return false;
+  // Pre-compute canonical family for each row once.
+  const withFamily = useMemo(
+    () =>
+      data.map((s) => {
+        const sub = (s as unknown as { subcategory?: string }).subcategory;
+        const family = mapToCanonicalFamily(s.geometry, s.illumination_type, sub);
+        return { series: s, family };
+      }),
+    [data],
+  );
+
+  const filtered = useMemo(() => {
+    return withFamily.filter(({ family }) => {
+      if (geometry !== "Any" && family !== geometry) return false;
+      if (!wdMatches(family, wd)) return false;
       if (difficulty !== "Any") {
-        const d = DIFFICULTY_BY_TYPE[type] ?? "Standard";
+        const d = DIFFICULTY_BY_TYPE[family] ?? "Standard";
         if (d !== difficulty) return false;
       }
       return true;
     });
-  }, [data, geometry, wd, difficulty]);
+  }, [withFamily, geometry, wd, difficulty]);
 
   const grouped = useMemo(() => {
-    const map = new Map<string, ProductSeries[]>();
-    for (const c of CATEGORIES) map.set(c.key, []);
-    for (const s of filtered) {
-      const key = CATEGORIES.find((c) => c.key === s.illumination_type)?.key ?? "Custom";
-      if (!map.has(key)) map.set(key, []);
-      map.get(key)!.push(s);
+    const map = new Map<CanonicalFamily, ProductSeries[]>();
+    for (const c of CATEGORIES) map.set(c.key as CanonicalFamily, []);
+    for (const { series, family } of filtered) {
+      if (!map.has(family)) map.set(family, []);
+      // Dedupe by series_code (fallback to public_name)
+      const arr = map.get(family)!;
+      const key = series.public_series_code || series.public_name;
+      if (!arr.some((x) => (x.public_series_code || x.public_name) === key)) {
+        arr.push(series);
+      }
     }
     return map;
   }, [filtered]);
@@ -189,7 +227,7 @@ function LightingPage() {
         <div className="mx-auto max-w-7xl px-4 py-8 lg:px-6">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {CATEGORIES.map((c) => {
-              const items = grouped.get(c.key) ?? [];
+              const items = grouped.get(c.key as CanonicalFamily) ?? [];
               return (
                 <article key={c.key} className="flex flex-col rounded-lg border border-border bg-card p-4">
                   <div className="flex items-center justify-between">

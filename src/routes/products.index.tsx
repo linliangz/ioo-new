@@ -6,11 +6,13 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { Badge } from "@/components/site/Badges";
 import { getProductSeries } from "@/lib/ioo-api";
 import { formatGeometry, safeDescription, sanitizeText } from "@/lib/ioo-format";
+import { parseCanonicalFamilyParam, mapToCanonicalFamily } from "@/lib/lightingFamily";
 
 export const Route = createFileRoute("/products/")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    illum: typeof search.illum === "string" ? search.illum : "",
-  }),
+  validateSearch: (search: Record<string, unknown>) => {
+    const canonical = parseCanonicalFamilyParam(search.illum);
+    return { illum: canonical ?? "" };
+  },
   head: () => ({
     meta: [
       { title: "Product Catalog | IOO — Industrial Optics Online" },
@@ -50,7 +52,12 @@ function ProductsPage() {
   );
 
   const filtered = data.filter((s) => {
-    if (illum && s.illumination_type !== illum) return false;
+    if (illum) {
+      // illum is canonical when set via URL; raw DB value when chosen via sidebar.
+      const sub = (s as unknown as { subcategory?: string }).subcategory;
+      const fam = mapToCanonicalFamily(s.geometry, s.illumination_type, sub);
+      if (fam !== illum && s.illumination_type !== illum) return false;
+    }
     if (geom && s.geometry !== geom) return false;
     if (app && !(s.application_tags ?? []).includes(app)) return false;
     if (q) {
