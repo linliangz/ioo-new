@@ -100,12 +100,18 @@ export function explainFamilyMatch(
 /** Parse a URL `?illum=...` value into a canonical family, or null. */
 export function parseCanonicalFamilyParam(input: unknown): CanonicalFamily | null {
   const tok = normalizeToken(input);
+/**
+ * Parse a URL `?illum=...` value into a canonical family.
+ * - Exact canonical name (case-insensitive) → that family (including "Custom").
+ * - Variant string that matches a keyword rule → mapped family.
+ * - Unmappable or empty → null (caller should not prefilter).
+ */
+export function parseCanonicalFamilyParam(input: unknown): CanonicalFamily | null {
+  const tok = normalizeToken(input);
   if (!tok) return null;
-  // exact canonical match first
   for (const fam of CANONICAL_FAMILIES) {
     if (tok === fam.toLowerCase()) return fam;
   }
-  // fall back to keyword mapping (e.g. "co-axial", "line-scan", "flat dome")
   const fam = mapToCanonicalFamily(tok, tok, tok);
-  return fam;
+  return fam === "Custom" ? null : fam;
 }
