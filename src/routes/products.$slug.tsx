@@ -13,6 +13,8 @@ import {
   sanitizeText,
 } from "@/lib/ioo-format";
 import { getDisplayModel, getDisplayTitle, isSyntheticId } from "@/lib/productDisplay";
+import { AddToCartButton } from "@/components/site/AddToCartButton";
+
 
 
 export const Route = createFileRoute("/products/$slug")({
@@ -79,6 +81,11 @@ function ProductDetail() {
         description={description}
         actions={
           <>
+            <AddToCartButton
+              productId={product.slug}
+              displayName={displayTitle}
+              className="rounded bg-amber px-4 py-2 text-sm font-semibold text-amber-foreground hover:bg-amber/90"
+            />
             <Link
               to="/quote"
               search={{ ref: product.public_series_code }}
@@ -95,6 +102,7 @@ function ProductDetail() {
           </>
         }
       />
+
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 lg:grid-cols-3 lg:px-6">
         <div className="lg:col-span-2 space-y-6">
           {/* Specifications */}
