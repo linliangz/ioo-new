@@ -164,6 +164,7 @@ function SelectorPage() {
             <option value="documents">Request documents</option>
             <option value="engineer">Talk to an application engineer</option>
           </select>
+        </Field>
         <div className="lg:col-span-2 flex flex-wrap items-center justify-between gap-3 rounded border border-border bg-surface p-4">
           <p className="text-xs text-muted-foreground">
             Results are an engineering aid only. IOO does not guarantee fit, performance, pricing,
@@ -176,15 +177,13 @@ function SelectorPage() {
             Generate Candidates
           </button>
           {error ? (
-            <div className="basis-full rounded border border-amber/60 bg-amber/10 px-3 py-2 text-xs text-amber-foreground">
+            <div className="basis-full rounded border border-amber/60 bg-amber/10 px-3 py-2 text-xs text-amber">
               {error}
             </div>
           ) : null}
         </div>
       </form>
 
-        </div>
-      </form>
 
       <style>{`
         .input {
