@@ -34,7 +34,6 @@ function HomePage() {
             </span>
           </div>
           <h1 className="mt-4 max-w-3xl text-3xl font-bold leading-tight lg:text-5xl">
-          <h1 className="mt-4 max-w-3xl text-3xl font-bold leading-tight lg:text-5xl">
             Machine Vision Lighting for Real Inspection Challenges
           </h1>
           <p className="mt-4 max-w-2xl text-sm text-navy-foreground/80 lg:text-base">
@@ -96,6 +95,11 @@ function HomePage() {
 
       {/* Product family navigation */}
       <section className="mx-auto max-w-7xl px-4 pt-10 pb-10 lg:px-6">
+        <SectionHeader
+          title="Lighting Families"
+          subtitle="Geometries supported in the IOO catalog."
+          link={{ to: "/lighting", label: "All families" }}
+        />
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           {(series ?? []).slice(0, 6).map((s) => (
