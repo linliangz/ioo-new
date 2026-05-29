@@ -100,6 +100,8 @@ function ProductDetail() {
               Talk to Engineer
             </Link>
           </>
+        }
+      />
 
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 lg:grid-cols-3 lg:px-6">
         <div className="lg:col-span-2 space-y-6">
