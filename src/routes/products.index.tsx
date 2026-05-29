@@ -48,7 +48,16 @@ function ProductsPage() {
   const [illum, setIllum] = useState<string>(illumInit ?? "");
   const [geom, setGeom] = useState<string>("");
   const [app, setApp] = useState<string>("");
-
+  // Dev-only one-shot audit per fetch.
+  const audited = useRef<unknown>(null);
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    if (!data.length || audited.current === data) return;
+    audited.current = data;
+    const summary = auditDisplayMapping(data as unknown as Record<string, unknown>[]);
+    // eslint-disable-next-line no-console
+    console.info("[ioo] product display audit", summary);
+  }, [data]);
 
   const illumOpts = useMemo(() => unique(data.map((d) => d.illumination_type)), [data]);
   const geomOpts = useMemo(() => unique(data.map((d) => d.geometry)), [data]);
@@ -67,11 +76,24 @@ function ProductsPage() {
     if (geom && s.geometry !== geom) return false;
     if (app && !(s.application_tags ?? []).includes(app)) return false;
     if (q) {
-      const blob = `${s.public_name} ${s.public_series_code} ${s.description_public ?? ""}`.toLowerCase();
+      const rec = s as unknown as Record<string, unknown>;
+      const extras = [
+        rec.model_number,
+        rec.series_code,
+        rec.name_en,
+        rec.series_name,
+        getDisplayTitle(rec),
+        getDisplayModel(rec),
+      ]
+        .filter((v) => typeof v === "string")
+        .join(" ");
+      const blob =
+        `${s.public_name} ${s.description_public ?? ""} ${extras}`.toLowerCase();
       if (!blob.includes(q.toLowerCase())) return false;
     }
     return true;
   });
+
 
   return (
     <div>
