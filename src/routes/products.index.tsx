@@ -215,7 +215,7 @@ function ProductsPage() {
                 </div>
               </article>
 
-              </article>
+
               );
             })}
 
