@@ -15,39 +15,47 @@ interface WorkflowFormProps {
   }>;
   submitLabel: string;
   intro?: ReactNode;
-  /** Field name treated as the application/message summary for quality guard. Default: "application" or "message". */
+  /** Field name treated as the application/message summary for quality guard. */
   summaryField?: string;
   /** Minimum length for the summary field (anti-spam quality guard). Default 30. */
   minSummaryLength?: number;
-  /** Custom success headline (default: "Request captured"). */
+  /** Custom success headline. */
   successTitle?: string;
   /** Custom success body text. */
   successMessage?: string;
   /** Optional extra payload to merge into submission (e.g., source_page). */
   extraPayload?: Record<string, unknown>;
+  /** Failure panel body text. */
+  failureMessage?: string;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-// Block obvious free-mail / disposable when "work email" is requested
 const FREE_EMAIL_DOMAINS = new Set([
   "gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "icloud.com",
   "aol.com", "qq.com", "163.com", "126.com", "mail.com", "proton.me",
 ]);
 
+const DEFAULT_FAILURE =
+  "Submission failed. Please retry. If the issue persists, use Talk to an Engineer.";
+
 export function WorkflowForm({
   kind,
   fields,
   submitLabel,
-  intro,
+  intro: _intro,
   summaryField,
   minSummaryLength = 30,
   successTitle,
   successMessage,
   extraPayload,
+  failureMessage,
 }: WorkflowFormProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [formKey, setFormKey] = useState(0);
   const [result, setResult] = useState<{
     ok: boolean;
     mode: string;
@@ -55,70 +63,112 @@ export function WorkflowForm({
     reference?: string;
   } | null>(null);
 
+  const sumKey =
+    summaryField ??
+    (fields.find((x) => x.name === "application")
+      ? "application"
+      : fields.find((x) => x.name === "message")
+        ? "message"
+        : fields.find((x) => x.name === "capability")
+          ? "capability"
+          : null);
+
+  function validateField(f: WorkflowFormProps["fields"][number], raw: unknown): string | null {
+    const v = String(raw ?? "").trim();
+    if (f.required && !v) return `${f.label} is required.`;
+    if (f.type === "email" && v) {
+      if (!EMAIL_RE.test(v)) return "Please enter a valid email address.";
+      if (
+        /work\s*email/i.test(f.label) &&
+        FREE_EMAIL_DOMAINS.has(v.split("@")[1]?.toLowerCase() ?? "")
+      ) {
+        return "Please use a work email address so an engineer can verify the request.";
+      }
+    }
+    if (sumKey && f.name === sumKey && v && v.length < minSummaryLength) {
+      return `Please provide at least ${minSummaryLength} characters so an engineer can review it.`;
+    }
+    return null;
+  }
+
+  function validateAll(payload: Record<string, unknown>): Record<string, string> {
+    const errs: Record<string, string> = {};
+    for (const f of fields) {
+      const e = validateField(f, payload[f.name]);
+      if (e) errs[f.name] = e;
+    }
+    return errs;
+  }
+
+  function onFieldChange(name: string, value: unknown) {
+    const f = fields.find((x) => x.name === name);
+    if (!f) return;
+    if (!(submitAttempted || touched[name])) return;
+    const err = validateField(f, value);
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      if (err) next[name] = err;
+      else delete next[name];
+      return next;
+    });
+  }
+
+  function onFieldBlur(name: string, value: unknown) {
+    setTouched((t) => ({ ...t, [name]: true }));
+    const f = fields.find((x) => x.name === name);
+    if (!f) return;
+    const err = validateField(f, value);
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      if (err) next[name] = err;
+      else delete next[name];
+      return next;
+    });
+  }
+
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setSubmitAttempted(true);
     setError(null);
-    setFieldErrors({});
+
     const formData = new FormData(e.currentTarget);
     const payload: Record<string, unknown> = {};
     formData.forEach((v, k) => (payload[k] = v));
 
-    const errs: Record<string, string> = {};
-
-    // Required field guard (per-field inline)
-    for (const f of fields) {
-      if (f.required && !String(payload[f.name] ?? "").trim()) {
-        errs[f.name] = `${f.label} is required.`;
-      }
-    }
-    // Email format + work-email heuristic
-    const emailField = fields.find((f) => f.type === "email");
-    if (emailField && !errs[emailField.name]) {
-      const v = String(payload[emailField.name] ?? "").trim();
-      if (v && !EMAIL_RE.test(v)) {
-        errs[emailField.name] = "Please enter a valid email address.";
-      } else if (
-        v &&
-        /work\s*email/i.test(emailField.label) &&
-        FREE_EMAIL_DOMAINS.has(v.split("@")[1]?.toLowerCase() ?? "")
-      ) {
-        errs[emailField.name] =
-          "Please use a work email address so an engineer can verify the request.";
-      }
-    }
-    // Summary min length (anti-spam quality guard)
-    const sumKey =
-      summaryField ??
-      (fields.find((f) => f.name === "application")
-        ? "application"
-        : fields.find((f) => f.name === "message")
-          ? "message"
-          : fields.find((f) => f.name === "capability")
-            ? "capability"
-            : null);
-    if (sumKey && !errs[sumKey]) {
-      const v = String(payload[sumKey] ?? "").trim();
-      if (v && v.length < minSummaryLength) {
-        errs[sumKey] = `Please provide at least ${minSummaryLength} characters so an engineer can review it.`;
-      }
-    }
-
+    const errs = validateAll(payload);
     if (Object.keys(errs).length > 0) {
       setFieldErrors(errs);
       setError("Please correct the highlighted fields and try again.");
+      if (import.meta.env.DEV) {
+        console.info("[workflow] submit_failed", { kind, reason: "validation" });
+      }
       return;
     }
+    setFieldErrors({});
 
     setBusy(true);
+    if (import.meta.env.DEV) console.info("[workflow] submit_started", { kind });
     try {
       const merged = { ...payload, ...(extraPayload ?? {}) };
       const r = await submitWorkflow(kind, merged);
       setResult(r);
+      if (import.meta.env.DEV) console.info("[workflow] submit_success", { kind, mode: r.mode });
     } catch {
-      setError("Submission failed. Please retry or contact us directly.");
+      setError(failureMessage ?? DEFAULT_FAILURE);
+      if (import.meta.env.DEV) console.info("[workflow] submit_failed", { kind, reason: "network_or_backend" });
     } finally {
       setBusy(false);
     }
+  }
+
+  function resetForm() {
+    setResult(null);
+    setError(null);
+    setFieldErrors({});
+    setTouched({});
+    setSubmitAttempted(false);
+    setBusy(false);
+    setFormKey((k) => k + 1);
   }
 
   if (result?.ok) {
@@ -145,22 +195,35 @@ export function WorkflowForm({
           Recommendations are reviewed by IOO engineering before final confirmation. No pricing,
           inventory, shipping, warranty, or sample approval is implied by this submission.
         </p>
+        <div className="mt-4">
+          <button
+            type="button"
+            onClick={resetForm}
+            className="rounded border border-navy px-3 py-1.5 text-xs font-semibold text-navy hover:bg-navy/5"
+          >
+            Send another inquiry
+          </button>
+        </div>
       </div>
     );
   }
 
-
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
+    <form key={formKey} onSubmit={onSubmit} className="space-y-4" noValidate>
       <div className="grid gap-4 md:grid-cols-2">
         {fields.map((f) => {
-          const fieldErr = fieldErrors[f.name];
+          const showErr = submitAttempted || touched[f.name];
+          const fieldErr = showErr ? fieldErrors[f.name] : undefined;
           const common = {
             name: f.name,
             required: f.required,
             placeholder: f.placeholder,
             defaultValue: f.defaultValue,
             "aria-invalid": fieldErr ? true : undefined,
+            onChange: (ev: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+              onFieldChange(f.name, ev.currentTarget.value),
+            onBlur: (ev: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+              onFieldBlur(f.name, ev.currentTarget.value),
             className:
               "w-full rounded border bg-background px-2.5 py-2 text-sm focus:outline-none " +
               (fieldErr
@@ -214,12 +277,21 @@ export function WorkflowForm({
         <button
           type="submit"
           disabled={busy}
-          className="rounded bg-navy px-4 py-2 text-sm font-semibold text-navy-foreground hover:bg-navy/90 disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded bg-navy px-4 py-2 text-sm font-semibold text-navy-foreground hover:bg-navy/90 disabled:opacity-60"
         >
-          {busy ? "Submitting…" : submitLabel}
+          {busy ? (
+            <>
+              <span
+                aria-hidden
+                className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-navy-foreground/40 border-t-navy-foreground"
+              />
+              Submitting…
+            </>
+          ) : (
+            submitLabel
+          )}
         </button>
       </div>
     </form>
   );
 }
-
