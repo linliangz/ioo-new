@@ -11,6 +11,7 @@
  */
 
 import { mapToCanonicalFamily } from "./lightingFamily";
+import { getBarDisplayName } from "./barFamily";
 
 const SYNTHETIC_RE = /^IOO-LGT-[A-F0-9]{8}$/i;
 // Generic opaque-id guard: long all-caps hex blobs, UUID-ish strings.
