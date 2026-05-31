@@ -13,6 +13,7 @@ import {
   getDisplayTitle,
   isSyntheticId,
 } from "@/lib/productDisplay";
+import { BAR_FAMILY_GROUPS } from "@/lib/barFamily";
 import { AddToCartButton } from "@/components/site/AddToCartButton";
 
 export const Route = createFileRoute("/products/")({
@@ -156,6 +157,11 @@ function ProductsPage() {
 
         {/* Results */}
         <div>
+          {illum === "Bar" ? (
+            <BarCategoryHeader
+              slugs={new Set(filtered.map((s) => s.slug.toLowerCase()))}
+            />
+          ) : null}
           <div className="mb-3 text-xs text-muted-foreground">
             {isLoading ? "Loading…" : `${filtered.length} series`}
           </div>
@@ -272,4 +278,110 @@ function FilterGroup({
     </div>
   );
 }
+
+function BarCategoryHeader({ slugs }: { slugs: Set<string> }) {
+  const [assistant, setAssistant] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  return (
+    <div className="mb-6 space-y-5">
+      <section className="rounded border border-border bg-surface p-5">
+        <div className="text-xs font-semibold uppercase tracking-wider text-amber">
+          Bar Light Category
+        </div>
+        <h2 className="mt-1 text-xl font-bold text-navy">
+          Bar Lights for Machine Vision
+        </h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Linear LED illumination for edge, surface, angle, and area inspection.
+          Final selection is reviewed by IOO application engineering.
+        </p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Use the filters below to narrow by length, color, voltage, and optical
+          role where model data is available.
+        </p>
+      </section>
+
+      <section>
+        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-navy">
+          Bar Families
+        </h3>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {BAR_FAMILY_GROUPS.map((g) => {
+            const present = g.slugs.filter((s) => slugs.has(s));
+            const targetSlug = present[0] ?? g.slugs[0];
+            return (
+              <article
+                key={g.id}
+                className="flex flex-col rounded border border-border bg-card p-3"
+              >
+                <h4 className="text-sm font-semibold text-navy">{g.title}</h4>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  <span className="font-semibold text-navy">Optical role: </span>
+                  {g.opticalRole}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  <span className="font-semibold text-navy">Applications: </span>
+                  {g.applications}
+                </p>
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  Lengths, colors, and voltages confirmed during IOO engineering
+                  review.
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                  <Link
+                    to="/products/$slug"
+                    params={{ slug: targetSlug }}
+                    className="rounded border border-navy px-2.5 py-1 text-[11px] font-semibold text-navy hover:bg-navy hover:text-navy-foreground"
+                  >
+                    Configure
+                  </Link>
+                  <span className="text-[11px] text-muted-foreground">
+                    {present.length} matching series
+                  </span>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="rounded border border-border bg-card p-4">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-navy">
+          Selection Assistant
+        </h3>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Describe your part, target defect, working distance, preferred color,
+          and available mounting space.
+        </p>
+        <textarea
+          value={assistant}
+          onChange={(e) => {
+            setAssistant(e.target.value);
+            setSubmitted(false);
+          }}
+          rows={3}
+          placeholder="e.g. 120 mm aluminum housing, scratch detection at 250 mm WD, white preferred, 40 mm clearance."
+          className="mt-2 w-full rounded border border-input bg-background p-2 text-sm focus:border-navy focus:outline-none"
+        />
+        <div className="mt-2 flex items-center gap-3">
+          <button
+            type="button"
+            disabled={assistant.trim().length === 0}
+            onClick={() => setSubmitted(true)}
+            className="rounded bg-navy px-3 py-1.5 text-xs font-semibold text-navy-foreground disabled:opacity-50"
+          >
+            Submit for Review
+          </button>
+          {submitted ? (
+            <span className="text-xs text-muted-foreground">
+              Request captured for IOO engineering review. Candidate families
+              and configurations require manual confirmation.
+            </span>
+          ) : null}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 

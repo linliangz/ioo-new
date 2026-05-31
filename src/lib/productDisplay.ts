@@ -11,6 +11,7 @@
  */
 
 import { mapToCanonicalFamily } from "./lightingFamily";
+import { getBarDisplayName } from "./barFamily";
 
 const SYNTHETIC_RE = /^IOO-LGT-[A-F0-9]{8}$/i;
 // Generic opaque-id guard: long all-caps hex blobs, UUID-ish strings.
@@ -74,6 +75,10 @@ export function getDisplayModel(product: ProductLike): string {
  * Primary card / page title.
  */
 export function getDisplayTitle(product: ProductLike): string {
+  const slug = typeof product.slug === "string" ? product.slug : "";
+  const barName = getBarDisplayName(slug);
+  if (barName) return barName;
+
   const name = pick(product, "name_en", "series_name", "public_name");
   if (name) {
     const model = pick(product, "model_number", "public_model_number");
