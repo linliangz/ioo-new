@@ -31,7 +31,7 @@ export function AddToCartButton({ productId, displayName, className, compact }: 
           "flex-1 rounded bg-amber px-3 py-1.5 text-center text-xs font-semibold text-amber-foreground hover:bg-amber/90"
         }
       >
-        ✓ Added — View Cart
+        ✓ Added — View Review List
       </Link>
     );
   }
@@ -45,7 +45,7 @@ export function AddToCartButton({ productId, displayName, className, compact }: 
         "flex-1 rounded bg-navy px-3 py-1.5 text-center text-xs font-semibold text-navy-foreground hover:bg-navy/90"
       }
     >
-      {compact ? "Add" : "Add to Cart"}
+      {compact ? "Add to Review List" : "Add to Review List"}
     </button>
   );
 }
