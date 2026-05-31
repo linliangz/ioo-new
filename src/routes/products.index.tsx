@@ -157,6 +157,11 @@ function ProductsPage() {
 
         {/* Results */}
         <div>
+          {illum === "Bar" ? (
+            <BarCategoryHeader
+              slugs={new Set(filtered.map((s) => s.slug.toLowerCase()))}
+            />
+          ) : null}
           <div className="mb-3 text-xs text-muted-foreground">
             {isLoading ? "Loading…" : `${filtered.length} series`}
           </div>
