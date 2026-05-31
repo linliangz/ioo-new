@@ -38,10 +38,10 @@ export function Header() {
           <Link
             to="/cart"
             className="relative ml-2 inline-flex items-center gap-1 rounded border border-border px-3 py-1.5 text-sm font-medium text-navy hover:bg-secondary"
-            aria-label="Cart"
+            aria-label="Review list"
           >
             <ShoppingCart className="h-4 w-4" />
-            <span>Cart</span>
+            <span>Review List</span>
             {qty > 0 ? (
               <span className="ml-1 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-amber px-1.5 text-[10px] font-bold text-amber-foreground">
                 {qty}
