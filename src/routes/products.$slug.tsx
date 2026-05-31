@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Badge, ManualReviewBadge } from "@/components/site/Badges";
 import { getProductBySlug, getProductModels } from "@/lib/ioo-api";
