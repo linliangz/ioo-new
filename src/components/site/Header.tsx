@@ -82,7 +82,7 @@ export function Header() {
               onClick={() => setOpen(false)}
               className="rounded px-3 py-2 text-sm font-medium text-navy hover:bg-secondary"
             >
-              Cart{qty > 0 ? ` (${qty})` : ""}
+              Review List{qty > 0 ? ` (${qty})` : ""}
             </Link>
             <Link
               to="/contact"
