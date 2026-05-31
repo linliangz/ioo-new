@@ -100,7 +100,7 @@ export function getDisplayTitle(product: ProductLike): string {
       product.illumination_type as string | null | undefined,
       product.subcategory as string | null | undefined,
     ) ?? "Lighting";
-  return `IOO ${family} Series`;
+  return `IOO ${family} Light`;
 }
 
 /**
