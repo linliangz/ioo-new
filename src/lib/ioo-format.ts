@@ -65,6 +65,9 @@ export function sanitizeText(input: string | null | undefined): string {
     return "";
   });
 
+  // Remove leftover *_series tokens (e.g. "lbrx_series").
+  out = out.replace(/\b[a-z0-9]+_series\b/gi, "");
+
   // Cleanup: collapse spaces/punctuation left behind.
   out = out
     .replace(/\s+([,.;:])/g, "$1")
@@ -72,6 +75,10 @@ export function sanitizeText(input: string | null | undefined): string {
     .replace(/\s{2,}/g, " ")
     .replace(/\s+\./g, ".")
     .replace(/\.{2,}/g, ".")
+    .replace(/\bmm\.,/gi, "mm,")
+    .replace(/\b([a-z]+)\.,/gi, "$1,")
+    .replace(/\b(and)\s+\1\b/gi, "$1")
+    .replace(/\b(the|of|a|an|to|or|for|in|on|with)\s+\1\b/gi, "$1")
     .replace(/^\s*[,;:.\-]+\s*/, "")
     .trim();
 
