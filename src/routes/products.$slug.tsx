@@ -131,82 +131,54 @@ function ProductDetail() {
             </dl>
           </section>
 
-          {/* Models */}
-          <section className="rounded border border-border bg-card">
-            <header className="flex items-center justify-between border-b border-border px-4 py-3">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-navy">
-                Models in Series
-              </h2>
-              <Badge tone="muted">{models.length} models</Badge>
-            </header>
-            {models.length === 0 ? (
-              <div className="px-4 py-6 text-sm text-muted-foreground">
-                Model-level details available on request.
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-surface text-xs uppercase tracking-wider text-muted-foreground">
-                    <tr>
-                      <th className="px-4 py-2">Model Number</th>
-                      <th className="px-4 py-2">Voltage</th>
-                      <th className="px-4 py-2">Power</th>
-                      <th className="px-4 py-2">Current</th>
-                      <th className="px-4 py-2">Outer (A × B)</th>
-                      <th className="px-4 py-2">Inner (C)</th>
-                      <th className="px-4 py-2">Weight</th>
-                      <th className="px-4 py-2">Colors</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {models.map((m) => (
-                      <tr key={m.public_model_number} className="border-t border-border">
-                        <td className="px-4 py-2 font-mono text-xs text-navy">
-                          {dash(m.public_model_number)}
-                        </td>
-                        <td className="px-4 py-2 text-xs">{fmtNum(m.voltage_v, "V")}</td>
-                        <td className="px-4 py-2 text-xs">
-                          {fmtRange(m.power_w_min, m.power_w_max, "W")}
-                        </td>
-                        <td className="px-4 py-2 text-xs">
-                          {fmtRange(m.current_ma_min, m.current_ma_max, "mA")}
-                        </td>
-                        <td className="px-4 py-2 text-xs">
-                          {fmtNum(m.outer_dim_a_mm) === "—" && fmtNum(m.outer_dim_b_mm) === "—"
-                            ? "—"
-                            : `${fmtNum(m.outer_dim_a_mm)} × ${fmtNum(m.outer_dim_b_mm)} mm`}
-                        </td>
-                        <td className="px-4 py-2 text-xs">{fmtNum(m.inner_dim_c_mm, "mm")}</td>
-                        <td className="px-4 py-2 text-xs">{fmtNum(m.weight_g, "g")}</td>
-                        <td className="px-4 py-2 text-xs">{fmtArray(m.available_colors)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
+          {/* Configure */}
+          <ConfigureSection
+            models={models}
+            seriesRef={product.public_series_code}
+          />
 
-          {/* Downloads */}
+          {/* Drawings & Documents */}
           <section className="rounded border border-border bg-card">
             <header className="border-b border-border px-4 py-3">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-navy">Downloads</h2>
+              <h2 className="text-sm font-bold uppercase tracking-wider text-navy">
+                Drawings &amp; Documents
+              </h2>
             </header>
-            <div className="flex flex-wrap items-center gap-2 px-4 py-4 text-sm">
-              <Badge tone="warning">Available on request</Badge>
-              <span className="text-muted-foreground">
-                Datasheets, 3D models, and IES files are released after engineering review.
-              </span>
-              <Link
-                to="/quote"
-                search={{ ref: product.public_series_code, type: "documents" }}
-                className="ml-auto rounded border border-navy px-3 py-1.5 text-xs font-semibold text-navy hover:bg-navy hover:text-navy-foreground"
-              >
-                Request Documents
-              </Link>
-            </div>
+            <ul className="divide-y divide-border text-sm">
+              {[
+                { label: "Datasheet" },
+                { label: "2D Drawing" },
+                { label: "3D STEP" },
+                { label: "Wiring Diagram" },
+              ].map((d) => (
+                <li
+                  key={d.label}
+                  className="flex items-center justify-between px-4 py-3"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="font-semibold text-navy">{d.label}</span>
+                    <Badge tone="warning">Available on request</Badge>
+                  </div>
+                  <Link
+                    to="/quote"
+                    search={{
+                      ref: product.public_series_code,
+                      type: "documents",
+                    }}
+                    className="rounded border border-navy px-3 py-1 text-xs font-semibold text-navy hover:bg-navy hover:text-navy-foreground"
+                  >
+                    Request Documents
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
+              Document delivery requires manual IOO engineering review. No
+              automatic file delivery.
+            </p>
           </section>
         </div>
+
 
         {/* Side rail */}
         <aside className="space-y-3">
