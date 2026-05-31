@@ -13,6 +13,7 @@ import {
   getDisplayTitle,
   isSyntheticId,
 } from "@/lib/productDisplay";
+import { BAR_FAMILY_GROUPS, getBarDisplayName } from "@/lib/barFamily";
 import { AddToCartButton } from "@/components/site/AddToCartButton";
 
 export const Route = createFileRoute("/products/")({
