@@ -221,3 +221,274 @@ function SpecRow({ label, value, mono = false }: { label: string; value: string;
     </div>
   );
 }
+
+function toNum(v: unknown): number | null {
+  if (v === null || v === undefined || v === "") return null;
+  const n = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+function ConfigureSection({
+  models,
+  seriesRef,
+}: {
+  models: import("@/lib/ioo-api").ProductModel[];
+  seriesRef: string;
+}) {
+  const [length, setLength] = useState<string>("");
+  const [color, setColor] = useState<string>("");
+  const [voltage, setVoltage] = useState<string>("");
+  const [powerMin, setPowerMin] = useState<string>("");
+  const [powerMax, setPowerMax] = useState<string>("");
+  const [currentMin, setCurrentMin] = useState<string>("");
+  const [currentMax, setCurrentMax] = useState<string>("");
+
+  const lengthOpts = useMemo(
+    () =>
+      [...new Set(models.map((m) => toNum(m.outer_dim_a_mm)).filter((n): n is number => n !== null))]
+        .sort((a, b) => a - b)
+        .map((n) => String(n)),
+    [models],
+  );
+  const colorOpts = useMemo(() => {
+    const set = new Set<string>();
+    for (const m of models) {
+      (m.available_colors ?? []).forEach((c) => c && set.add(String(c)));
+    }
+    return [...set].sort();
+  }, [models]);
+  const voltageOpts = useMemo(
+    () =>
+      [...new Set(models.map((m) => toNum(m.voltage_v)).filter((n): n is number => n !== null))]
+        .sort((a, b) => a - b)
+        .map((n) => String(n)),
+    [models],
+  );
+
+  const filtered = useMemo(() => {
+    return models.filter((m) => {
+      if (length) {
+        const a = toNum(m.outer_dim_a_mm);
+        if (a === null || String(a) !== length) return false;
+      }
+      if (color) {
+        const cols = (m.available_colors ?? []).map((c) => String(c));
+        if (!cols.includes(color)) return false;
+      }
+      if (voltage) {
+        const v = toNum(m.voltage_v);
+        if (v === null || String(v) !== voltage) return false;
+      }
+      const pMin = toNum(powerMin);
+      const pMax = toNum(powerMax);
+      const mpMin = toNum(m.power_w_min);
+      const mpMax = toNum(m.power_w_max);
+      if (pMin !== null && (mpMax ?? mpMin ?? -Infinity) < pMin) return false;
+      if (pMax !== null && (mpMin ?? mpMax ?? Infinity) > pMax) return false;
+      const cMin = toNum(currentMin);
+      const cMax = toNum(currentMax);
+      const mcMin = toNum(m.current_ma_min);
+      const mcMax = toNum(m.current_ma_max);
+      if (cMin !== null && (mcMax ?? mcMin ?? -Infinity) < cMin) return false;
+      if (cMax !== null && (mcMin ?? mcMax ?? Infinity) > cMax) return false;
+      return true;
+    });
+  }, [models, length, color, voltage, powerMin, powerMax, currentMin, currentMax]);
+
+  if (models.length === 0) {
+    return (
+      <section className="rounded border border-border bg-card">
+        <header className="border-b border-border px-4 py-3">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-navy">
+            Configure
+          </h2>
+        </header>
+        <div className="space-y-3 px-4 py-4 text-sm text-muted-foreground">
+          <p>
+            Configuration data for this family is available on request. Share
+            your target length, color, voltage, and application details for IOO
+            engineering review.
+          </p>
+          <Link
+            to="/quote"
+            search={{ ref: seriesRef, type: "configure" }}
+            className="inline-flex rounded border border-navy px-3 py-1.5 text-xs font-semibold text-navy hover:bg-navy hover:text-navy-foreground"
+          >
+            Request Configuration Review
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="rounded border border-border bg-card">
+      <header className="flex items-center justify-between border-b border-border px-4 py-3">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-navy">
+          Configure
+        </h2>
+        <span className="text-xs text-muted-foreground">
+          {filtered.length} of {models.length} models
+        </span>
+      </header>
+      <div className="grid gap-3 border-b border-border bg-surface/40 px-4 py-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
+        <SelectFilter
+          label="Length (mm)"
+          value={length}
+          onChange={setLength}
+          options={lengthOpts}
+        />
+        <SelectFilter
+          label="Color"
+          value={color}
+          onChange={setColor}
+          options={colorOpts}
+        />
+        <SelectFilter
+          label="Voltage (V)"
+          value={voltage}
+          onChange={setVoltage}
+          options={voltageOpts}
+        />
+        <RangeFilter
+          label="Power (W)"
+          min={powerMin}
+          max={powerMax}
+          onMin={setPowerMin}
+          onMax={setPowerMax}
+        />
+        <RangeFilter
+          label="Current (mA)"
+          min={currentMin}
+          max={currentMax}
+          onMin={setCurrentMin}
+          onMax={setCurrentMax}
+        />
+      </div>
+      {filtered.length === 0 ? (
+        <div className="px-4 py-6 text-sm text-muted-foreground">
+          No models match the current filters. Adjust filters or request manual
+          IOO engineering review.
+        </div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-surface text-xs uppercase tracking-wider text-muted-foreground">
+              <tr>
+                <th className="px-4 py-2">Model Number</th>
+                <th className="px-4 py-2">Voltage</th>
+                <th className="px-4 py-2">Power</th>
+                <th className="px-4 py-2">Current</th>
+                <th className="px-4 py-2">Outer (A × B)</th>
+                <th className="px-4 py-2">Inner (C)</th>
+                <th className="px-4 py-2">Weight</th>
+                <th className="px-4 py-2">Colors</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((m) => (
+                <tr key={m.public_model_number} className="border-t border-border">
+                  <td className="px-4 py-2 font-mono text-xs text-navy">
+                    {dash(m.public_model_number)}
+                  </td>
+                  <td className="px-4 py-2 text-xs">{fmtNum(m.voltage_v, "V")}</td>
+                  <td className="px-4 py-2 text-xs">
+                    {fmtRange(m.power_w_min, m.power_w_max, "W")}
+                  </td>
+                  <td className="px-4 py-2 text-xs">
+                    {fmtRange(m.current_ma_min, m.current_ma_max, "mA")}
+                  </td>
+                  <td className="px-4 py-2 text-xs">
+                    {fmtNum(m.outer_dim_a_mm) === "—" && fmtNum(m.outer_dim_b_mm) === "—"
+                      ? "—"
+                      : `${fmtNum(m.outer_dim_a_mm)} × ${fmtNum(m.outer_dim_b_mm)} mm`}
+                  </td>
+                  <td className="px-4 py-2 text-xs">{fmtNum(m.inner_dim_c_mm, "mm")}</td>
+                  <td className="px-4 py-2 text-xs">{fmtNum(m.weight_g, "g")}</td>
+                  <td className="px-4 py-2 text-xs">{fmtArray(m.available_colors)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
+        All configurations require manual IOO engineering review before
+        deployment. No pricing, inventory, lead time, or shipping commitments
+        are made through this catalog.
+      </p>
+    </section>
+  );
+}
+
+function SelectFilter({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: string[];
+}) {
+  return (
+    <label className="flex flex-col gap-1 text-xs">
+      <span className="font-semibold uppercase tracking-wider text-navy">
+        {label}
+      </span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="rounded border border-input bg-background px-2 py-1 text-sm focus:border-navy focus:outline-none"
+      >
+        <option value="">All</option>
+        {options.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function RangeFilter({
+  label,
+  min,
+  max,
+  onMin,
+  onMax,
+}: {
+  label: string;
+  min: string;
+  max: string;
+  onMin: (v: string) => void;
+  onMax: (v: string) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-1 text-xs">
+      <span className="font-semibold uppercase tracking-wider text-navy">
+        {label}
+      </span>
+      <div className="flex items-center gap-1">
+        <input
+          inputMode="decimal"
+          value={min}
+          onChange={(e) => onMin(e.target.value)}
+          placeholder="min"
+          className="w-full rounded border border-input bg-background px-2 py-1 text-sm focus:border-navy focus:outline-none"
+        />
+        <span className="text-muted-foreground">–</span>
+        <input
+          inputMode="decimal"
+          value={max}
+          onChange={(e) => onMax(e.target.value)}
+          placeholder="max"
+          className="w-full rounded border border-input bg-background px-2 py-1 text-sm focus:border-navy focus:outline-none"
+        />
+      </div>
+    </div>
+  );
+}
+
