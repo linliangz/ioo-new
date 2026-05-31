@@ -66,9 +66,9 @@ function CartPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Cart"
-        title="Your Cart"
-        description="TEST environment. All MVP items priced at $1,000.00 USD/unit. Final application suitability and commercial terms are confirmed by IOO engineering/sales review."
+        eyebrow="Review List"
+        title="Your Review List"
+        description="Items selected for IOO engineering review. Application suitability, configuration, and commercial terms are confirmed manually by IOO engineering and sales — no instant purchase, shipping, or approval is implied."
       />
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[1fr_360px] lg:px-6">
         <section className="rounded border border-border bg-card">
@@ -82,13 +82,13 @@ function CartPage() {
                 onClick={() => cart.clear()}
                 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-destructive"
               >
-                Clear cart
+                Clear list
               </button>
             ) : null}
           </header>
           {items.length === 0 ? (
             <div className="px-4 py-10 text-center text-sm text-muted-foreground">
-              Your cart is empty.
+              Your review list is empty.
               <div className="mt-4">
                 <Link
                   to="/products"
