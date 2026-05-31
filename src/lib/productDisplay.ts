@@ -59,16 +59,21 @@ export function getDisplayModel(product: ProductLike): string {
   const variant = pick(product, "variant", "variant_code", "model_variant");
   if (seriesCode && variant) return `${seriesCode}-${variant}`;
 
+  // Prefer mapped public Bar family name over a generic "IOO Bar Series" label.
+  const slug = typeof product.slug === "string" ? product.slug : "";
+  const barName = getBarDisplayName(slug);
+  if (barName) return barName;
+
+  const namey = pick(product, "series_name", "name_en", "public_name");
+  if (namey) return `IOO ${namey}`;
+
   const family =
     mapToCanonicalFamily(
       product.geometry as string | null | undefined,
       product.illumination_type as string | null | undefined,
       product.subcategory as string | null | undefined,
     ) ?? "Lighting";
-
-  const namey = pick(product, "series_name", "name_en", "public_name");
-  if (namey) return `IOO ${namey}`;
-  return `IOO ${family} Series`;
+  return `IOO ${family} Light`;
 }
 
 /**
@@ -95,7 +100,7 @@ export function getDisplayTitle(product: ProductLike): string {
       product.illumination_type as string | null | undefined,
       product.subcategory as string | null | undefined,
     ) ?? "Lighting";
-  return `IOO ${family} Series`;
+  return `IOO ${family} Light`;
 }
 
 /**

@@ -115,9 +115,9 @@ function ProductDetail() {
             </header>
             <dl className="grid grid-cols-1 divide-y divide-border text-sm md:grid-cols-2 md:divide-y-0">
               <SpecRow
-                label={seriesCodeIsSynthetic ? "Model" : "Series Code"}
-                value={displayModel}
-                mono
+                label={seriesCodeIsSynthetic ? "Family" : "Series Code"}
+                value={seriesCodeIsSynthetic ? displayTitle : displayModel}
+                mono={!seriesCodeIsSynthetic}
               />
 
               <SpecRow label="Illumination Type" value={dash(product.illumination_type)} />
