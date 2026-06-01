@@ -49,10 +49,10 @@ export function Header() {
             ) : null}
           </Link>
           <Link
-            to="/contact"
+            to="/selector"
             className="ml-2 rounded bg-amber px-3 py-1.5 text-sm font-semibold text-amber-foreground transition-colors hover:bg-amber/90"
           >
-            Talk to an Engineer
+            AI Selector
           </Link>
         </nav>
         <button
@@ -85,11 +85,11 @@ export function Header() {
               Review List{qty > 0 ? ` (${qty})` : ""}
             </Link>
             <Link
-              to="/contact"
+              to="/selector"
               onClick={() => setOpen(false)}
               className="mt-1 rounded bg-amber px-3 py-2 text-sm font-semibold text-amber-foreground"
             >
-              Talk to an Engineer
+              AI Selector
             </Link>
           </nav>
         </div>
