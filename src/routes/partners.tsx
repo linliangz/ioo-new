@@ -18,16 +18,16 @@ export const Route = createFileRoute("/partners")({
 
 const WHY = [
   {
-    title: "Technical Support",
-    body: "Application engineering review before quote, not after delivery. Geometry, FOV, and surface checks on real sample images.",
+    title: "Private Pricing Review",
+    body: "Reviewed pricing structures for qualified, active partners — applied per project, not as a blanket discount.",
   },
   {
-    title: "Response Speed",
-    body: "North-American business-hour turnaround on partner inquiries and selection requests.",
+    title: "Margin & Credits",
+    body: "Project-based margin opportunity, repeat-buyer credits, and referral-led growth incentives for active accounts.",
   },
   {
-    title: "Channel Collaboration",
-    body: "Co-engineered fixtures for repeat OEM lines, with non-conflicting territory practice for active integrators.",
+    title: "Engineering Support",
+    body: "Application review, geometry checks, and configuration help during the sales cycle — before quote, not after delivery.",
   },
 ];
 
@@ -35,9 +35,9 @@ function PartnersPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Channel"
-        title="System Integrator & Dealer Partners"
-        description="IOO works with qualified North American system integrators, technical distributors, and engineering houses. All applications are evaluated manually."
+        eyebrow="Partner Program"
+        title="System Integrators, Distributors & Referral Partners"
+        description="IOO works with qualified integrators, distributors, repeat buyers, and referral partners. Each application is reviewed manually — there is no automatic approval."
       />
 
       <section className="mx-auto max-w-7xl px-4 pt-8 lg:px-6">
