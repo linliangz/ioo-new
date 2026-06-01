@@ -30,7 +30,14 @@ const EVENTS = [
   },
 ] as const;
 
-const ECOSYSTEM = [
+const ECOSYSTEM: Array<{
+  icon: typeof Lightbulb;
+  title: string;
+  body: string;
+  to: string;
+  primary?: boolean;
+  tag: string;
+}> = [
   {
     icon: Lightbulb,
     title: "Lighting",
@@ -60,7 +67,7 @@ const ECOSYSTEM = [
     to: "/contact",
     tag: "Ecosystem",
   },
-] as const;
+];
 
 const NETWORK = [
   { country: "United States", cities: ["Cupertino", "Dallas", "Chicago", "Detroit", "Rochester", "Atlanta", "Austin", "Seattle", "Boston", "Phoenix"] },
