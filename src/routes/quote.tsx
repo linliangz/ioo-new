@@ -5,7 +5,18 @@ import { WorkflowForm } from "@/components/site/WorkflowForm";
 
 const search = z.object({
   ref: z.string().optional(),
-  type: z.enum(["quote", "sample", "documents"]).optional(),
+  type: z
+    .enum([
+      "quote",
+      "sample",
+      "documents",
+      "configure",
+      "camera",
+      "lens",
+      "data-services",
+    ])
+    .optional(),
+  from: z.string().optional(),
 });
 
 export const Route = createFileRoute("/quote")({
