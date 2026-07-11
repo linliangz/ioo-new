@@ -48,6 +48,7 @@ function ProductsPage() {
 
   const { illum: illumInit } = Route.useSearch();
   const [q, setQ] = useState("");
+  // "Shape" filter uses canonical families (Bar/Ring/Backlight/Coaxial/Dome/Spot/Custom).
   const [illum, setIllum] = useState<Set<string>>(
     () => new Set(illumInit ? [illumInit] : []),
   );
