@@ -157,7 +157,7 @@ function ProductsPage() {
               />
             </div>
           </div>
-          <CheckboxGroup label="Shape / Illumination" value={illum} setValue={setIllum} options={illumOpts} />
+          <CheckboxGroup label="Shape" value={illum} setValue={setIllum} options={illumOpts} />
           <CheckboxGroup
             label="Geometry"
             value={geom}
