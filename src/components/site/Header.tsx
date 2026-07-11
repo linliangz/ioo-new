@@ -1,13 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, X, ShoppingCart } from "lucide-react";
+import { Menu, X, ClipboardList } from "lucide-react";
 import { totalQty, useCart } from "@/lib/cart";
 
-const NAV = [
+const PRIMARY_NAV = [
   { to: "/lighting", label: "Lighting" },
-  { to: "/applications", label: "Applications" },
-  { to: "/selector", label: "Selection Assistant" },
-  { to: "/partners", label: "Partners" },
+  { to: "/cameras", label: "Cameras" },
+  { to: "/lenses", label: "Lenses" },
+  { to: "/data-services", label: "Data Services" },
+  { to: "/selector", label: "AI Selector" },
+  { to: "/resources", label: "Knowledge" },
   { to: "/contact", label: "Contact" },
 ] as const;
 
@@ -17,30 +19,39 @@ export function Header() {
   const qty = totalQty(items);
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 lg:px-6">
-        <Link to="/" className="flex items-baseline gap-2">
-          <span className="rounded-md bg-navy px-2 py-0.5 text-lg font-bold tracking-tight text-amber">IOO</span>
-          <span className="hidden text-xs uppercase tracking-wider text-muted-foreground sm:inline">
-            Industrial Optics Online
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-4 lg:px-6">
+        <Link to="/" className="flex items-center gap-3" aria-label="IOO PRO — Industrial Optics Online">
+          <span className="flex items-baseline gap-1 rounded-md bg-navy px-2.5 py-1 leading-none">
+            <span className="text-xl font-black tracking-tight text-navy-foreground">IOO</span>
+            <span className="text-xl font-black tracking-tight text-amber">PRO</span>
+          </span>
+          <span className="hidden text-[11px] font-medium uppercase leading-tight tracking-[0.14em] text-muted-foreground sm:block">
+            Industrial
+            <br />
+            Optics Online
           </span>
         </Link>
-        <nav className="hidden items-center gap-1 lg:flex">
-          {NAV.map((n) => (
+
+        <nav className="hidden items-center gap-0.5 lg:flex">
+          {PRIMARY_NAV.map((n) => (
             <Link
               key={n.to}
               to={n.to}
-              className="rounded px-3 py-1.5 text-sm font-medium text-foreground/80 transition-colors hover:bg-secondary hover:text-navy"
+              className="rounded px-2.5 py-1.5 text-sm font-medium text-foreground/80 transition-colors hover:bg-secondary hover:text-navy"
               activeProps={{ className: "bg-secondary text-navy" }}
             >
               {n.label}
             </Link>
           ))}
+        </nav>
+
+        <div className="hidden items-center gap-2 lg:flex">
           <Link
             to="/cart"
-            className="relative ml-2 inline-flex items-center gap-1 rounded border border-border px-3 py-1.5 text-sm font-medium text-navy hover:bg-secondary"
+            className="relative inline-flex items-center gap-1.5 rounded border border-border px-3 py-1.5 text-sm font-medium text-navy hover:bg-secondary"
             aria-label="Review list"
           >
-            <ShoppingCart className="h-4 w-4" />
+            <ClipboardList className="h-4 w-4" />
             <span>Review List</span>
             {qty > 0 ? (
               <span className="ml-1 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-amber px-1.5 text-[10px] font-bold text-amber-foreground">
@@ -49,12 +60,13 @@ export function Header() {
             ) : null}
           </Link>
           <Link
-            to="/selector"
-            className="ml-2 rounded bg-amber px-3 py-1.5 text-sm font-semibold text-amber-foreground transition-colors hover:bg-amber/90"
+            to="/quote"
+            className="rounded bg-amber px-3 py-1.5 text-sm font-semibold text-amber-foreground transition-colors hover:bg-amber/90"
           >
-            AI Selector
+            Request Quote
           </Link>
-        </nav>
+        </div>
+
         <button
           type="button"
           aria-label="Toggle navigation"
@@ -64,10 +76,11 @@ export function Header() {
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
+
       {open ? (
         <div className="border-t border-border bg-background lg:hidden">
           <nav className="mx-auto flex max-w-7xl flex-col px-4 py-2">
-            {NAV.map((n) => (
+            {PRIMARY_NAV.map((n) => (
               <Link
                 key={n.to}
                 to={n.to}
@@ -85,11 +98,11 @@ export function Header() {
               Review List{qty > 0 ? ` (${qty})` : ""}
             </Link>
             <Link
-              to="/selector"
+              to="/quote"
               onClick={() => setOpen(false)}
               className="mt-1 rounded bg-amber px-3 py-2 text-sm font-semibold text-amber-foreground"
             >
-              AI Selector
+              Request Quote
             </Link>
           </nav>
         </div>
