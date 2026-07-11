@@ -67,7 +67,16 @@ function ProductsPage() {
     console.info("[ioo] product display audit", summary);
   }, [data]);
 
-  const illumOpts = useMemo(() => unique(data.map((d) => d.illumination_type)), [data]);
+  // Canonical shape options are constrained to the families present in data.
+  const illumOpts = useMemo(() => {
+    const present = new Set<string>();
+    for (const d of data) {
+      const sub = (d as unknown as { subcategory?: string }).subcategory;
+      const fam = mapToCanonicalFamily(d.geometry, d.illumination_type, sub);
+      if (fam) present.add(fam);
+    }
+    return CANONICAL_FAMILIES.filter((f) => present.has(f));
+  }, [data]);
   const geomOpts = useMemo(() => unique(data.map((d) => d.geometry)), [data]);
   const colorOpts = useMemo(
     () => unique(data.map((d) => (d as { color_wavelength?: string | null }).color_wavelength ?? null)),
@@ -86,8 +95,7 @@ function ProductsPage() {
     if (illum.size > 0) {
       const sub = (s as unknown as { subcategory?: string }).subcategory;
       const fam = mapToCanonicalFamily(s.geometry, s.illumination_type, sub);
-      const match = (fam && illum.has(fam)) || (s.illumination_type && illum.has(s.illumination_type));
-      if (!match) return false;
+      if (!fam || !illum.has(fam)) return false;
     }
     if (geom.size > 0 && (!s.geometry || !geom.has(s.geometry))) return false;
     const rec = s as unknown as { color_wavelength?: string | null; voltage?: string | null };
