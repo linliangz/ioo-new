@@ -79,10 +79,10 @@ function HomePage() {
           <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber">
             IOO · Industrial Optics Online
           </div>
-          <h1 className="mt-4 max-w-4xl text-4xl font-black leading-[1.05] tracking-tight lg:text-6xl">
+          <h1 className="mt-4 max-w-4xl text-3xl font-black leading-[1.1] tracking-tight text-white break-words sm:text-4xl lg:text-6xl">
             Your <span className="text-amber">PRO</span> partner for machine vision imaging.
           </h1>
-          <p className="mt-5 max-w-2xl text-base text-navy-foreground/80 lg:text-lg">
+          <p className="mt-5 max-w-2xl text-sm text-white/80 sm:text-base lg:text-lg">
             Lighting, cameras, lenses, controllers, and image data services for inspection,
             measurement, OCR, and automation projects.
           </p>
