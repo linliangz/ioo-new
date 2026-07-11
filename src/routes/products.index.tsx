@@ -140,9 +140,9 @@ function ProductsPage() {
         title="Machine Vision Lighting"
         description="Filter by geometry, color, voltage, and application. Final fit is subject to IOO engineering review."
       />
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[280px_1fr] lg:px-6">
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-6">
         {/* Filters */}
-        <aside className="space-y-5">
+        <aside className="min-w-0 space-y-5">
           <div>
             <label className="text-xs font-semibold uppercase tracking-wider text-navy">
               Search
