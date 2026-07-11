@@ -35,7 +35,7 @@ function CamerasPage() {
           {CAMERA_REFERENCE.map((c) => (
             <article
               key={c.id}
-              className="grid grid-cols-1 gap-4 rounded border border-border bg-card p-4 md:grid-cols-[160px_1fr_180px]"
+              className="grid grid-cols-1 gap-4 rounded border border-border bg-card p-4 md:grid-cols-[140px_minmax(0,1fr)_170px]"
             >
               <div className="overflow-hidden rounded border border-border bg-surface">
                 <img
