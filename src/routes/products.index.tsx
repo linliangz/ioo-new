@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { Badge } from "@/components/site/Badges";
 import { getProductSeries } from "@/lib/ioo-api";
 import { formatGeometry, safeDescription, sanitizeText } from "@/lib/ioo-format";
-import { parseCanonicalFamilyParam, mapToCanonicalFamily } from "@/lib/lightingFamily";
+import { parseCanonicalFamilyParam, mapToCanonicalFamily, CANONICAL_FAMILIES } from "@/lib/lightingFamily";
 import {
   auditDisplayMapping,
   getDisplayModel,
@@ -48,6 +48,7 @@ function ProductsPage() {
 
   const { illum: illumInit } = Route.useSearch();
   const [q, setQ] = useState("");
+  // "Shape" filter uses canonical families (Bar/Ring/Backlight/Coaxial/Dome/Spot/Custom).
   const [illum, setIllum] = useState<Set<string>>(
     () => new Set(illumInit ? [illumInit] : []),
   );
@@ -66,7 +67,16 @@ function ProductsPage() {
     console.info("[ioo] product display audit", summary);
   }, [data]);
 
-  const illumOpts = useMemo(() => unique(data.map((d) => d.illumination_type)), [data]);
+  // Canonical shape options are constrained to the families present in data.
+  const illumOpts = useMemo(() => {
+    const present = new Set<string>();
+    for (const d of data) {
+      const sub = (d as unknown as { subcategory?: string }).subcategory;
+      const fam = mapToCanonicalFamily(d.geometry, d.illumination_type, sub);
+      if (fam) present.add(fam);
+    }
+    return CANONICAL_FAMILIES.filter((f) => present.has(f));
+  }, [data]);
   const geomOpts = useMemo(() => unique(data.map((d) => d.geometry)), [data]);
   const colorOpts = useMemo(
     () => unique(data.map((d) => (d as { color_wavelength?: string | null }).color_wavelength ?? null)),
@@ -85,8 +95,7 @@ function ProductsPage() {
     if (illum.size > 0) {
       const sub = (s as unknown as { subcategory?: string }).subcategory;
       const fam = mapToCanonicalFamily(s.geometry, s.illumination_type, sub);
-      const match = (fam && illum.has(fam)) || (s.illumination_type && illum.has(s.illumination_type));
-      if (!match) return false;
+      if (!fam || !illum.has(fam)) return false;
     }
     if (geom.size > 0 && (!s.geometry || !geom.has(s.geometry))) return false;
     const rec = s as unknown as { color_wavelength?: string | null; voltage?: string | null };
@@ -131,9 +140,9 @@ function ProductsPage() {
         title="Machine Vision Lighting"
         description="Filter by geometry, color, voltage, and application. Final fit is subject to IOO engineering review."
       />
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[280px_1fr] lg:px-6">
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-6">
         {/* Filters */}
-        <aside className="space-y-5">
+        <aside className="min-w-0 space-y-5">
           <div>
             <label className="text-xs font-semibold uppercase tracking-wider text-navy">
               Search
@@ -148,7 +157,7 @@ function ProductsPage() {
               />
             </div>
           </div>
-          <CheckboxGroup label="Shape / Illumination" value={illum} setValue={setIllum} options={illumOpts} />
+          <CheckboxGroup label="Shape" value={illum} setValue={setIllum} options={illumOpts} />
           <CheckboxGroup
             label="Geometry"
             value={geom}
@@ -217,7 +226,7 @@ function ProductsPage() {
               return (
                 <article
                   key={s.slug}
-                  className="grid grid-cols-1 gap-4 rounded border border-border bg-card p-4 md:grid-cols-[160px_1fr_180px]"
+                  className="grid grid-cols-1 gap-4 rounded border border-border bg-card p-4 md:grid-cols-[140px_minmax(0,1fr)_170px]"
                 >
                   <Link
                     to="/products/$slug"
