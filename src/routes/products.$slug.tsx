@@ -15,6 +15,7 @@ import {
 } from "@/lib/ioo-format";
 import { getDisplayModel, getDisplayTitle, isSyntheticId } from "@/lib/productDisplay";
 import { AddToCartButton } from "@/components/site/AddToCartButton";
+import { pickCategoryImage } from "@/lib/categoryImages";
 
 
 
