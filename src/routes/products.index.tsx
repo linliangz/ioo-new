@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Badge } from "@/components/site/Badges";
 import { getProductSeries } from "@/lib/ioo-api";
@@ -15,6 +15,7 @@ import {
 } from "@/lib/productDisplay";
 import { BAR_FAMILY_GROUPS } from "@/lib/barFamily";
 import { AddToCartButton } from "@/components/site/AddToCartButton";
+import { pickCategoryImage } from "@/lib/categoryImages";
 
 export const Route = createFileRoute("/products/")({
   validateSearch: (search: Record<string, unknown>) => {
@@ -24,17 +25,16 @@ export const Route = createFileRoute("/products/")({
 
   head: () => ({
     meta: [
-      { title: "Product Catalog | IOO — Industrial Optics Online" },
+      { title: "Lighting Catalog | IOO PRO — Industrial Optics Online" },
       {
         name: "description",
         content:
-          "Filterable technical catalog of IOO machine vision lighting series — by geometry, illumination type, and application.",
+          "Technical catalog of IOO machine vision lighting — filter by geometry, color, voltage, and application. Final fit is subject to IOO engineering review.",
       },
     ],
   }),
   component: ProductsPage,
 });
-
 
 function unique<T>(arr: (T | null | undefined)[]): T[] {
   return [...new Set(arr.filter((x): x is T => Boolean(x)))];
@@ -48,10 +48,14 @@ function ProductsPage() {
 
   const { illum: illumInit } = Route.useSearch();
   const [q, setQ] = useState("");
-  const [illum, setIllum] = useState<string>(illumInit ?? "");
-  const [geom, setGeom] = useState<string>("");
-  const [app, setApp] = useState<string>("");
-  // Dev-only one-shot audit per fetch.
+  const [illum, setIllum] = useState<Set<string>>(
+    () => new Set(illumInit ? [illumInit] : []),
+  );
+  const [geom, setGeom] = useState<Set<string>>(new Set());
+  const [color, setColor] = useState<Set<string>>(new Set());
+  const [voltage, setVoltage] = useState<Set<string>>(new Set());
+  const [app, setApp] = useState<Set<string>>(new Set());
+
   const audited = useRef<unknown>(null);
   useEffect(() => {
     if (!import.meta.env.DEV) return;
@@ -64,48 +68,70 @@ function ProductsPage() {
 
   const illumOpts = useMemo(() => unique(data.map((d) => d.illumination_type)), [data]);
   const geomOpts = useMemo(() => unique(data.map((d) => d.geometry)), [data]);
+  const colorOpts = useMemo(
+    () => unique(data.map((d) => (d as { color_wavelength?: string | null }).color_wavelength ?? null)),
+    [data],
+  );
+  const voltageOpts = useMemo(
+    () => unique(data.map((d) => (d as { voltage?: string | null }).voltage ?? null)),
+    [data],
+  );
   const appOpts = useMemo(
     () => unique(data.flatMap((d) => d.application_tags ?? [])),
     [data],
   );
 
   const filtered = data.filter((s) => {
-    if (illum) {
-      // illum is canonical when set via URL; raw DB value when chosen via sidebar.
+    if (illum.size > 0) {
       const sub = (s as unknown as { subcategory?: string }).subcategory;
       const fam = mapToCanonicalFamily(s.geometry, s.illumination_type, sub);
-      if (fam !== illum && s.illumination_type !== illum) return false;
+      const match = (fam && illum.has(fam)) || (s.illumination_type && illum.has(s.illumination_type));
+      if (!match) return false;
     }
-    if (geom && s.geometry !== geom) return false;
-    if (app && !(s.application_tags ?? []).includes(app)) return false;
+    if (geom.size > 0 && (!s.geometry || !geom.has(s.geometry))) return false;
+    const rec = s as unknown as { color_wavelength?: string | null; voltage?: string | null };
+    if (color.size > 0 && (!rec.color_wavelength || !color.has(rec.color_wavelength))) return false;
+    if (voltage.size > 0 && (!rec.voltage || !voltage.has(rec.voltage))) return false;
+    if (app.size > 0) {
+      const tags = s.application_tags ?? [];
+      if (!tags.some((t) => app.has(t))) return false;
+    }
     if (q) {
-      const rec = s as unknown as Record<string, unknown>;
+      const anyRec = s as unknown as Record<string, unknown>;
       const extras = [
-        rec.model_number,
-        rec.series_code,
-        rec.name_en,
-        rec.series_name,
-        getDisplayTitle(rec),
-        getDisplayModel(rec),
+        anyRec.model_number,
+        anyRec.series_code,
+        anyRec.name_en,
+        anyRec.series_name,
+        getDisplayTitle(anyRec),
+        getDisplayModel(anyRec),
       ]
         .filter((v) => typeof v === "string")
         .join(" ");
-      const blob =
-        `${s.public_name} ${s.description_public ?? ""} ${extras}`.toLowerCase();
+      const blob = `${s.public_name} ${s.description_public ?? ""} ${extras}`.toLowerCase();
       if (!blob.includes(q.toLowerCase())) return false;
     }
     return true;
   });
 
+  const activeChips: Array<{ label: string; onClear: () => void }> = [
+    ...[...illum].map((v) => ({ label: v, onClear: () => toggleSet(setIllum, illum, v) })),
+    ...[...geom].map((v) => ({ label: v, onClear: () => toggleSet(setGeom, geom, v) })),
+    ...[...color].map((v) => ({ label: v, onClear: () => toggleSet(setColor, color, v) })),
+    ...[...voltage].map((v) => ({ label: v, onClear: () => toggleSet(setVoltage, voltage, v) })),
+    ...[...app].map((v) => ({ label: v, onClear: () => toggleSet(setApp, app, v) })),
+  ];
+
+  const showBarHeader = illum.size === 1 && illum.has("Bar");
 
   return (
     <div>
       <PageHeader
-        eyebrow="Catalog"
-        title="Product Catalog"
-        description="Filter by lighting family, geometry, and application. All recommendations require manual engineering review before deployment."
+        eyebrow="Lighting Catalog"
+        title="Machine Vision Lighting"
+        description="Filter by geometry, color, voltage, and application. Final fit is subject to IOO engineering review."
       />
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[260px_1fr] lg:px-6">
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[280px_1fr] lg:px-6">
         {/* Filters */}
         <aside className="space-y-5">
           <div>
@@ -122,111 +148,171 @@ function ProductsPage() {
               />
             </div>
           </div>
-          <FilterGroup
-            label="Illumination Type"
-            value={illum}
-            onChange={setIllum}
-            options={illumOpts}
-          />
-          <FilterGroup
+          <CheckboxGroup label="Shape / Illumination" value={illum} setValue={setIllum} options={illumOpts} />
+          <CheckboxGroup
             label="Geometry"
             value={geom}
-            onChange={setGeom}
+            setValue={setGeom}
             options={geomOpts}
             formatLabel={formatGeometry}
           />
-          <FilterGroup
+          <CheckboxGroup label="Color / Wavelength" value={color} setValue={setColor} options={colorOpts} />
+          <CheckboxGroup label="Voltage" value={voltage} setValue={setVoltage} options={voltageOpts} />
+          <CheckboxGroup
             label="Application"
             value={app}
-            onChange={setApp}
+            setValue={setApp}
             options={appOpts}
             formatLabel={(o) => sanitizeText(o) || o}
           />
           <button
             onClick={() => {
               setQ("");
-              setIllum("");
-              setGeom("");
-              setApp("");
+              setIllum(new Set());
+              setGeom(new Set());
+              setColor(new Set());
+              setVoltage(new Set());
+              setApp(new Set());
             }}
             className="text-xs font-semibold uppercase tracking-wider text-amber hover:underline"
           >
-            Clear filters
+            Clear all filters
           </button>
         </aside>
 
         {/* Results */}
         <div>
-          {illum === "Bar" ? (
-            <BarCategoryHeader
-              slugs={new Set(filtered.map((s) => s.slug.toLowerCase()))}
-            />
+          {showBarHeader ? (
+            <BarCategoryHeader slugs={new Set(filtered.map((s) => s.slug.toLowerCase()))} />
           ) : null}
+
+          {activeChips.length > 0 ? (
+            <div className="mb-3 flex flex-wrap items-center gap-1.5">
+              {activeChips.map((c) => (
+                <button
+                  key={c.label}
+                  onClick={c.onClear}
+                  className="inline-flex items-center gap-1 rounded-full border border-navy/20 bg-navy/5 px-2 py-0.5 text-[11px] font-medium text-navy hover:bg-navy/10"
+                >
+                  {c.label}
+                  <X className="h-3 w-3" />
+                </button>
+              ))}
+            </div>
+          ) : null}
+
           <div className="mb-3 text-xs text-muted-foreground">
             {isLoading ? "Loading…" : `${filtered.length} series`}
           </div>
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+
+          <div className="space-y-3">
             {filtered.map((s) => {
               const rec = s as unknown as Record<string, unknown>;
               const displayTitle = getDisplayTitle(rec);
               const displayModel = getDisplayModel(rec);
+              const image = pickCategoryImage(s.illumination_type, s.geometry);
+              const tags = (s.application_tags ?? [])
+                .map((t) => sanitizeText(t))
+                .filter((t) => t.length > 0);
               return (
-              <article
-                key={s.slug}
-                className="flex flex-col rounded border border-border bg-card p-4"
-              >
-                <div className="flex items-center justify-between">
-                  <span
-                    className="font-mono text-[11px] text-muted-foreground"
-                    title={isSyntheticId(s.public_series_code) ? "Internal reference" : undefined}
-                  >
-                    {displayModel}
-                  </span>
-                  {s.illumination_type ? (
-                    <Badge tone="default">{s.illumination_type}</Badge>
-                  ) : null}
-                </div>
-                <h3 className="mt-2 text-sm font-semibold text-navy">{displayTitle}</h3>
-                <div className="mt-1 text-xs font-semibold text-amber">
-                  $1,000.00 <span className="text-muted-foreground">(MVP test pricing)</span>
-                </div>
-
-                <p className="mt-1 line-clamp-3 flex-1 text-sm text-muted-foreground">
-                  {safeDescription(s.description_public)}
-                </p>
-                <div className="mt-3 flex flex-wrap gap-1">
-                  {(s.application_tags ?? [])
-                    .map((t) => sanitizeText(t))
-                    .filter((t) => t.length > 0)
-                    .slice(0, 3)
-                    .map((t) => (
-                      <Badge key={t} tone="muted">
-                        {t}
-                      </Badge>
-                    ))}
-                </div>
-                <div className="mt-4 flex items-center gap-2 border-t border-border pt-3">
+                <article
+                  key={s.slug}
+                  className="grid grid-cols-1 gap-4 rounded border border-border bg-card p-4 md:grid-cols-[160px_1fr_180px]"
+                >
                   <Link
                     to="/products/$slug"
                     params={{ slug: s.slug }}
-                    className="flex-1 rounded border border-navy px-3 py-1.5 text-center text-xs font-semibold text-navy hover:bg-navy hover:text-navy-foreground"
+                    className="block overflow-hidden rounded border border-border bg-surface"
                   >
-                    View Details
+                    <img
+                      src={image}
+                      alt={displayTitle}
+                      loading="lazy"
+                      width={1024}
+                      height={768}
+                      className="aspect-square w-full object-cover"
+                    />
                   </Link>
-                  <AddToCartButton
-                    productId={s.slug}
-                    displayName={displayTitle}
-                    compact
-                  />
-                </div>
-              </article>
 
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className="font-mono text-[11px] text-muted-foreground"
+                        title={isSyntheticId(s.public_series_code) ? "Internal reference" : undefined}
+                      >
+                        {displayModel}
+                      </span>
+                      {s.illumination_type ? (
+                        <Badge tone="default">{s.illumination_type}</Badge>
+                      ) : null}
+                      {s.geometry ? (
+                        <Badge tone="muted">{formatGeometry(s.geometry)}</Badge>
+                      ) : null}
+                    </div>
+                    <h3 className="mt-1.5 text-base font-semibold text-navy">
+                      <Link
+                        to="/products/$slug"
+                        params={{ slug: s.slug }}
+                        className="hover:text-amber"
+                      >
+                        {displayTitle}
+                      </Link>
+                    </h3>
+                    <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                      {safeDescription(s.description_public)}
+                    </p>
+                    <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+                      {(s as { color_wavelength?: string | null }).color_wavelength ? (
+                        <div>
+                          <dt className="inline font-semibold text-navy/70">Color: </dt>
+                          <dd className="inline">{(s as { color_wavelength: string }).color_wavelength}</dd>
+                        </div>
+                      ) : null}
+                      {(s as { voltage?: string | null }).voltage ? (
+                        <div>
+                          <dt className="inline font-semibold text-navy/70">Voltage: </dt>
+                          <dd className="inline">{(s as { voltage: string }).voltage}</dd>
+                        </div>
+                      ) : null}
+                    </dl>
+                    {tags.length > 0 ? (
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {tags.slice(0, 4).map((t) => (
+                          <Badge key={t} tone="muted">
+                            {t}
+                          </Badge>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
 
+                  <div className="flex flex-col gap-2 md:items-stretch md:justify-center">
+                    <Link
+                      to="/products/$slug"
+                      params={{ slug: s.slug }}
+                      className="rounded border border-navy px-3 py-1.5 text-center text-xs font-semibold text-navy hover:bg-navy hover:text-navy-foreground"
+                    >
+                      View details
+                    </Link>
+                    <AddToCartButton
+                      productId={s.slug}
+                      displayName={displayTitle}
+                      compact
+                    />
+                    <Link
+                      to="/quote"
+                      search={{ ref: s.public_series_code }}
+                      className="rounded bg-amber px-3 py-1.5 text-center text-xs font-semibold text-amber-foreground hover:bg-amber/90"
+                    >
+                      Request quote
+                    </Link>
+                  </div>
+                </article>
               );
             })}
 
             {!isLoading && filtered.length === 0 ? (
-              <div className="col-span-full rounded border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+              <div className="rounded border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
                 No series match the current filters.
               </div>
             ) : null}
@@ -237,67 +323,63 @@ function ProductsPage() {
   );
 }
 
-function FilterGroup({
+function toggleSet<T>(setter: (s: Set<T>) => void, current: Set<T>, v: T) {
+  const next = new Set(current);
+  if (next.has(v)) next.delete(v);
+  else next.add(v);
+  setter(next);
+}
+
+function CheckboxGroup({
   label,
   value,
-  onChange,
+  setValue,
   options,
   formatLabel,
 }: {
   label: string;
-  value: string;
-  onChange: (v: string) => void;
+  value: Set<string>;
+  setValue: (s: Set<string>) => void;
   options: string[];
   formatLabel?: (v: string) => string;
 }) {
+  if (options.length === 0) return null;
   return (
     <div>
       <div className="text-xs font-semibold uppercase tracking-wider text-navy">{label}</div>
       <div className="mt-1 flex flex-col gap-1">
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="radio"
-            name={label}
-            checked={value === ""}
-            onChange={() => onChange("")}
-          />
-          <span className="text-muted-foreground">All</span>
-        </label>
-        {options.map((o) => (
-          <label key={o} className="flex items-center gap-2 text-sm">
-            <input
-              type="radio"
-              name={label}
-              checked={value === o}
-              onChange={() => onChange(o)}
-            />
-            <span>{formatLabel ? formatLabel(o) : o}</span>
-          </label>
-        ))}
+        {options.map((o) => {
+          const checked = value.has(o);
+          return (
+            <label key={o} className="flex cursor-pointer items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={() => toggleSet(setValue, value, o)}
+                className="h-3.5 w-3.5 rounded border-border accent-navy"
+              />
+              <span className={checked ? "font-medium text-navy" : "text-foreground/80"}>
+                {formatLabel ? formatLabel(o) : o}
+              </span>
+            </label>
+          );
+        })}
       </div>
     </div>
   );
 }
 
 function BarCategoryHeader({ slugs }: { slugs: Set<string> }) {
-  const [assistant, setAssistant] = useState("");
-  const [submitted, setSubmitted] = useState(false);
   return (
     <div className="mb-6 space-y-5">
       <section className="rounded border border-border bg-surface p-5">
         <div className="text-xs font-semibold uppercase tracking-wider text-amber">
           Bar Light Category
         </div>
-        <h2 className="mt-1 text-xl font-bold text-navy">
-          Bar Lights for Machine Vision
-        </h2>
+        <h2 className="mt-1 text-xl font-bold text-navy">Bar Lights for Machine Vision</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Linear LED illumination for edge, surface, angle, and area inspection.
-          Final selection is reviewed by IOO application engineering.
-        </p>
-        <p className="mt-2 text-xs text-muted-foreground">
-          Use the filters below to narrow by length, color, voltage, and optical
-          role where model data is available.
+          Linear LED illumination for edge, surface, angle, and area inspection. Final selection is
+          reviewed by IOO application engineering.
         </p>
       </section>
 
@@ -323,10 +405,6 @@ function BarCategoryHeader({ slugs }: { slugs: Set<string> }) {
                   <span className="font-semibold text-navy">Applications: </span>
                   {g.applications}
                 </p>
-                <p className="mt-2 text-[11px] text-muted-foreground">
-                  Lengths, colors, and voltages confirmed during IOO engineering
-                  review.
-                </p>
                 <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
                   <Link
                     to="/products/$slug"
@@ -344,44 +422,6 @@ function BarCategoryHeader({ slugs }: { slugs: Set<string> }) {
           })}
         </div>
       </section>
-
-      <section className="rounded border border-border bg-card p-4">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-navy">
-          Selection Assistant
-        </h3>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Describe your part, target defect, working distance, preferred color,
-          and available mounting space.
-        </p>
-        <textarea
-          value={assistant}
-          onChange={(e) => {
-            setAssistant(e.target.value);
-            setSubmitted(false);
-          }}
-          rows={3}
-          placeholder="e.g. 120 mm aluminum housing, scratch detection at 250 mm WD, white preferred, 40 mm clearance."
-          className="mt-2 w-full rounded border border-input bg-background p-2 text-sm focus:border-navy focus:outline-none"
-        />
-        <div className="mt-2 flex items-center gap-3">
-          <button
-            type="button"
-            disabled={assistant.trim().length === 0}
-            onClick={() => setSubmitted(true)}
-            className="rounded bg-navy px-3 py-1.5 text-xs font-semibold text-navy-foreground disabled:opacity-50"
-          >
-            Submit for Review
-          </button>
-          {submitted ? (
-            <span className="text-xs text-muted-foreground">
-              Request captured for IOO engineering review. Candidate families
-              and configurations require manual confirmation.
-            </span>
-          ) : null}
-        </div>
-      </section>
     </div>
   );
 }
-
-

@@ -15,6 +15,7 @@ import {
 } from "@/lib/ioo-format";
 import { getDisplayModel, getDisplayTitle, isSyntheticId } from "@/lib/productDisplay";
 import { AddToCartButton } from "@/components/site/AddToCartButton";
+import { pickCategoryImage } from "@/lib/categoryImages";
 
 
 
@@ -73,39 +74,71 @@ function ProductDetail() {
   const displayModel = getDisplayModel(productRec);
   const seriesCodeIsSynthetic = isSyntheticId(product.public_series_code);
 
+  const heroImage = pickCategoryImage(product.illumination_type, product.geometry);
+
   return (
     <div>
       <PageHeader
         eyebrow={dash(product.illumination_type)}
         title={displayTitle}
-
         description={description}
         actions={
           <>
-            <AddToCartButton
-              productId={product.slug}
-              displayName={displayTitle}
-              className="rounded bg-amber px-4 py-2 text-sm font-semibold text-amber-foreground hover:bg-amber/90"
-            />
             <Link
               to="/quote"
               search={{ ref: product.public_series_code }}
-              className="rounded bg-navy px-4 py-2 text-sm font-semibold text-navy-foreground hover:bg-navy/90"
+              className="rounded bg-amber px-4 py-2 text-sm font-semibold text-amber-foreground hover:bg-amber/90"
             >
               Request Quote
             </Link>
-            <Link
-              to="/contact"
-              className="rounded border border-border bg-background px-4 py-2 text-sm font-semibold hover:bg-secondary"
-            >
-              Talk to Engineer
-            </Link>
+            <AddToCartButton
+              productId={product.slug}
+              displayName={displayTitle}
+              className="rounded border border-navy px-4 py-2 text-sm font-semibold text-navy hover:bg-navy hover:text-navy-foreground"
+            />
           </>
         }
       />
 
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 lg:grid-cols-3 lg:px-6">
         <div className="lg:col-span-2 space-y-6">
+          {/* Media + summary */}
+          <section className="grid grid-cols-1 gap-4 rounded border border-border bg-card p-4 md:grid-cols-[minmax(0,320px)_1fr]">
+            <div className="overflow-hidden rounded border border-border bg-surface">
+              <img
+                src={heroImage}
+                alt={displayTitle}
+                width={1024}
+                height={768}
+                className="aspect-square w-full object-cover"
+              />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className="font-mono text-[11px] text-muted-foreground"
+                  title={seriesCodeIsSynthetic ? "Internal reference" : undefined}
+                >
+                  {displayModel}
+                </span>
+                {product.illumination_type ? (
+                  <Badge tone="default">{product.illumination_type}</Badge>
+                ) : null}
+                {product.geometry ? <Badge tone="muted">{geometry}</Badge> : null}
+              </div>
+              <p className="mt-3 text-sm text-foreground/85">{description}</p>
+              {tags.length > 0 ? (
+                <div className="mt-3 flex flex-wrap gap-1">
+                  {tags.map((t: string) => (
+                    <Badge key={t} tone="muted">
+                      {t}
+                    </Badge>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </section>
+
           {/* Specifications */}
           <section className="rounded border border-border bg-card">
             <header className="border-b border-border px-4 py-3">
@@ -119,7 +152,6 @@ function ProductDetail() {
                 value={seriesCodeIsSynthetic ? displayTitle : displayModel}
                 mono={!seriesCodeIsSynthetic}
               />
-
               <SpecRow label="Illumination Type" value={dash(product.illumination_type)} />
               <SpecRow label="Geometry" value={geometry} />
               <SpecRow label="Color / Wavelength" value={dash(product.color_wavelength)} />
@@ -129,6 +161,17 @@ function ProductDetail() {
                 value={tags.length > 0 ? tags.join(", ") : "—"}
               />
             </dl>
+          </section>
+
+          {/* Compatible controllers / accessories */}
+          <section className="rounded border border-border bg-card p-4 text-sm text-muted-foreground">
+            <div className="text-xs font-semibold uppercase tracking-wider text-navy">
+              Compatible controllers &amp; accessories
+            </div>
+            <p className="mt-1">
+              Controller, cabling, and accessory pairing are confirmed during IOO engineering
+              review to match voltage, current, trigger mode, and mounting.
+            </p>
           </section>
 
           {/* Configure */}
@@ -167,29 +210,38 @@ function ProductDetail() {
                     }}
                     className="rounded border border-navy px-3 py-1 text-xs font-semibold text-navy hover:bg-navy hover:text-navy-foreground"
                   >
-                    Request Documents
+                    Request documents
                   </Link>
                 </li>
               ))}
             </ul>
             <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
-              Document delivery requires manual IOO engineering review. No
-              automatic file delivery.
+              Document delivery requires IOO engineering review — no automatic file delivery.
             </p>
           </section>
         </div>
-
 
         {/* Side rail */}
         <aside className="space-y-3">
           <div className="rounded border border-border bg-card p-4 text-sm">
             <ManualReviewBadge />
             <p className="mt-3 text-muted-foreground">
-              IOO does not publish pricing, inventory status, lead times, shipping commitments, or
-              warranty terms through the catalog. All deployment recommendations require manual
-              engineering review.
+              Final fit, pricing, availability, fulfillment, and warranty require IOO engineering
+              review. Nothing on this page is a commitment.
             </p>
           </div>
+          <Link
+            to="/quote"
+            search={{ ref: product.public_series_code }}
+            className="block rounded bg-amber px-4 py-3 text-center text-sm font-semibold text-amber-foreground hover:bg-amber/90"
+          >
+            Request Quote
+          </Link>
+          <AddToCartButton
+            productId={product.slug}
+            displayName={displayTitle}
+            className="block rounded border border-navy px-4 py-3 text-center text-sm font-semibold text-navy hover:bg-navy hover:text-navy-foreground"
+          />
           <Link
             to="/selector"
             className="block rounded border border-border bg-surface p-4 hover:border-navy"
@@ -198,11 +250,11 @@ function ProductDetail() {
               Not sure yet?
             </div>
             <div className="mt-1 text-sm font-semibold text-navy">
-              Run the IOO Lighting Selector
+              Run the IOO Selector
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Describe your part, surface, and inspection goal. Get candidate lighting families for
-              manual review.
+              Describe part, surface, and inspection goal — get candidate families for manual
+              review.
             </p>
           </Link>
         </aside>

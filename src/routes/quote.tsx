@@ -5,7 +5,18 @@ import { WorkflowForm } from "@/components/site/WorkflowForm";
 
 const search = z.object({
   ref: z.string().optional(),
-  type: z.enum(["quote", "sample", "documents"]).optional(),
+  type: z
+    .enum([
+      "quote",
+      "sample",
+      "documents",
+      "configure",
+      "camera",
+      "lens",
+      "data-services",
+    ])
+    .optional(),
+  from: z.string().optional(),
 });
 
 export const Route = createFileRoute("/quote")({
@@ -31,8 +42,16 @@ function QuotePage() {
       : type === "documents"
         ? ("document-requests" as const)
         : ("quote-requests" as const);
-  const labelMap: Record<string, string> = { quote: "Quote", sample: "Sample", documents: "Documents" };
-  const label = labelMap[type ?? "quote"];
+  const labelMap: Record<string, string> = {
+    quote: "Quote",
+    sample: "Sample",
+    documents: "Documents",
+    configure: "Configuration Review",
+    camera: "Camera Review",
+    lens: "Lens Review",
+    "data-services": "Data Services Review",
+  };
+  const label = labelMap[type ?? "quote"] ?? "Quote";
 
 
   return (
