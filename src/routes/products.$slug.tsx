@@ -129,7 +129,7 @@ function ProductDetail() {
               <p className="mt-3 text-sm text-foreground/85">{description}</p>
               {tags.length > 0 ? (
                 <div className="mt-3 flex flex-wrap gap-1">
-                  {tags.map((t) => (
+                  {tags.map((t: string) => (
                     <Badge key={t} tone="muted">
                       {t}
                     </Badge>
