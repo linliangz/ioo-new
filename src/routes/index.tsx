@@ -74,7 +74,7 @@ function HomePage() {
   return (
     <div>
       {/* ============ HERO (text-only, no product image, no AI box) ============ */}
-      <section className="border-b border-border bg-navy text-navy-foreground">
+      <section className="w-full overflow-hidden border-b border-border bg-navy text-navy-foreground">
         <div className="mx-auto max-w-7xl px-4 py-14 lg:px-6 lg:py-20">
           <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber">
             IOO · Industrial Optics Online
