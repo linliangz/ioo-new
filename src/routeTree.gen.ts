@@ -15,9 +15,12 @@ import { Route as QuoteRouteImport } from './routes/quote'
 import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as LightingGuideRouteImport } from './routes/lighting-guide'
 import { Route as LightingRouteImport } from './routes/lighting'
+import { Route as LensesRouteImport } from './routes/lenses'
+import { Route as DataServicesRouteImport } from './routes/data-services'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CartRouteImport } from './routes/cart'
+import { Route as CamerasRouteImport } from './routes/cameras'
 import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
@@ -59,6 +62,16 @@ const LightingRoute = LightingRouteImport.update({
   path: '/lighting',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LensesRoute = LensesRouteImport.update({
+  id: '/lenses',
+  path: '/lenses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DataServicesRoute = DataServicesRouteImport.update({
+  id: '/data-services',
+  path: '/data-services',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -72,6 +85,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
 const CartRoute = CartRouteImport.update({
   id: '/cart',
   path: '/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CamerasRoute = CamerasRouteImport.update({
+  id: '/cameras',
+  path: '/cameras',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApplicationsRoute = ApplicationsRouteImport.update({
@@ -129,9 +147,12 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/applications': typeof ApplicationsRouteWithChildren
+  '/cameras': typeof CamerasRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRouteWithChildren
   '/contact': typeof ContactRoute
+  '/data-services': typeof DataServicesRoute
+  '/lenses': typeof LensesRoute
   '/lighting': typeof LightingRoute
   '/lighting-guide': typeof LightingGuideRoute
   '/partners': typeof PartnersRoute
@@ -150,9 +171,12 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/applications': typeof ApplicationsRouteWithChildren
+  '/cameras': typeof CamerasRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRouteWithChildren
   '/contact': typeof ContactRoute
+  '/data-services': typeof DataServicesRoute
+  '/lenses': typeof LensesRoute
   '/lighting': typeof LightingRoute
   '/lighting-guide': typeof LightingGuideRoute
   '/partners': typeof PartnersRoute
@@ -172,9 +196,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/applications': typeof ApplicationsRouteWithChildren
+  '/cameras': typeof CamerasRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRouteWithChildren
   '/contact': typeof ContactRoute
+  '/data-services': typeof DataServicesRoute
+  '/lenses': typeof LensesRoute
   '/lighting': typeof LightingRoute
   '/lighting-guide': typeof LightingGuideRoute
   '/partners': typeof PartnersRoute
@@ -195,9 +222,12 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/applications'
+    | '/cameras'
     | '/cart'
     | '/checkout'
     | '/contact'
+    | '/data-services'
+    | '/lenses'
     | '/lighting'
     | '/lighting-guide'
     | '/partners'
@@ -216,9 +246,12 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/applications'
+    | '/cameras'
     | '/cart'
     | '/checkout'
     | '/contact'
+    | '/data-services'
+    | '/lenses'
     | '/lighting'
     | '/lighting-guide'
     | '/partners'
@@ -237,9 +270,12 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/applications'
+    | '/cameras'
     | '/cart'
     | '/checkout'
     | '/contact'
+    | '/data-services'
+    | '/lenses'
     | '/lighting'
     | '/lighting-guide'
     | '/partners'
@@ -259,9 +295,12 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   ApplicationsRoute: typeof ApplicationsRouteWithChildren
+  CamerasRoute: typeof CamerasRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRouteWithChildren
   ContactRoute: typeof ContactRoute
+  DataServicesRoute: typeof DataServicesRoute
+  LensesRoute: typeof LensesRoute
   LightingRoute: typeof LightingRoute
   LightingGuideRoute: typeof LightingGuideRoute
   PartnersRoute: typeof PartnersRoute
@@ -317,6 +356,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LightingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lenses': {
+      id: '/lenses'
+      path: '/lenses'
+      fullPath: '/lenses'
+      preLoaderRoute: typeof LensesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/data-services': {
+      id: '/data-services'
+      path: '/data-services'
+      fullPath: '/data-services'
+      preLoaderRoute: typeof DataServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -336,6 +389,13 @@ declare module '@tanstack/react-router' {
       path: '/cart'
       fullPath: '/cart'
       preLoaderRoute: typeof CartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cameras': {
+      id: '/cameras'
+      path: '/cameras'
+      fullPath: '/cameras'
+      preLoaderRoute: typeof CamerasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/applications': {
@@ -453,9 +513,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   ApplicationsRoute: ApplicationsRouteWithChildren,
+  CamerasRoute: CamerasRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRouteWithChildren,
   ContactRoute: ContactRoute,
+  DataServicesRoute: DataServicesRoute,
+  LensesRoute: LensesRoute,
   LightingRoute: LightingRoute,
   LightingGuideRoute: LightingGuideRoute,
   PartnersRoute: PartnersRoute,
