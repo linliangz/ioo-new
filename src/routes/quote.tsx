@@ -42,8 +42,16 @@ function QuotePage() {
       : type === "documents"
         ? ("document-requests" as const)
         : ("quote-requests" as const);
-  const labelMap: Record<string, string> = { quote: "Quote", sample: "Sample", documents: "Documents" };
-  const label = labelMap[type ?? "quote"];
+  const labelMap: Record<string, string> = {
+    quote: "Quote",
+    sample: "Sample",
+    documents: "Documents",
+    configure: "Configuration Review",
+    camera: "Camera Review",
+    lens: "Lens Review",
+    "data-services": "Data Services Review",
+  };
+  const label = labelMap[type ?? "quote"] ?? "Quote";
 
 
   return (
