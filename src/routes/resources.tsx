@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Search, BookOpen, Camera, Aperture, Lightbulb, Database, HelpCircle } from "lucide-react";
+import { Search, BookOpen, Camera, Aperture, Lightbulb, Database, HelpCircle, Wrench, Cpu, Filter } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Badge } from "@/components/site/Badges";
 
