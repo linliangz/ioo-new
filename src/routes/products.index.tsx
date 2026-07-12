@@ -5,7 +5,7 @@ import { Search, X, SlidersHorizontal } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Badge } from "@/components/site/Badges";
 import { getProductSeries } from "@/lib/ioo-api";
-import { formatGeometry, safeDescription, sanitizeText } from "@/lib/ioo-format";
+import { safeDescription, sanitizeText } from "@/lib/ioo-format";
 import { parseCanonicalFamilyParam, mapToCanonicalFamily, CANONICAL_FAMILIES } from "@/lib/lightingFamily";
 import {
   auditDisplayMapping,
@@ -16,6 +16,26 @@ import {
 import { BAR_FAMILY_GROUPS } from "@/lib/barFamily";
 import { AddToCartButton } from "@/components/site/AddToCartButton";
 import { pickCategoryImage } from "@/lib/categoryImages";
+
+const ACCESSORY_OPTIONS = [
+  "Connector",
+  "Extension Cable",
+  "Diffuser",
+  "Polarizer",
+  "Bracket",
+];
+
+const MODEL_SERIES_BY_SHAPE: Record<string, string[]> = {
+  Bar: BAR_FAMILY_GROUPS.map((g) => g.title),
+};
+
+function modelSeriesSlugs(shape: string, seriesTitle: string): Set<string> {
+  if (shape === "Bar") {
+    const group = BAR_FAMILY_GROUPS.find((g) => g.title === seriesTitle);
+    return new Set((group?.slugs ?? []).map((s) => s.toLowerCase()));
+  }
+  return new Set();
+}
 
 export const Route = createFileRoute("/products/")({
   validateSearch: (search: Record<string, unknown>) => {
@@ -52,9 +72,10 @@ function ProductsPage() {
   const [illum, setIllum] = useState<Set<string>>(
     () => new Set(illumInit ? [illumInit] : []),
   );
-  const [geom, setGeom] = useState<Set<string>>(new Set());
+  const [series, setSeries] = useState<Set<string>>(new Set());
   const [color, setColor] = useState<Set<string>>(new Set());
   const [voltage, setVoltage] = useState<Set<string>>(new Set());
+  const [accessories, setAccessories] = useState<Set<string>>(new Set());
   const [app, setApp] = useState<Set<string>>(new Set());
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
@@ -89,7 +110,6 @@ function ProductsPage() {
     }
     return CANONICAL_FAMILIES.filter((f) => present.has(f));
   }, [data]);
-  const geomOpts = useMemo(() => unique(data.map((d) => d.geometry)), [data]);
   const colorOpts = useMemo(
     () => unique(data.map((d) => (d as { color_wavelength?: string | null }).color_wavelength ?? null)),
     [data],
@@ -103,19 +123,63 @@ function ProductsPage() {
     [data],
   );
 
+  // Dynamic Model / Series options based on selected shape(s).
+  const seriesOpts = useMemo(() => {
+    const opts = new Set<string>();
+    for (const shape of illum) {
+      for (const s of MODEL_SERIES_BY_SHAPE[shape] ?? []) opts.add(s);
+    }
+    return [...opts];
+  }, [illum]);
+
+  // Reset dependent selections when shape changes so stale series/accessory keywords don't linger.
+  useEffect(() => {
+    setSeries((prev) => {
+      const next = new Set<string>();
+      for (const s of prev) if (seriesOpts.includes(s)) next.add(s);
+      return next;
+    });
+  }, [seriesOpts]);
+
   const filtered = data.filter((s) => {
     if (illum.size > 0) {
       const sub = (s as unknown as { subcategory?: string }).subcategory;
       const fam = mapToCanonicalFamily(s.geometry, s.illumination_type, sub);
       if (!fam || !illum.has(fam)) return false;
     }
-    if (geom.size > 0 && (!s.geometry || !geom.has(s.geometry))) return false;
+    if (series.size > 0) {
+      const slug = s.slug.toLowerCase();
+      let match = false;
+      for (const title of series) {
+        const shape = [...illum][0] ?? "Bar";
+        if (modelSeriesSlugs(shape, title).has(slug)) {
+          match = true;
+          break;
+        }
+      }
+      if (!match) return false;
+    }
     const rec = s as unknown as { color_wavelength?: string | null; voltage?: string | null };
     if (color.size > 0 && (!rec.color_wavelength || !color.has(rec.color_wavelength))) return false;
     if (voltage.size > 0 && (!rec.voltage || !voltage.has(rec.voltage))) return false;
     if (app.size > 0) {
       const tags = s.application_tags ?? [];
       if (!tags.some((t) => app.has(t))) return false;
+    }
+    if (accessories.size > 0) {
+      const anyRec = s as unknown as Record<string, unknown>;
+      const blob = [
+        s.public_name,
+        s.description_public,
+        ...(s.application_tags ?? []),
+        anyRec.accessories,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      for (const acc of accessories) {
+        if (!blob.includes(acc.toLowerCase())) return false;
+      }
     }
     if (q) {
       const anyRec = s as unknown as Record<string, unknown>;
@@ -136,23 +200,23 @@ function ProductsPage() {
   });
 
   const activeChips: Array<{ label: string; onClear: () => void }> = [
-    ...[...illum].map((v) => ({ label: v, onClear: () => toggleSet(setIllum, illum, v) })),
-    ...[...geom].map((v) => ({ label: v, onClear: () => toggleSet(setGeom, geom, v) })),
+    ...[...illum].map((v) => ({ label: `Shape: ${v}`, onClear: () => toggleSet(setIllum, illum, v) })),
+    ...[...series].map((v) => ({ label: v, onClear: () => toggleSet(setSeries, series, v) })),
     ...[...color].map((v) => ({ label: v, onClear: () => toggleSet(setColor, color, v) })),
     ...[...voltage].map((v) => ({ label: v, onClear: () => toggleSet(setVoltage, voltage, v) })),
+    ...[...accessories].map((v) => ({ label: v, onClear: () => toggleSet(setAccessories, accessories, v) })),
     ...[...app].map((v) => ({ label: v, onClear: () => toggleSet(setApp, app, v) })),
   ];
 
   const clearAll = () => {
     setQ("");
     setIllum(new Set());
-    setGeom(new Set());
+    setSeries(new Set());
     setColor(new Set());
     setVoltage(new Set());
+    setAccessories(new Set());
     setApp(new Set());
   };
-
-  const showBarHeader = illum.size === 1 && illum.has("Bar");
 
   const filterPanel = (
     <div className="space-y-5">
@@ -165,22 +229,29 @@ function ProductsPage() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Series, code, keyword…"
+            placeholder="Search model, code, color, keyword…"
             className="w-full min-w-0 rounded border border-input bg-background py-1.5 pl-8 pr-2 text-sm focus:border-navy focus:outline-none"
           />
         </div>
       </div>
-      <CheckboxGroup label="Shape" value={illum} setValue={setIllum} options={illumOpts} />
-      <CheckboxGroup
-        label="Geometry"
-        value={geom}
-        setValue={setGeom}
-        options={geomOpts}
-        formatLabel={formatGeometry}
-        initialLimit={6}
-      />
+      <CheckboxGroup label="Shape / Form Factor" value={illum} setValue={setIllum} options={illumOpts} />
+      {seriesOpts.length > 0 ? (
+        <CheckboxGroup
+          label="Model / Series"
+          value={series}
+          setValue={setSeries}
+          options={seriesOpts}
+          initialLimit={6}
+        />
+      ) : null}
       <CheckboxGroup label="Color / Wavelength" value={color} setValue={setColor} options={colorOpts} initialLimit={6} />
       <CheckboxGroup label="Voltage" value={voltage} setValue={setVoltage} options={voltageOpts} />
+      <CheckboxGroup
+        label="Accessories"
+        value={accessories}
+        setValue={setAccessories}
+        options={[...ACCESSORY_OPTIONS]}
+      />
       <CheckboxGroup
         label="Application"
         value={app}
@@ -237,9 +308,6 @@ function ProductsPage() {
             </button>
           </div>
 
-          {showBarHeader ? (
-            <BarCategoryHeader slugs={new Set(filtered.map((s) => s.slug.toLowerCase()))} />
-          ) : null}
 
           {activeChips.length > 0 ? (
             <div className="mb-3 flex min-w-0 max-w-full flex-wrap items-center gap-1.5">
@@ -313,8 +381,8 @@ function ProductsPage() {
                         {s.illumination_type ? (
                           <Badge tone="default">{s.illumination_type}</Badge>
                         ) : null}
-                        {s.geometry ? (
-                          <Badge tone="muted">{formatGeometry(s.geometry)}</Badge>
+                        {(s as { voltage?: string | null }).voltage ? (
+                          <Badge tone="muted">{(s as { voltage: string }).voltage}</Badge>
                         ) : null}
                       </div>
                       <h3 className="mt-1.5 text-base font-semibold text-navy break-words">
@@ -502,63 +570,6 @@ function ProductRowSkeleton() {
         <div className="h-7 w-full rounded bg-secondary" />
         <div className="h-7 w-full rounded bg-secondary" />
       </div>
-    </div>
-  );
-}
-
-function BarCategoryHeader({ slugs }: { slugs: Set<string> }) {
-  return (
-    <div className="mb-6 space-y-5">
-      <section className="min-w-0 max-w-full rounded border border-border bg-surface p-5">
-        <div className="text-xs font-semibold uppercase tracking-wider text-amber">
-          Bar Light Category
-        </div>
-        <h2 className="mt-1 break-words text-xl font-bold text-navy">Bar Lights for Machine Vision</h2>
-        <p className="mt-2 break-words text-sm text-muted-foreground">
-          Linear LED illumination for edge, surface, angle, and area inspection. Final selection is
-          reviewed by IOO application engineering.
-        </p>
-      </section>
-
-      <section>
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-navy">
-          Bar Families
-        </h3>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {BAR_FAMILY_GROUPS.map((g) => {
-            const present = g.slugs.filter((s) => slugs.has(s));
-            const targetSlug = present[0] ?? g.slugs[0];
-            return (
-              <article
-                key={g.id}
-                className="flex min-w-0 flex-col rounded border border-border bg-card p-3"
-              >
-                <h4 className="text-sm font-semibold text-navy break-words">{g.title}</h4>
-                <p className="mt-1 text-xs text-muted-foreground break-words">
-                  <span className="font-semibold text-navy">Optical role: </span>
-                  {g.opticalRole}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground break-words">
-                  <span className="font-semibold text-navy">Applications: </span>
-                  {g.applications}
-                </p>
-                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
-                  <Link
-                    to="/products/$slug"
-                    params={{ slug: targetSlug }}
-                    className="rounded border border-navy px-2.5 py-1 text-[11px] font-semibold text-navy hover:bg-navy hover:text-navy-foreground"
-                  >
-                    Configure
-                  </Link>
-                  <span className="text-[11px] text-muted-foreground">
-                    {present.length} matching series
-                  </span>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
     </div>
   );
 }
