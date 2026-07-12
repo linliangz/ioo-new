@@ -25,6 +25,24 @@ const ACCESSORY_OPTIONS = [
   "Bracket",
 ];
 
+const COLOR_OPTIONS = [
+  "White",
+  "Red",
+  "Blue",
+  "Green",
+  "IR",
+  "UV",
+  "RGB / RGBW",
+  "Custom",
+];
+
+const VOLTAGE_OPTIONS = [
+  "5V",
+  "12V",
+  "24V",
+  "Controller / Strobe compatible",
+];
+
 const MODEL_SERIES_BY_SHAPE: Record<string, string[]> = {
   Bar: BAR_FAMILY_GROUPS.map((g) => g.title),
 };
@@ -49,7 +67,7 @@ export const Route = createFileRoute("/products/")({
       {
         name: "description",
         content:
-          "Technical catalog of IOO machine vision lighting — filter by geometry, color, voltage, and application. Final fit is subject to IOO engineering review.",
+          "Technical catalog of IOO machine vision lighting — filter by shape, model, color, voltage, accessories, and application. Final fit is subject to IOO engineering review.",
       },
     ],
   }),
@@ -110,14 +128,8 @@ function ProductsPage() {
     }
     return CANONICAL_FAMILIES.filter((f) => present.has(f));
   }, [data]);
-  const colorOpts = useMemo(
-    () => unique(data.map((d) => (d as { color_wavelength?: string | null }).color_wavelength ?? null)),
-    [data],
-  );
-  const voltageOpts = useMemo(
-    () => unique(data.map((d) => (d as { voltage?: string | null }).voltage ?? null)),
-    [data],
-  );
+  const colorOpts = COLOR_OPTIONS;
+  const voltageOpts = VOLTAGE_OPTIONS;
   const appOpts = useMemo(
     () => unique(data.flatMap((d) => d.application_tags ?? [])),
     [data],
@@ -160,8 +172,29 @@ function ProductsPage() {
       if (!match) return false;
     }
     const rec = s as unknown as { color_wavelength?: string | null; voltage?: string | null };
-    if (color.size > 0 && (!rec.color_wavelength || !color.has(rec.color_wavelength))) return false;
-    if (voltage.size > 0 && (!rec.voltage || !voltage.has(rec.voltage))) return false;
+    if (color.size > 0) {
+      const cw = (rec.color_wavelength ?? "").toLowerCase();
+      const matchesColor = [...color].some((c) => {
+        const key = c.toLowerCase();
+        if (key.includes("rgb")) return cw.includes("rgb");
+        if (key === "ir") return cw.includes("ir") || cw.includes("infra");
+        if (key === "uv") return cw.includes("uv") || cw.includes("ultra");
+        if (key === "custom") return cw.includes("custom") || cw.includes("multi");
+        return cw.includes(key);
+      });
+      if (!matchesColor) return false;
+    }
+    if (voltage.size > 0) {
+      const v = (rec.voltage ?? "").toLowerCase();
+      const matchesVoltage = [...voltage].some((opt) => {
+        const key = opt.toLowerCase();
+        if (key.includes("controller") || key.includes("strobe")) {
+          return v.includes("controller") || v.includes("strobe") || v.includes("pwm");
+        }
+        return v.includes(key.replace("v", "")) && v.includes("v");
+      });
+      if (!matchesVoltage) return false;
+    }
     if (app.size > 0) {
       const tags = s.application_tags ?? [];
       if (!tags.some((t) => app.has(t))) return false;
@@ -274,7 +307,7 @@ function ProductsPage() {
       <PageHeader
         eyebrow="Lighting Catalog"
         title="Machine Vision Lighting"
-        description="Filter by geometry, color, voltage, and application. Final fit is subject to IOO engineering review."
+        description="Filter by shape, model, color, voltage, accessories, and application. Final fit is subject to IOO engineering review."
       />
       <div className="mx-auto grid w-full max-w-7xl min-w-0 gap-6 px-4 py-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-6 lg:py-8">
         {/* Desktop filters */}
