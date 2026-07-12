@@ -118,20 +118,31 @@ function DataServicesPage() {
               </p>
             </div>
           </div>
-          <ol className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] lg:items-stretch lg:gap-2">
             {WORKFLOW.map((w, i) => (
-              <li
-                key={w.title}
-                className="min-w-0 rounded border border-border bg-background p-4"
-              >
-                <div className="text-[10px] font-bold uppercase tracking-wider text-amber">
-                  Step {i + 1}
-                </div>
-                <div className="mt-1 break-words text-sm font-semibold text-navy">
-                  {w.title}
-                </div>
-                <p className="mt-1 break-words text-xs text-muted-foreground">{w.body}</p>
-              </li>
+              <>
+                <li
+                  key={w.title}
+                  className="min-w-0 rounded border border-border bg-background p-4"
+                >
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-amber">
+                    Step {i + 1}
+                  </div>
+                  <div className="mt-1 break-words text-sm font-semibold text-navy">
+                    {w.title}
+                  </div>
+                  <p className="mt-1 break-words text-xs text-muted-foreground">{w.body}</p>
+                </li>
+                {i < WORKFLOW.length - 1 ? (
+                  <li
+                    key={`${w.title}-sep`}
+                    aria-hidden
+                    className="hidden items-center justify-center lg:flex"
+                  >
+                    <ArrowRight className="h-4 w-4 text-navy/40" />
+                  </li>
+                ) : null}
+              </>
             ))}
           </ol>
         </section>
