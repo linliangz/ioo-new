@@ -25,6 +25,24 @@ const ACCESSORY_OPTIONS = [
   "Bracket",
 ];
 
+const COLOR_OPTIONS = [
+  "White",
+  "Red",
+  "Blue",
+  "Green",
+  "IR",
+  "UV",
+  "RGB / RGBW",
+  "Custom",
+];
+
+const VOLTAGE_OPTIONS = [
+  "5V",
+  "12V",
+  "24V",
+  "Controller / Strobe compatible",
+];
+
 const MODEL_SERIES_BY_SHAPE: Record<string, string[]> = {
   Bar: BAR_FAMILY_GROUPS.map((g) => g.title),
 };
