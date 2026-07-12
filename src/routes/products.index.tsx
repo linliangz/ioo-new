@@ -5,7 +5,7 @@ import { Search, X, SlidersHorizontal } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Badge } from "@/components/site/Badges";
 import { getProductSeries } from "@/lib/ioo-api";
-import { formatGeometry, safeDescription, sanitizeText } from "@/lib/ioo-format";
+import { safeDescription, sanitizeText } from "@/lib/ioo-format";
 import { parseCanonicalFamilyParam, mapToCanonicalFamily, CANONICAL_FAMILIES } from "@/lib/lightingFamily";
 import {
   auditDisplayMapping,
@@ -16,6 +16,26 @@ import {
 import { BAR_FAMILY_GROUPS } from "@/lib/barFamily";
 import { AddToCartButton } from "@/components/site/AddToCartButton";
 import { pickCategoryImage } from "@/lib/categoryImages";
+
+const ACCESSORY_OPTIONS = [
+  "Connector",
+  "Extension Cable",
+  "Diffuser",
+  "Polarizer",
+  "Bracket",
+];
+
+const MODEL_SERIES_BY_SHAPE: Record<string, string[]> = {
+  Bar: BAR_FAMILY_GROUPS.map((g) => g.title),
+};
+
+function modelSeriesSlugs(shape: string, seriesTitle: string): Set<string> {
+  if (shape === "Bar") {
+    const group = BAR_FAMILY_GROUPS.find((g) => g.title === seriesTitle);
+    return new Set((group?.slugs ?? []).map((s) => s.toLowerCase()));
+  }
+  return new Set();
+}
 
 export const Route = createFileRoute("/products/")({
   validateSearch: (search: Record<string, unknown>) => {
