@@ -8,6 +8,7 @@ import {
   Workflow,
   FileSearch,
   Package,
+  ArrowRight,
 } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 
