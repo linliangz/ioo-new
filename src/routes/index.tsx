@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Sparkles, Camera, Aperture, Database, Lightbulb } from "lucide-react";
+import { ArrowRight, Sparkles, Camera, Aperture, Database, Lightbulb, Wrench, Cpu, Filter } from "lucide-react";
 import { CATEGORY_IMAGES } from "@/lib/categoryImages";
 
 export const Route = createFileRoute("/")({
