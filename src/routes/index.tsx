@@ -47,6 +47,27 @@ const ECOSYSTEM = [
     cta: "Lenses reference catalog",
   },
   {
+    icon: Wrench,
+    title: "Mounting",
+    body: "Optical stands, base plates, camera/light/lens mounts, rails, and fixture kits.",
+    to: "/mounting",
+    cta: "Mounting reference catalog",
+  },
+  {
+    icon: Cpu,
+    title: "Smart Camera Lighting",
+    body: "Trigger / strobe / I/O modules coordinated with smart-camera systems.",
+    to: "/smart-camera-lighting",
+    cta: "Smart camera lighting",
+  },
+  {
+    icon: Filter,
+    title: "Optical Accessories",
+    body: "Filters, polarizers, diffusers, calibration targets, adapters, and windows.",
+    to: "/optical-accessories",
+    cta: "Optical accessories",
+  },
+  {
     icon: Database,
     title: "Data Services",
     body: "OK/NG examples, defect labels, dataset review path.",
