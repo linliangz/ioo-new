@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Search, BookOpen, Camera, Aperture, Lightbulb, Database, HelpCircle } from "lucide-react";
+import { Search, BookOpen, Camera, Aperture, Lightbulb, Database, HelpCircle, Wrench, Cpu, Filter } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Badge } from "@/components/site/Badges";
 
@@ -22,6 +22,9 @@ type Category =
   | "Lighting Guide"
   | "Camera Selection"
   | "Lens Selection"
+  | "Mounting"
+  | "Smart Camera Lighting"
+  | "Optical Accessories"
   | "Application Notes"
   | "Data Services"
   | "FAQ";
@@ -41,6 +44,9 @@ const CATEGORIES: { key: Category | "All"; icon: React.ComponentType<{ className
   { key: "Lighting Guide", icon: Lightbulb },
   { key: "Camera Selection", icon: Camera },
   { key: "Lens Selection", icon: Aperture },
+  { key: "Mounting", icon: Wrench },
+  { key: "Smart Camera Lighting", icon: Cpu },
+  { key: "Optical Accessories", icon: Filter },
   { key: "Application Notes", icon: BookOpen },
   { key: "Data Services", icon: Database },
   { key: "FAQ", icon: HelpCircle },
@@ -145,6 +151,33 @@ const ARTICLES: Article[] = [
     category: "FAQ",
     readingMin: 2,
     to: "/about",
+  },
+  {
+    slug: "mounting-basics",
+    title: "How to Choose a Machine Vision Mounting Setup",
+    summary:
+      "Base plate, posts, camera / light / lens mounts, and adjustability. What actually matters when building an inspection station.",
+    category: "Mounting",
+    readingMin: 5,
+    to: "/mounting",
+  },
+  {
+    slug: "smart-camera-lighting",
+    title: "Smart Camera Lighting Integration Basics",
+    summary:
+      "Trigger / strobe timing, I/O modules, Ethernet-ready concepts, and coordinating light with smart-camera decision windows.",
+    category: "Smart Camera Lighting",
+    readingMin: 6,
+    to: "/smart-camera-lighting",
+  },
+  {
+    slug: "optical-accessories",
+    title: "Filters, Polarizers, and Calibration Targets for Machine Vision",
+    summary:
+      "When to reach for a bandpass filter, when a polarizer helps, and how calibration targets underpin measurement accuracy.",
+    category: "Optical Accessories",
+    readingMin: 5,
+    to: "/optical-accessories",
   },
 ];
 

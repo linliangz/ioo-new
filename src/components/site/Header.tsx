@@ -7,6 +7,9 @@ const PRODUCTS_MENU = [
   { to: "/lighting", label: "Lighting" },
   { to: "/cameras", label: "Cameras" },
   { to: "/lenses", label: "Lenses" },
+  { to: "/mounting", label: "Mounting" },
+  { to: "/smart-camera-lighting", label: "Smart Camera Lighting" },
+  { to: "/optical-accessories", label: "Optical Accessories" },
   { to: "/data-services", label: "Data Services" },
 ] as const;
 
@@ -63,7 +66,7 @@ export function Header() {
             {productsOpen ? (
               <div
                 role="menu"
-                className="absolute left-0 top-full z-50 mt-1 w-48 overflow-hidden rounded-md border border-border bg-background shadow-lg"
+                className="absolute left-0 top-full z-50 mt-1 w-64 overflow-hidden rounded-md border border-border bg-background shadow-lg"
               >
                 {PRODUCTS_MENU.map((p) => (
                   <Link

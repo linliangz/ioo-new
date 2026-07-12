@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Sparkles, Camera, Aperture, Database, Lightbulb } from "lucide-react";
+import { ArrowRight, Sparkles, Camera, Aperture, Database, Lightbulb, Wrench, Cpu, Filter } from "lucide-react";
 import { CATEGORY_IMAGES } from "@/lib/categoryImages";
 
 export const Route = createFileRoute("/")({
@@ -45,6 +45,27 @@ const ECOSYSTEM = [
     body: "FA, telecentric, FOV, working distance, image circle.",
     to: "/lenses",
     cta: "Lenses reference catalog",
+  },
+  {
+    icon: Wrench,
+    title: "Mounting",
+    body: "Optical stands, base plates, camera/light/lens mounts, rails, and fixture kits.",
+    to: "/mounting",
+    cta: "Mounting reference catalog",
+  },
+  {
+    icon: Cpu,
+    title: "Smart Camera Lighting",
+    body: "Trigger / strobe / I/O modules coordinated with smart-camera systems.",
+    to: "/smart-camera-lighting",
+    cta: "Smart camera lighting",
+  },
+  {
+    icon: Filter,
+    title: "Optical Accessories",
+    body: "Filters, polarizers, diffusers, calibration targets, adapters, and windows.",
+    to: "/optical-accessories",
+    cta: "Optical accessories",
   },
   {
     icon: Database,
@@ -108,7 +129,8 @@ function HomePage() {
 
       {/* ============ CAPABILITY CARDS ============ */}
       <section className="mx-auto w-full max-w-7xl px-4 pt-12 lg:px-6">
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4">
+          {/* 7 categories flow into 2×4 / 4×2 grids cleanly */}
           {ECOSYSTEM.map((e) => {
             const Icon = e.icon;
             return (
