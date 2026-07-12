@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, X, ClipboardList } from "lucide-react";
+import { Menu, X, ClipboardList, UserCircle2 } from "lucide-react";
 import { totalQty, useCart } from "@/lib/cart";
 
 const PRIMARY_NAV = [
@@ -12,6 +12,7 @@ const PRIMARY_NAV = [
   { to: "/resources", label: "Knowledge" },
   { to: "/contact", label: "Contact" },
 ] as const;
+
 
 export function Header() {
   const [open, setOpen] = useState(false);

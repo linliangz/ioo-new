@@ -1,345 +1,261 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { ArrowRight, Lightbulb } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Badge } from "@/components/site/Badges";
+import { CATEGORY_IMAGES } from "@/lib/categoryImages";
 import { getProductSeries, type ProductSeries } from "@/lib/ioo-api";
 import { mapToCanonicalFamily, type CanonicalFamily } from "@/lib/lightingFamily";
 
 export const Route = createFileRoute("/lighting")({
   head: () => ({
     meta: [
-      { title: "Lighting Families | IOO — Industrial Optics Online" },
+      { title: "Machine Vision Lighting by Geometry | IOO PRO" },
       {
         name: "description",
         content:
-          "Bar, ring, backlight, coaxial, dome, spot, and custom machine vision lighting families in the IOO catalog.",
+          "Bar, ring, backlight, coaxial, dome, spot, and custom machine vision lighting families. Browse by geometry and request an engineering review from IOO.",
       },
     ],
   }),
   component: LightingPage,
 });
 
-interface CategoryMeta {
-  key: string;
+interface FamilyMeta {
+  key: CanonicalFamily;
+  title: string;
+  tag: string;
+  image: string;
+  filter: string;
   useCase: string;
   strengths: string;
+  /** Safe representative examples used if live data is unavailable. */
+  representative: string[];
 }
 
-const CATEGORIES: CategoryMeta[] = [
-  { key: "Bar", useCase: "Linear conveyors, edge enhancement, surface scan.", strengths: "Uniform line illumination, easy to array, strobable." },
-  { key: "Ring", useCase: "Centered FOV, defect/scratch detection on reflective parts.", strengths: "Compact, low/high-angle variants, dark-field option." },
-  { key: "Backlight", useCase: "Dimensional measurement, silhouetting, transparent parts.", strengths: "High edge contrast, telecentric-friendly, very stable." },
-  { key: "Coaxial", useCase: "Flat reflective surfaces — wafer, glass, polished metal.", strengths: "Reveals scratches without hotspots, on-axis geometry." },
-  { key: "Dome", useCase: "Curved or highly reflective parts, OCR on cylinders.", strengths: "Cloudy-day diffuse field, eliminates specular highlights." },
-  { key: "Spot", useCase: "Small FOV, high-speed strobed inspection.", strengths: "High intensity, focused beam, pulse-friendly." },
-  { key: "Custom", useCase: "Non-standard geometry, mechanical constraint, OEM integration.", strengths: "Engineered for fixture; manual application review." },
+const FAMILIES: FamilyMeta[] = [
+  {
+    key: "Bar",
+    title: "Bar Lights",
+    tag: "Linear",
+    image: CATEGORY_IMAGES.bar,
+    filter: "Bar",
+    useCase: "Linear conveyors, edge enhancement, surface scan across a moving web.",
+    strengths: "Uniform line illumination, easy to array, strobable, wide length range.",
+    representative: ["IOO Bar — general FA", "IOO Bar — low-angle grazing", "IOO Bar — high-intensity strobe"],
+  },
+  {
+    key: "Ring",
+    title: "Ring Lights",
+    tag: "Circular",
+    image: CATEGORY_IMAGES.ring,
+    filter: "Ring",
+    useCase: "Centered field-of-view, defect and scratch detection on reflective parts.",
+    strengths: "Compact, low- and high-angle variants, optional dark-field ring for surface flaws.",
+    representative: ["IOO Ring — high-angle", "IOO Ring — low-angle", "IOO Dark-field ring"],
+  },
+  {
+    key: "Backlight",
+    title: "Backlights",
+    tag: "Silhouette",
+    image: CATEGORY_IMAGES.backlight,
+    filter: "Backlight",
+    useCase: "Dimensional measurement, silhouetting, transparent-part inspection.",
+    strengths: "High edge contrast, telecentric-friendly, very stable geometry.",
+    representative: ["IOO Backlight — diffuse", "IOO Backlight — collimated", "IOO Telecentric backlight"],
+  },
+  {
+    key: "Coaxial",
+    title: "Coaxial Lights",
+    tag: "On-axis",
+    image: CATEGORY_IMAGES.coaxial,
+    filter: "Coaxial",
+    useCase: "Flat reflective surfaces — wafer, glass, polished metal, coated substrates.",
+    strengths: "Reveals scratches without hotspots, on-axis geometry for even response.",
+    representative: ["IOO Coaxial — compact", "IOO Coaxial — high-uniformity", "IOO Coaxial — extended FOV"],
+  },
+  {
+    key: "Dome",
+    title: "Dome / Diffuse",
+    tag: "Diffuse",
+    image: CATEGORY_IMAGES.dome,
+    filter: "Dome",
+    useCase: "Curved or highly reflective parts, OCR on cylinders, cans, glossy packaging.",
+    strengths: "Cloudy-day diffuse field, suppresses specular highlights, stable across geometry.",
+    representative: ["IOO Dome — full", "IOO Flat-dome", "IOO Diffuse coaxial"],
+  },
+  {
+    key: "Spot",
+    title: "Spot / Specialty",
+    tag: "Focused",
+    image: CATEGORY_IMAGES.spot,
+    filter: "Spot",
+    useCase: "Small FOV, high-speed strobed inspection, fiber-coupled and pattern projection.",
+    strengths: "High intensity, focused beam, pulse-friendly, optional line/pattern optics.",
+    representative: ["IOO Spot — focused", "IOO Line generator", "IOO Fiber-coupled"],
+  },
+  {
+    key: "Custom",
+    title: "Custom Geometry",
+    tag: "Engineered",
+    image: CATEGORY_IMAGES.controller,
+    filter: "Custom",
+    useCase: "Non-standard geometry, tight mechanical fit, OEM integration.",
+    strengths: "Engineered for the fixture and inspection goal; requires application review.",
+    representative: ["Custom fixture-integrated", "Custom multi-angle stack", "Custom wavelength blend"],
+  },
 ];
 
-// Heuristic working-distance buckets, derived from illumination geometry.
-const WD_BY_TYPE: Record<string, "near" | "mid" | "far"> = {
-  Coaxial: "near",
-  Backlight: "near",
-  Dome: "near",
-  Ring: "mid",
-  Bar: "mid",
-  Spot: "far",
-  Custom: "mid",
-};
-const WD_OPTIONS = ["Any", "< 50 mm", "50–150 mm", "150–300 mm", "> 300 mm"] as const;
-function wdMatches(type: string | null, opt: (typeof WD_OPTIONS)[number]): boolean {
-  if (opt === "Any") return true;
-  const bucket = WD_BY_TYPE[type ?? "Custom"] ?? "mid";
-  if (opt === "< 50 mm") return bucket === "near";
-  if (opt === "50–150 mm") return bucket === "near" || bucket === "mid";
-  if (opt === "150–300 mm") return bucket === "mid" || bucket === "far";
-  return bucket === "far";
-}
-
-// Difficulty derived from illumination type.
-const DIFFICULTY_BY_TYPE: Record<string, "Standard" | "Moderate" | "Hard"> = {
-  Bar: "Standard",
-  Ring: "Standard",
-  Spot: "Standard",
-  Backlight: "Moderate",
-  Coaxial: "Moderate",
-  Dome: "Moderate",
-  Custom: "Hard",
-};
-const DIFFICULTY = ["Any", "Standard", "Moderate", "Hard"] as const;
-const GEOMETRY = ["Any", ...CATEGORIES.map((c) => c.key)] as const;
-
-const isDev = import.meta.env.DEV;
-
 function LightingPage() {
-  const { data = [], isLoading, isError, error } = useQuery({
+  const { data = [], isLoading, isError } = useQuery({
     queryKey: ["series"],
-    queryFn: async () => {
-      if (isDev) console.info("[lighting] lighting_fetch_started");
-      try {
-        const rows = await getProductSeries();
-        if (isDev) {
-          const counts: Record<CanonicalFamily, number> = {
-            Bar: 0, Ring: 0, Backlight: 0, Coaxial: 0, Dome: 0, Spot: 0, Custom: 0,
-          };
-          const unmatched: Array<Record<string, unknown>> = [];
-          for (const r of rows) {
-            const sub = (r as unknown as { subcategory?: string }).subcategory;
-            const fam = mapToCanonicalFamily(r.geometry, r.illumination_type, sub);
-            counts[fam]++;
-            if (fam === "Custom" && unmatched.length < 10) {
-              unmatched.push({
-                slug: r.slug,
-                shape: r.geometry,
-                illumination_type: r.illumination_type,
-                subcategory: sub ?? null,
-              });
-            }
-          }
-          console.info("[lighting] lighting_fetch_success", {
-            total: rows.length,
-            counts,
-            unmatched_sample: unmatched,
-          });
-        }
-        return rows;
-      } catch (e) {
-        if (isDev) console.error("[lighting] lighting_fetch_failed", e);
-        throw e;
-      }
-    },
+    queryFn: getProductSeries,
+    staleTime: 5 * 60 * 1000,
   });
 
-  const [geometry, setGeometry] = useState<(typeof GEOMETRY)[number]>("Any");
-  const [wd, setWd] = useState<(typeof WD_OPTIONS)[number]>("Any");
-  const [difficulty, setDifficulty] = useState<(typeof DIFFICULTY)[number]>("Any");
-
-  // Pre-compute canonical family for each row once.
-  const withFamily = useMemo(
-    () =>
-      data.map((s) => {
-        const sub = (s as unknown as { subcategory?: string }).subcategory;
-        const family = mapToCanonicalFamily(s.geometry, s.illumination_type, sub);
-        return { series: s, family };
-      }),
-    [data],
-  );
-
-  const filtered = useMemo(() => {
-    return withFamily.filter(({ family }) => {
-      if (geometry !== "Any" && family !== geometry) return false;
-      if (!wdMatches(family, wd)) return false;
-      if (difficulty !== "Any") {
-        const d = DIFFICULTY_BY_TYPE[family] ?? "Standard";
-        if (d !== difficulty) return false;
-      }
-      return true;
-    });
-  }, [withFamily, geometry, wd, difficulty]);
-
-  const grouped = useMemo(() => {
+  const byFamily = useMemo(() => {
     const map = new Map<CanonicalFamily, ProductSeries[]>();
-    for (const c of CATEGORIES) map.set(c.key as CanonicalFamily, []);
-    for (const { series, family } of filtered) {
-      if (!map.has(family)) map.set(family, []);
-      // Dedupe by series_code (fallback to public_name)
-      const arr = map.get(family)!;
-      const key = series.public_series_code || series.public_name;
+    for (const f of FAMILIES) map.set(f.key, []);
+    for (const s of data) {
+      const sub = (s as unknown as { subcategory?: string }).subcategory;
+      const fam = mapToCanonicalFamily(s.geometry, s.illumination_type, sub);
+      const arr = map.get(fam);
+      if (!arr) continue;
+      const key = s.public_series_code || s.public_name;
       if (!arr.some((x) => (x.public_series_code || x.public_name) === key)) {
-        arr.push(series);
+        arr.push(s);
       }
     }
     return map;
-  }, [filtered]);
-
-  const totalCount = filtered.length;
+  }, [data]);
 
   return (
-    <div>
+    <div className="w-full max-w-full">
       <PageHeader
-        eyebrow="Catalog"
-        title="Lighting Families"
-        description="Bar, Ring, Backlight, Coaxial, Dome, Spot, and Custom geometries. Pick a family to view representative series; final selection is validated by an IOO application engineer."
+        eyebrow="Lighting Catalog"
+        title="Machine vision lighting by geometry"
+        description="Bar, Ring, Backlight, Coaxial, Dome/Diffuse, Spot/Specialty, and Custom families. Browse representative examples; final geometry, color, and controller pairing are confirmed by IOO engineering review."
       />
 
-      {/* Filters */}
-      <div className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-end gap-3 px-4 py-4 lg:px-6">
-          <FilterField label="Geometry">
-            <select
-              value={geometry}
-              onChange={(e) => setGeometry(e.target.value as typeof geometry)}
-              className="filter-select"
-            >
-              {GEOMETRY.map((g) => <option key={g}>{g}</option>)}
-            </select>
-          </FilterField>
-          <FilterField label="Working Distance">
-            <select
-              value={wd}
-              onChange={(e) => setWd(e.target.value as typeof wd)}
-              className="filter-select"
-            >
-              {WD_OPTIONS.map((g) => <option key={g}>{g}</option>)}
-            </select>
-          </FilterField>
-          <FilterField label="Application Difficulty">
-            <select
-              value={difficulty}
-              onChange={(e) => setDifficulty(e.target.value as typeof difficulty)}
-              className="filter-select"
-            >
-              {DIFFICULTY.map((g) => <option key={g}>{g}</option>)}
-            </select>
-          </FilterField>
-          <div className="ml-auto text-xs text-muted-foreground">
-            {isLoading ? "Loading catalog…" : `${totalCount} of ${data.length} series match`}
-          </div>
-        </div>
-      </div>
-
-      {/* Error panel */}
-      {isError ? (
-        <div className="mx-auto max-w-7xl px-4 py-8 lg:px-6">
-          <div className="rounded-lg border border-amber/40 bg-amber/5 p-6 text-sm">
-            <div className="font-semibold text-navy">Data temporarily unavailable</div>
-            <p className="mt-1 text-muted-foreground">
-              The catalog could not be loaded right now. Please refresh in a moment or contact an IOO application engineer.
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 lg:px-6">
+        {/* Intro strip */}
+        <div className="mb-6 flex min-w-0 max-w-full flex-col items-start gap-3 rounded border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 max-w-full items-start gap-3">
+            <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-amber" />
+            <p className="min-w-0 max-w-prose break-words text-xs text-muted-foreground">
+              No inventory, price, lead time, delivery, warranty, or dispatch timing is implied on
+              this page. Recommendations are confirmed after IOO engineering review.
             </p>
-            {isDev ? (
-              <pre className="mt-2 text-[11px] text-muted-foreground">{String((error as Error)?.message ?? error)}</pre>
-            ) : null}
           </div>
+          <Link
+            to="/products"
+            className="w-full shrink-0 rounded border border-navy px-4 py-2 text-center text-xs font-semibold text-navy hover:bg-navy hover:text-navy-foreground sm:w-auto"
+          >
+            Open full catalog →
+          </Link>
         </div>
-      ) : null}
 
-      {/* Empty state */}
-      {!isLoading && !isError && data.length === 0 ? (
-        <div className="mx-auto max-w-7xl px-4 py-8 lg:px-6">
-          <div className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
-            No catalog rows returned. If this persists, verify the public catalog view is published and accessible.
-          </div>
-        </div>
-      ) : null}
-
-      {/* Category cards */}
-      {!isError ? (
-        <div className="mx-auto max-w-7xl px-4 py-8 lg:px-6">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {CATEGORIES.map((c) => {
-              const items = grouped.get(c.key as CanonicalFamily) ?? [];
-              return (
-                <article key={c.key} className="flex flex-col rounded-lg border border-border bg-card p-4">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-base font-bold text-navy">{c.key}</h2>
-                    <Badge tone="muted">{items.length} series</Badge>
+        {/* Family cards */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {FAMILIES.map((f) => {
+            const live = byFamily.get(f.key) ?? [];
+            const showLive = live.length > 0;
+            const examples = showLive
+              ? live.slice(0, 4).map((s) => s.public_name)
+              : f.representative;
+            return (
+              <article
+                key={f.key}
+                className="flex min-w-0 max-w-full flex-col overflow-hidden rounded border border-border bg-card"
+              >
+                <div className="aspect-[4/3] w-full overflow-hidden bg-surface">
+                  <img
+                    src={f.image}
+                    alt={`${f.title} — machine vision lighting`}
+                    loading="lazy"
+                    width={1024}
+                    height={768}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="flex min-w-0 flex-1 flex-col p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-amber">
+                        {f.tag}
+                      </div>
+                      <h2 className="mt-0.5 break-words text-base font-bold text-navy">
+                        {f.title}
+                      </h2>
+                    </div>
+                    <Badge tone="muted">
+                      {isLoading
+                        ? "Loading…"
+                        : showLive
+                          ? `${live.length} series`
+                          : "Review examples"}
+                    </Badge>
                   </div>
+
                   <div className="mt-3 text-xs">
-                    <div className="font-semibold uppercase tracking-wider text-amber">Typical Use</div>
-                    <p className="mt-0.5 text-foreground/90">{c.useCase}</p>
+                    <div className="font-semibold uppercase tracking-wider text-amber">
+                      Typical use
+                    </div>
+                    <p className="mt-0.5 break-words text-foreground/90">{f.useCase}</p>
                   </div>
                   <div className="mt-2 text-xs">
-                    <div className="font-semibold uppercase tracking-wider text-amber">Strengths</div>
-                    <p className="mt-0.5 text-foreground/90">{c.strengths}</p>
+                    <div className="font-semibold uppercase tracking-wider text-amber">
+                      Strengths
+                    </div>
+                    <p className="mt-0.5 break-words text-foreground/90">{f.strengths}</p>
                   </div>
-                  {items.length > 0 ? (
-                    <div className="mt-3 text-xs">
-                      <div className="font-semibold uppercase tracking-wider text-amber">Representative Series</div>
-                      <div className="mt-1 flex flex-wrap gap-1.5">
-                        {items.slice(0, 4).map((s) => (
-                          <Link
-                            key={s.slug}
-                            to="/products/$slug"
-                            params={{ slug: s.slug }}
-                            className="rounded border border-border px-2 py-0.5 text-[11px] text-navy hover:border-navy"
-                          >
-                            {s.public_name}
-                          </Link>
-                        ))}
-                      </div>
+
+                  <div className="mt-3 text-xs">
+                    <div className="font-semibold uppercase tracking-wider text-amber">
+                      {showLive ? "Representative series" : "Representative examples"}
                     </div>
-                  ) : (
-                    <div className="mt-3 text-xs text-muted-foreground">
-                      No series match the current filters.
-                    </div>
-                  )}
-                  <div className="mt-auto pt-4">
+                    <ul className="mt-1 space-y-0.5 text-foreground/85">
+                      {examples.map((e) => (
+                        <li key={e} className="break-words">• {e}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="mt-auto flex flex-col gap-2 pt-4 sm:flex-row">
                     <Link
                       to="/products"
-                      search={{ illum: c.key }}
-                      className={`inline-flex items-center gap-1 rounded px-3 py-1.5 text-xs font-semibold ${
-                        items.length > 0
-                          ? "bg-navy text-navy-foreground hover:bg-navy/90"
-                          : "cursor-not-allowed bg-muted text-muted-foreground"
-                      }`}
-                      aria-disabled={items.length === 0}
-                      onClick={(e) => {
-                        if (items.length === 0) e.preventDefault();
-                      }}
+                      search={{ illum: f.filter }}
+                      className="inline-flex w-full items-center justify-center gap-1 rounded bg-navy px-3 py-2 text-xs font-semibold text-navy-foreground hover:bg-navy/90 sm:w-auto"
                     >
-                      View Specs →
+                      Browse {f.title} <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                    <Link
+                      to="/quote"
+                      search={{ type: "quote", from: `lighting-${f.key}` }}
+                      className="inline-flex w-full items-center justify-center rounded border border-navy px-3 py-2 text-xs font-semibold text-navy hover:bg-navy/5 sm:w-auto"
+                    >
+                      Engineering review
                     </Link>
                   </div>
-                </article>
-              );
-            })}
-          </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
-      ) : null}
 
-      <DebugPanel
-        state={{
-          isLoading,
-          isError,
-          totalRows: data.length,
-          filteredRows: filtered.length,
-          filters: { geometry, wd, difficulty },
-        }}
-      />
+        {isError ? (
+          <p className="mt-6 rounded border border-amber/40 bg-amber/5 p-3 text-xs text-muted-foreground">
+            Live catalog data is temporarily unavailable — representative family examples are shown
+            above. Try again shortly or request an engineering review.
+          </p>
+        ) : null}
 
-      <style>{`
-        .filter-select {
-          border: 1px solid var(--color-input);
-          background: var(--color-background);
-          border-radius: 0.375rem;
-          padding: 0.35rem 0.55rem;
-          font-size: 0.8rem;
-          min-width: 160px;
-        }
-      `}</style>
-    </div>
-  );
-}
-
-function FilterField({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-navy">{label}</div>
-      <div className="mt-1">{children}</div>
-    </label>
-  );
-}
-
-function DebugPanel({ state }: { state: unknown }) {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    if (!isDev) return;
-    try {
-      const flag =
-        new URLSearchParams(window.location.search).get("debug") === "1" ||
-        window.localStorage.getItem("ioo:debug") === "1";
-      setShow(flag);
-    } catch {
-      /* ignore */
-    }
-  }, []);
-  if (!isDev || !show) return null;
-  return (
-    <div className="mx-auto max-w-7xl px-4 pb-8 lg:px-6">
-      <details className="rounded border border-dashed border-border bg-muted/30 p-3 text-[11px]">
-        <summary className="cursor-pointer font-semibold text-navy">Debug · lighting</summary>
-        <pre className="mt-2 overflow-x-auto text-muted-foreground">{JSON.stringify(state, null, 2)}</pre>
-      </details>
+        <p className="mt-8 text-xs text-muted-foreground">
+          Family images and representative examples are for engineering discussion only. IOO does
+          not guarantee inventory, delivery, warranty, price, or fit from this page.
+        </p>
+      </div>
     </div>
   );
 }
