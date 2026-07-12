@@ -325,6 +325,9 @@ function SelectorPage() {
             <li>• Suggested lighting approach and geometry</li>
             <li>• Candidate camera reference (sensor / interface)</li>
             <li>• Candidate lens reference (focal / mount)</li>
+            <li>• Mounting / fixture direction (stand, plate, rails)</li>
+            <li>• Smart-camera lighting path if applicable</li>
+            <li>• Optical accessories (filter, polarizer, calibration)</li>
             <li>• Data / sample image notes</li>
             <li>• Unknowns to confirm before deployment</li>
             <li>• One-click Review &amp; Quote</li>
