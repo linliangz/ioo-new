@@ -7,6 +7,9 @@ import spot from "@/assets/categories/spot.jpg";
 import controller from "@/assets/categories/controller.jpg";
 import camera from "@/assets/categories/camera.jpg";
 import lens from "@/assets/categories/lens.jpg";
+import mounting from "@/assets/categories/mounting.jpg";
+import smartCameraLighting from "@/assets/categories/smart-camera-lighting.jpg";
+import opticalAccessories from "@/assets/categories/optical-accessories.jpg";
 
 export const CATEGORY_IMAGES = {
   bar,
@@ -18,6 +21,9 @@ export const CATEGORY_IMAGES = {
   controller,
   camera,
   lens,
+  mounting,
+  smartCameraLighting,
+  opticalAccessories,
 } as const;
 
 export type CategoryImageKey = keyof typeof CATEGORY_IMAGES;
