@@ -9,10 +9,13 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SmartCameraLightingRouteImport } from './routes/smart-camera-lighting'
 import { Route as SelectorRouteImport } from './routes/selector'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as QuoteRouteImport } from './routes/quote'
 import { Route as PartnersRouteImport } from './routes/partners'
+import { Route as OpticalAccessoriesRouteImport } from './routes/optical-accessories'
+import { Route as MountingRouteImport } from './routes/mounting'
 import { Route as LightingGuideRouteImport } from './routes/lighting-guide'
 import { Route as LightingRouteImport } from './routes/lighting'
 import { Route as LensesRouteImport } from './routes/lenses'
@@ -33,6 +36,11 @@ import { Route as CheckoutCancelRouteImport } from './routes/checkout.cancel'
 import { Route as ApplicationsSlugRouteImport } from './routes/applications.$slug'
 import { Route as AdminStatusRouteImport } from './routes/admin.status'
 
+const SmartCameraLightingRoute = SmartCameraLightingRouteImport.update({
+  id: '/smart-camera-lighting',
+  path: '/smart-camera-lighting',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SelectorRoute = SelectorRouteImport.update({
   id: '/selector',
   path: '/selector',
@@ -51,6 +59,16 @@ const QuoteRoute = QuoteRouteImport.update({
 const PartnersRoute = PartnersRouteImport.update({
   id: '/partners',
   path: '/partners',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpticalAccessoriesRoute = OpticalAccessoriesRouteImport.update({
+  id: '/optical-accessories',
+  path: '/optical-accessories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MountingRoute = MountingRouteImport.update({
+  id: '/mounting',
+  path: '/mounting',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LightingGuideRoute = LightingGuideRouteImport.update({
@@ -162,10 +180,13 @@ export interface FileRoutesByFullPath {
   '/lenses': typeof LensesRoute
   '/lighting': typeof LightingRoute
   '/lighting-guide': typeof LightingGuideRoute
+  '/mounting': typeof MountingRoute
+  '/optical-accessories': typeof OpticalAccessoriesRoute
   '/partners': typeof PartnersRoute
   '/quote': typeof QuoteRoute
   '/resources': typeof ResourcesRoute
   '/selector': typeof SelectorRouteWithChildren
+  '/smart-camera-lighting': typeof SmartCameraLightingRoute
   '/admin/status': typeof AdminStatusRoute
   '/applications/$slug': typeof ApplicationsSlugRoute
   '/checkout/cancel': typeof CheckoutCancelRoute
@@ -187,10 +208,13 @@ export interface FileRoutesByTo {
   '/lenses': typeof LensesRoute
   '/lighting': typeof LightingRoute
   '/lighting-guide': typeof LightingGuideRoute
+  '/mounting': typeof MountingRoute
+  '/optical-accessories': typeof OpticalAccessoriesRoute
   '/partners': typeof PartnersRoute
   '/quote': typeof QuoteRoute
   '/resources': typeof ResourcesRoute
   '/selector': typeof SelectorRouteWithChildren
+  '/smart-camera-lighting': typeof SmartCameraLightingRoute
   '/admin/status': typeof AdminStatusRoute
   '/applications/$slug': typeof ApplicationsSlugRoute
   '/checkout/cancel': typeof CheckoutCancelRoute
@@ -213,10 +237,13 @@ export interface FileRoutesById {
   '/lenses': typeof LensesRoute
   '/lighting': typeof LightingRoute
   '/lighting-guide': typeof LightingGuideRoute
+  '/mounting': typeof MountingRoute
+  '/optical-accessories': typeof OpticalAccessoriesRoute
   '/partners': typeof PartnersRoute
   '/quote': typeof QuoteRoute
   '/resources': typeof ResourcesRoute
   '/selector': typeof SelectorRouteWithChildren
+  '/smart-camera-lighting': typeof SmartCameraLightingRoute
   '/admin/status': typeof AdminStatusRoute
   '/applications/$slug': typeof ApplicationsSlugRoute
   '/checkout/cancel': typeof CheckoutCancelRoute
@@ -240,10 +267,13 @@ export interface FileRouteTypes {
     | '/lenses'
     | '/lighting'
     | '/lighting-guide'
+    | '/mounting'
+    | '/optical-accessories'
     | '/partners'
     | '/quote'
     | '/resources'
     | '/selector'
+    | '/smart-camera-lighting'
     | '/admin/status'
     | '/applications/$slug'
     | '/checkout/cancel'
@@ -265,10 +295,13 @@ export interface FileRouteTypes {
     | '/lenses'
     | '/lighting'
     | '/lighting-guide'
+    | '/mounting'
+    | '/optical-accessories'
     | '/partners'
     | '/quote'
     | '/resources'
     | '/selector'
+    | '/smart-camera-lighting'
     | '/admin/status'
     | '/applications/$slug'
     | '/checkout/cancel'
@@ -290,10 +323,13 @@ export interface FileRouteTypes {
     | '/lenses'
     | '/lighting'
     | '/lighting-guide'
+    | '/mounting'
+    | '/optical-accessories'
     | '/partners'
     | '/quote'
     | '/resources'
     | '/selector'
+    | '/smart-camera-lighting'
     | '/admin/status'
     | '/applications/$slug'
     | '/checkout/cancel'
@@ -316,10 +352,13 @@ export interface RootRouteChildren {
   LensesRoute: typeof LensesRoute
   LightingRoute: typeof LightingRoute
   LightingGuideRoute: typeof LightingGuideRoute
+  MountingRoute: typeof MountingRoute
+  OpticalAccessoriesRoute: typeof OpticalAccessoriesRoute
   PartnersRoute: typeof PartnersRoute
   QuoteRoute: typeof QuoteRoute
   ResourcesRoute: typeof ResourcesRoute
   SelectorRoute: typeof SelectorRouteWithChildren
+  SmartCameraLightingRoute: typeof SmartCameraLightingRoute
   AdminStatusRoute: typeof AdminStatusRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
@@ -327,6 +366,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/smart-camera-lighting': {
+      id: '/smart-camera-lighting'
+      path: '/smart-camera-lighting'
+      fullPath: '/smart-camera-lighting'
+      preLoaderRoute: typeof SmartCameraLightingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/selector': {
       id: '/selector'
       path: '/selector'
@@ -353,6 +399,20 @@ declare module '@tanstack/react-router' {
       path: '/partners'
       fullPath: '/partners'
       preLoaderRoute: typeof PartnersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/optical-accessories': {
+      id: '/optical-accessories'
+      path: '/optical-accessories'
+      fullPath: '/optical-accessories'
+      preLoaderRoute: typeof OpticalAccessoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mounting': {
+      id: '/mounting'
+      path: '/mounting'
+      fullPath: '/mounting'
+      preLoaderRoute: typeof MountingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lighting-guide': {
@@ -542,10 +602,13 @@ const rootRouteChildren: RootRouteChildren = {
   LensesRoute: LensesRoute,
   LightingRoute: LightingRoute,
   LightingGuideRoute: LightingGuideRoute,
+  MountingRoute: MountingRoute,
+  OpticalAccessoriesRoute: OpticalAccessoriesRoute,
   PartnersRoute: PartnersRoute,
   QuoteRoute: QuoteRoute,
   ResourcesRoute: ResourcesRoute,
   SelectorRoute: SelectorRouteWithChildren,
+  SmartCameraLightingRoute: SmartCameraLightingRoute,
   AdminStatusRoute: AdminStatusRoute,
   ProductsSlugRoute: ProductsSlugRoute,
   ProductsIndexRoute: ProductsIndexRoute,

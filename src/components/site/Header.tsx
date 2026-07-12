@@ -7,6 +7,9 @@ const PRODUCTS_MENU = [
   { to: "/lighting", label: "Lighting" },
   { to: "/cameras", label: "Cameras" },
   { to: "/lenses", label: "Lenses" },
+  { to: "/mounting", label: "Mounting" },
+  { to: "/smart-camera-lighting", label: "Smart Camera Lighting" },
+  { to: "/optical-accessories", label: "Optical Accessories" },
   { to: "/data-services", label: "Data Services" },
 ] as const;
 
