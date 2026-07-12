@@ -190,9 +190,17 @@ export function WorkflowForm({
           {successMessage ?? result.message}
         </p>
         {result.reference ? (
-          <p className="mt-2 font-mono text-xs text-muted-foreground">
-            Reference: {result.reference}
-          </p>
+          <div className="mt-4 rounded border border-navy/20 bg-navy/5 p-3">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-navy/70">
+              Reference ID
+            </div>
+            <div className="mt-1 font-mono text-sm font-semibold text-navy break-all">
+              {result.reference}
+            </div>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              Keep this ID for follow-up. IOO may contact you by email for images, drawings, or sample parts.
+            </p>
+          </div>
         ) : null}
         <p className="mt-4 text-xs text-muted-foreground">
           Recommendations are reviewed by IOO engineering before final confirmation. No pricing,

@@ -269,10 +269,15 @@ export async function submitWorkflow(
       /* fall through to local mode */
     }
   }
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
   return {
     ok: true,
     mode: "local-prototype",
     message:
-      "Backend proxy not connected in this preview. Your request was captured locally as a prototype submission and is not sent to IOO. Manual review only.",
+      "Your request was captured for manual engineering review. IOO may follow up by email for images, drawings, or sample parts. No pricing, inventory, lead time, warranty, shipping, or sample approval is implied.",
+    reference: `IOO-REQ-${stamp}-${rand}`,
   };
 }

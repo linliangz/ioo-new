@@ -43,7 +43,12 @@ const FAMILIES: FamilyMeta[] = [
     filter: "Bar",
     useCase: "Linear conveyors, edge enhancement, surface scan across a moving web.",
     strengths: "Uniform line illumination, easy to array, strobable, wide length range.",
-    representative: ["IOO Bar — general FA", "IOO Bar — low-angle grazing", "IOO Bar — high-intensity strobe"],
+    representative: [
+      "IOO Standard Linear Bar",
+      "IOO High-Uniformity Linear Bar",
+      "IOO High-Intensity Compact Bar",
+      "IOO Square-FOV Multi-Bar",
+    ],
   },
   {
     key: "Ring",
@@ -53,7 +58,12 @@ const FAMILIES: FamilyMeta[] = [
     filter: "Ring",
     useCase: "Centered field-of-view, defect and scratch detection on reflective parts.",
     strengths: "Compact, low- and high-angle variants, optional dark-field ring for surface flaws.",
-    representative: ["IOO Ring — high-angle", "IOO Ring — low-angle", "IOO Dark-field ring"],
+    representative: [
+      "IOO High-Angle Ring",
+      "IOO Low-Angle Ring",
+      "IOO Dark-Field Ring",
+      "IOO Diffuse Ring",
+    ],
   },
   {
     key: "Backlight",
@@ -63,7 +73,12 @@ const FAMILIES: FamilyMeta[] = [
     filter: "Backlight",
     useCase: "Dimensional measurement, silhouetting, transparent-part inspection.",
     strengths: "High edge contrast, telecentric-friendly, very stable geometry.",
-    representative: ["IOO Backlight — diffuse", "IOO Backlight — collimated", "IOO Telecentric backlight"],
+    representative: [
+      "IOO Diffuse Backlight",
+      "IOO Collimated Backlight",
+      "IOO Telecentric Backlight",
+      "IOO Flat Panel Backlight",
+    ],
   },
   {
     key: "Coaxial",
@@ -73,7 +88,12 @@ const FAMILIES: FamilyMeta[] = [
     filter: "Coaxial",
     useCase: "Flat reflective surfaces — wafer, glass, polished metal, coated substrates.",
     strengths: "Reveals scratches without hotspots, on-axis geometry for even response.",
-    representative: ["IOO Coaxial — compact", "IOO Coaxial — high-uniformity", "IOO Coaxial — extended FOV"],
+    representative: [
+      "IOO Compact Coaxial",
+      "IOO High-Uniformity Coaxial",
+      "IOO Extended-FOV Coaxial",
+      "IOO Diffuse Coaxial",
+    ],
   },
   {
     key: "Dome",
@@ -83,7 +103,12 @@ const FAMILIES: FamilyMeta[] = [
     filter: "Dome",
     useCase: "Curved or highly reflective parts, OCR on cylinders, cans, glossy packaging.",
     strengths: "Cloudy-day diffuse field, suppresses specular highlights, stable across geometry.",
-    representative: ["IOO Dome — full", "IOO Flat-dome", "IOO Diffuse coaxial"],
+    representative: [
+      "IOO Full Dome",
+      "IOO Flat Dome",
+      "IOO Low-Profile Dome",
+      "IOO Diffuse On-Axis",
+    ],
   },
   {
     key: "Spot",
@@ -93,7 +118,12 @@ const FAMILIES: FamilyMeta[] = [
     filter: "Spot",
     useCase: "Small FOV, high-speed strobed inspection, fiber-coupled and pattern projection.",
     strengths: "High intensity, focused beam, pulse-friendly, optional line/pattern optics.",
-    representative: ["IOO Spot — focused", "IOO Line generator", "IOO Fiber-coupled"],
+    representative: [
+      "IOO Focused Spot",
+      "IOO Line Generator",
+      "IOO Fiber-Coupled Illuminator",
+      "IOO Pattern Projector",
+    ],
   },
   {
     key: "Custom",
@@ -101,9 +131,14 @@ const FAMILIES: FamilyMeta[] = [
     tag: "Engineered",
     image: CATEGORY_IMAGES.controller,
     filter: "Custom",
-    useCase: "Non-standard geometry, tight mechanical fit, OEM integration.",
+    useCase: "Non-standard geometry, tight mechanical fit, fixture and equipment integration.",
     strengths: "Engineered for the fixture and inspection goal; requires application review.",
-    representative: ["Custom fixture-integrated", "Custom multi-angle stack", "Custom wavelength blend"],
+    representative: [
+      "Fixture-Integrated Illuminator",
+      "Multi-Angle Illumination Stack",
+      "Multi-Wavelength Blended Light",
+      "Machine-Integrated Custom Head",
+    ],
   },
 ];
 
