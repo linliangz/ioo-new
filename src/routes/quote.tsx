@@ -115,7 +115,7 @@ function QuotePage() {
                   "Application engineer",
                   "System integrator",
                   "Automation engineer",
-                  "OEM / equipment engineering",
+                  "Equipment / machine integration",
                   "Technical sourcing",
                   "Other",
                 ],
