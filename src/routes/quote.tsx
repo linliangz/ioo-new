@@ -44,7 +44,9 @@ const PREP_CHECKLIST = [
   "Working distance and mechanical constraints",
   "Line speed / cycle time and trigger source",
   "Surface (matte, glossy, transparent, curved, textured)",
-  "Current camera and lens if already selected",
+  "Current camera, lens, light, or smart-camera platform (if any)",
+  "Mounting envelope, pattern (M4 / M6 / 1/4-20 / T-slot), and adjustment needs",
+  "Filters, polarizers, calibration targets, or adapters already in use",
   "Environment (ambient light, temperature, washdown, vibration)",
 ];
 
