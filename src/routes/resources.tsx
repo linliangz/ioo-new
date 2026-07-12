@@ -22,6 +22,9 @@ type Category =
   | "Lighting Guide"
   | "Camera Selection"
   | "Lens Selection"
+  | "Mounting"
+  | "Smart Camera Lighting"
+  | "Optical Accessories"
   | "Application Notes"
   | "Data Services"
   | "FAQ";
@@ -41,6 +44,9 @@ const CATEGORIES: { key: Category | "All"; icon: React.ComponentType<{ className
   { key: "Lighting Guide", icon: Lightbulb },
   { key: "Camera Selection", icon: Camera },
   { key: "Lens Selection", icon: Aperture },
+  { key: "Mounting", icon: Wrench },
+  { key: "Smart Camera Lighting", icon: Cpu },
+  { key: "Optical Accessories", icon: Filter },
   { key: "Application Notes", icon: BookOpen },
   { key: "Data Services", icon: Database },
   { key: "FAQ", icon: HelpCircle },
