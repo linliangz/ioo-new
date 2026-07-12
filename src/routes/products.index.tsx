@@ -49,7 +49,7 @@ export const Route = createFileRoute("/products/")({
       {
         name: "description",
         content:
-          "Technical catalog of IOO machine vision lighting — filter by geometry, color, voltage, and application. Final fit is subject to IOO engineering review.",
+          "Technical catalog of IOO machine vision lighting — filter by shape, model, color, voltage, accessories, and application. Final fit is subject to IOO engineering review.",
       },
     ],
   }),
