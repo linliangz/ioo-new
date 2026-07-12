@@ -13,20 +13,20 @@ export function PageHeader({
 }) {
   return (
     <div className="border-b border-border bg-surface">
-      <div className="mx-auto max-w-7xl px-4 py-8 lg:px-6 lg:py-10">
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 lg:px-6 lg:py-10">
         {eyebrow ? (
           <div className="text-xs font-semibold uppercase tracking-wider text-amber">
             {eyebrow}
           </div>
         ) : null}
-        <div className="mt-1 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-navy lg:text-3xl">{title}</h1>
+        <div className="mt-1 flex min-w-0 max-w-full flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0 max-w-full">
+            <h1 className="max-w-full break-words text-2xl font-bold text-navy lg:text-3xl">{title}</h1>
             {description ? (
-              <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{description}</p>
+              <p className="mt-2 max-w-2xl break-words text-sm text-muted-foreground">{description}</p>
             ) : null}
           </div>
-          {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+          {actions ? <div className="flex max-w-full flex-wrap gap-2">{actions}</div> : null}
         </div>
       </div>
     </div>
