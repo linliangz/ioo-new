@@ -72,9 +72,10 @@ function ProductsPage() {
   const [illum, setIllum] = useState<Set<string>>(
     () => new Set(illumInit ? [illumInit] : []),
   );
-  const [geom, setGeom] = useState<Set<string>>(new Set());
+  const [series, setSeries] = useState<Set<string>>(new Set());
   const [color, setColor] = useState<Set<string>>(new Set());
   const [voltage, setVoltage] = useState<Set<string>>(new Set());
+  const [accessories, setAccessories] = useState<Set<string>>(new Set());
   const [app, setApp] = useState<Set<string>>(new Set());
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
@@ -109,7 +110,6 @@ function ProductsPage() {
     }
     return CANONICAL_FAMILIES.filter((f) => present.has(f));
   }, [data]);
-  const geomOpts = useMemo(() => unique(data.map((d) => d.geometry)), [data]);
   const colorOpts = useMemo(
     () => unique(data.map((d) => (d as { color_wavelength?: string | null }).color_wavelength ?? null)),
     [data],
@@ -123,19 +123,63 @@ function ProductsPage() {
     [data],
   );
 
+  // Dynamic Model / Series options based on selected shape(s).
+  const seriesOpts = useMemo(() => {
+    const opts = new Set<string>();
+    for (const shape of illum) {
+      for (const s of MODEL_SERIES_BY_SHAPE[shape] ?? []) opts.add(s);
+    }
+    return [...opts];
+  }, [illum]);
+
+  // Reset dependent selections when shape changes so stale series/accessory keywords don't linger.
+  useEffect(() => {
+    setSeries((prev) => {
+      const next = new Set<string>();
+      for (const s of prev) if (seriesOpts.includes(s)) next.add(s);
+      return next;
+    });
+  }, [seriesOpts]);
+
   const filtered = data.filter((s) => {
     if (illum.size > 0) {
       const sub = (s as unknown as { subcategory?: string }).subcategory;
       const fam = mapToCanonicalFamily(s.geometry, s.illumination_type, sub);
       if (!fam || !illum.has(fam)) return false;
     }
-    if (geom.size > 0 && (!s.geometry || !geom.has(s.geometry))) return false;
+    if (series.size > 0) {
+      const slug = s.slug.toLowerCase();
+      let match = false;
+      for (const title of series) {
+        const shape = [...illum][0] ?? "Bar";
+        if (modelSeriesSlugs(shape, title).has(slug)) {
+          match = true;
+          break;
+        }
+      }
+      if (!match) return false;
+    }
     const rec = s as unknown as { color_wavelength?: string | null; voltage?: string | null };
     if (color.size > 0 && (!rec.color_wavelength || !color.has(rec.color_wavelength))) return false;
     if (voltage.size > 0 && (!rec.voltage || !voltage.has(rec.voltage))) return false;
     if (app.size > 0) {
       const tags = s.application_tags ?? [];
       if (!tags.some((t) => app.has(t))) return false;
+    }
+    if (accessories.size > 0) {
+      const anyRec = s as unknown as Record<string, unknown>;
+      const blob = [
+        s.public_name,
+        s.description_public,
+        ...(s.application_tags ?? []),
+        anyRec.accessories,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      for (const acc of accessories) {
+        if (!blob.includes(acc.toLowerCase())) return false;
+      }
     }
     if (q) {
       const anyRec = s as unknown as Record<string, unknown>;
@@ -156,23 +200,23 @@ function ProductsPage() {
   });
 
   const activeChips: Array<{ label: string; onClear: () => void }> = [
-    ...[...illum].map((v) => ({ label: v, onClear: () => toggleSet(setIllum, illum, v) })),
-    ...[...geom].map((v) => ({ label: v, onClear: () => toggleSet(setGeom, geom, v) })),
+    ...[...illum].map((v) => ({ label: `Shape: ${v}`, onClear: () => toggleSet(setIllum, illum, v) })),
+    ...[...series].map((v) => ({ label: v, onClear: () => toggleSet(setSeries, series, v) })),
     ...[...color].map((v) => ({ label: v, onClear: () => toggleSet(setColor, color, v) })),
     ...[...voltage].map((v) => ({ label: v, onClear: () => toggleSet(setVoltage, voltage, v) })),
+    ...[...accessories].map((v) => ({ label: v, onClear: () => toggleSet(setAccessories, accessories, v) })),
     ...[...app].map((v) => ({ label: v, onClear: () => toggleSet(setApp, app, v) })),
   ];
 
   const clearAll = () => {
     setQ("");
     setIllum(new Set());
-    setGeom(new Set());
+    setSeries(new Set());
     setColor(new Set());
     setVoltage(new Set());
+    setAccessories(new Set());
     setApp(new Set());
   };
-
-  const showBarHeader = illum.size === 1 && illum.has("Bar");
 
   const filterPanel = (
     <div className="space-y-5">
@@ -185,22 +229,29 @@ function ProductsPage() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Series, code, keyword…"
+            placeholder="Search model, code, color, keyword…"
             className="w-full min-w-0 rounded border border-input bg-background py-1.5 pl-8 pr-2 text-sm focus:border-navy focus:outline-none"
           />
         </div>
       </div>
-      <CheckboxGroup label="Shape" value={illum} setValue={setIllum} options={illumOpts} />
-      <CheckboxGroup
-        label="Geometry"
-        value={geom}
-        setValue={setGeom}
-        options={geomOpts}
-        formatLabel={formatGeometry}
-        initialLimit={6}
-      />
+      <CheckboxGroup label="Shape / Form Factor" value={illum} setValue={setIllum} options={illumOpts} />
+      {seriesOpts.length > 0 ? (
+        <CheckboxGroup
+          label="Model / Series"
+          value={series}
+          setValue={setSeries}
+          options={seriesOpts}
+          initialLimit={6}
+        />
+      ) : null}
       <CheckboxGroup label="Color / Wavelength" value={color} setValue={setColor} options={colorOpts} initialLimit={6} />
       <CheckboxGroup label="Voltage" value={voltage} setValue={setVoltage} options={voltageOpts} />
+      <CheckboxGroup
+        label="Accessories"
+        value={accessories}
+        setValue={setAccessories}
+        options={[...ACCESSORY_OPTIONS]}
+      />
       <CheckboxGroup
         label="Application"
         value={app}
