@@ -172,8 +172,29 @@ function ProductsPage() {
       if (!match) return false;
     }
     const rec = s as unknown as { color_wavelength?: string | null; voltage?: string | null };
-    if (color.size > 0 && (!rec.color_wavelength || !color.has(rec.color_wavelength))) return false;
-    if (voltage.size > 0 && (!rec.voltage || !voltage.has(rec.voltage))) return false;
+    if (color.size > 0) {
+      const cw = (rec.color_wavelength ?? "").toLowerCase();
+      const matchesColor = [...color].some((c) => {
+        const key = c.toLowerCase();
+        if (key.includes("rgb")) return cw.includes("rgb");
+        if (key === "ir") return cw.includes("ir") || cw.includes("infra");
+        if (key === "uv") return cw.includes("uv") || cw.includes("ultra");
+        if (key === "custom") return cw.includes("custom") || cw.includes("multi");
+        return cw.includes(key);
+      });
+      if (!matchesColor) return false;
+    }
+    if (voltage.size > 0) {
+      const v = (rec.voltage ?? "").toLowerCase();
+      const matchesVoltage = [...voltage].some((opt) => {
+        const key = opt.toLowerCase();
+        if (key.includes("controller") || key.includes("strobe")) {
+          return v.includes("controller") || v.includes("strobe") || v.includes("pwm");
+        }
+        return v.includes(key.replace("v", "")) && v.includes("v");
+      });
+      if (!matchesVoltage) return false;
+    }
     if (app.size > 0) {
       const tags = s.application_tags ?? [];
       if (!tags.some((t) => app.has(t))) return false;
