@@ -381,8 +381,8 @@ function ProductsPage() {
                         {s.illumination_type ? (
                           <Badge tone="default">{s.illumination_type}</Badge>
                         ) : null}
-                        {s.geometry ? (
-                          <Badge tone="muted">{formatGeometry(s.geometry)}</Badge>
+                        {(s as { voltage?: string | null }).voltage ? (
+                          <Badge tone="muted">{(s as { voltage: string }).voltage}</Badge>
                         ) : null}
                       </div>
                       <h3 className="mt-1.5 text-base font-semibold text-navy break-words">
