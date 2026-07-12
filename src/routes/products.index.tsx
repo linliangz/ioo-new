@@ -274,7 +274,7 @@ function ProductsPage() {
       <PageHeader
         eyebrow="Lighting Catalog"
         title="Machine Vision Lighting"
-        description="Filter by geometry, color, voltage, and application. Final fit is subject to IOO engineering review."
+        description="Filter by shape, model, color, voltage, accessories, and application. Final fit is subject to IOO engineering review."
       />
       <div className="mx-auto grid w-full max-w-7xl min-w-0 gap-6 px-4 py-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-6 lg:py-8">
         {/* Desktop filters */}
