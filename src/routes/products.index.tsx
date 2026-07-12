@@ -308,9 +308,6 @@ function ProductsPage() {
             </button>
           </div>
 
-          {showBarHeader ? (
-            <BarCategoryHeader slugs={new Set(filtered.map((s) => s.slug.toLowerCase()))} />
-          ) : null}
 
           {activeChips.length > 0 ? (
             <div className="mb-3 flex min-w-0 max-w-full flex-wrap items-center gap-1.5">
