@@ -26,9 +26,11 @@ export function Footer() {
           title="Catalog"
           items={[
             { to: "/lighting", label: "Lighting" },
-            { to: "/products", label: "All Lighting" },
             { to: "/cameras", label: "Cameras (Reference)" },
             { to: "/lenses", label: "Lenses (Reference)" },
+            { to: "/mounting", label: "Mounting" },
+            { to: "/smart-camera-lighting", label: "Smart Camera Lighting" },
+            { to: "/optical-accessories", label: "Optical Accessories" },
             { to: "/data-services", label: "Data Services" },
           ]}
         />
