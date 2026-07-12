@@ -91,12 +91,18 @@
   }
   html {
     -webkit-font-smoothing: antialiased;
+    max-width: 100%;
   }
   body {
+    max-width: 100%;
+    overflow-x: hidden;
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss01";
+  }
+  img, svg, video, canvas {
+    max-width: 100%;
   }
   h1, h2, h3, h4 {
     color: var(--color-navy);

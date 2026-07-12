@@ -72,42 +72,42 @@ const EVENTS = [
 
 function HomePage() {
   return (
-    <div>
+    <div className="w-full max-w-full">
       {/* ============ HERO (text-only, no product image, no AI box) ============ */}
       <section className="w-full overflow-hidden border-b border-border bg-navy text-navy-foreground">
-        <div className="mx-auto max-w-7xl px-4 py-14 lg:px-6 lg:py-20">
-          <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber">
+        <div className="mx-auto w-full max-w-7xl px-4 py-14 lg:px-6 lg:py-20">
+          <div className="max-w-full break-words text-[11px] font-bold uppercase tracking-[0.18em] text-amber">
             IOO · Industrial Optics Online
           </div>
-          <h1 className="mt-4 max-w-4xl text-3xl font-black leading-[1.1] tracking-tight text-white break-words sm:text-4xl lg:text-6xl">
+          <h1 className="mt-4 max-w-full break-words text-3xl font-black leading-[1.1] tracking-tight text-white sm:max-w-4xl sm:text-4xl lg:text-6xl">
             Your <span className="text-amber">PRO</span> partner for machine vision imaging.
           </h1>
-          <p className="mt-5 max-w-2xl text-sm text-white/80 sm:text-base lg:text-lg">
+          <p className="mt-5 max-w-full break-words text-sm text-white/80 sm:max-w-2xl sm:text-base lg:text-lg">
             Lighting, cameras, lenses, controllers, and image data services for inspection,
             measurement, OCR, and automation projects.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex max-w-full flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Link
               to="/lighting"
-              className="inline-flex items-center gap-2 rounded bg-amber px-5 py-2.5 text-sm font-semibold text-amber-foreground hover:bg-amber/90"
+              className="inline-flex w-full max-w-full items-center justify-center gap-2 rounded bg-amber px-5 py-2.5 text-center text-sm font-semibold text-amber-foreground hover:bg-amber/90 sm:w-auto"
             >
               Shop lighting categories <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               to="/quote"
-              className="inline-flex items-center gap-2 rounded border border-navy-foreground/30 px-5 py-2.5 text-sm font-semibold hover:bg-navy-foreground/10"
+              className="inline-flex w-full max-w-full items-center justify-center gap-2 rounded border border-navy-foreground/30 px-5 py-2.5 text-center text-sm font-semibold hover:bg-navy-foreground/10 sm:w-auto"
             >
               Request engineering review
             </Link>
           </div>
-          <p className="mt-5 text-xs text-navy-foreground/55">
+          <p className="mt-5 max-w-full break-words text-xs text-navy-foreground/55">
             Availability, pricing, warranty, and delivery are confirmed after IOO engineering review.
           </p>
         </div>
       </section>
 
       {/* ============ CAPABILITY CARDS ============ */}
-      <section className="mx-auto max-w-7xl px-4 pt-12 lg:px-6">
+      <section className="mx-auto w-full max-w-7xl px-4 pt-12 lg:px-6">
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
           {ECOSYSTEM.map((e) => {
             const Icon = e.icon;
@@ -115,12 +115,12 @@ function HomePage() {
               <Link
                 key={e.title}
                 to={e.to}
-                className="group flex flex-col rounded border border-border bg-card p-5 transition-colors hover:border-navy"
+                className="group flex min-w-0 max-w-full flex-col rounded border border-border bg-card p-5 transition-colors hover:border-navy"
               >
                 <Icon className="h-5 w-5 text-amber" />
-                <h3 className="mt-3 text-base font-bold text-navy">{e.title}</h3>
-                <p className="mt-1 flex-1 text-sm text-muted-foreground">{e.body}</p>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-navy">
+                <h3 className="mt-3 break-words text-base font-bold text-navy">{e.title}</h3>
+                <p className="mt-1 min-w-0 flex-1 break-words text-sm text-muted-foreground">{e.body}</p>
+                <span className="mt-4 inline-flex min-w-0 max-w-full items-center gap-1 break-words text-xs font-semibold text-navy">
                   {e.cta} <ArrowRight className="h-3.5 w-3.5" />
                 </span>
               </Link>
@@ -130,16 +130,16 @@ function HomePage() {
       </section>
 
       {/* ============ LIGHTING COLLECTION GRID ============ */}
-      <section className="mx-auto max-w-7xl px-4 pt-14 lg:px-6">
+      <section className="mx-auto w-full max-w-7xl px-4 pt-14 lg:px-6">
         <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="text-[11px] font-bold uppercase tracking-wider text-amber">
               Lighting Catalog
             </div>
-            <h2 className="mt-1 text-2xl font-bold text-navy lg:text-3xl">
+            <h2 className="mt-1 break-words text-2xl font-bold text-navy lg:text-3xl">
               Machine vision lighting by geometry
             </h2>
-            <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            <p className="mt-1 max-w-2xl break-words text-sm text-muted-foreground">
               Bar, ring, backlight, coaxial, dome, spot, and controllers. Final geometry, color,
               and controller pairing are confirmed by IOO engineering review.
             </p>
@@ -151,13 +151,13 @@ function HomePage() {
             All lighting →
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {LIGHTING_CATEGORIES.map((c) => (
             <Link
               key={c.slug}
               to="/products"
               search={c.filter ? { illum: c.filter } : undefined}
-              className="group flex flex-col overflow-hidden rounded border border-border bg-card transition-colors hover:border-navy"
+              className="group flex min-w-0 max-w-full flex-col overflow-hidden rounded border border-border bg-card transition-colors hover:border-navy"
             >
               <div className="aspect-[4/3] overflow-hidden bg-surface">
                 <img
@@ -174,9 +174,9 @@ function HomePage() {
                   <div className="text-[10px] font-bold uppercase tracking-wider text-amber">
                     {c.tag}
                   </div>
-                  <div className="mt-0.5 text-sm font-semibold text-navy">{c.title}</div>
+                  <div className="mt-0.5 break-words text-sm font-semibold text-navy">{c.title}</div>
                 </div>
-                <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-navy/70 group-hover:text-navy">
+                <span className="mt-3 inline-flex min-w-0 max-w-full items-center gap-1 break-words text-[11px] font-semibold text-navy/70 group-hover:text-navy">
                   View catalog <ArrowRight className="h-3 w-3" />
                 </span>
               </div>
@@ -186,13 +186,13 @@ function HomePage() {
       </section>
 
       {/* ============ AI SELECTOR STRIP ============ */}
-      <section className="mx-auto mt-14 max-w-7xl px-4 lg:px-6">
-        <div className="flex flex-col items-start justify-between gap-4 rounded border border-border bg-surface p-5 md:flex-row md:items-center">
-          <div className="flex items-start gap-3">
+      <section className="mx-auto mt-14 w-full max-w-7xl px-4 lg:px-6">
+        <div className="flex min-w-0 max-w-full flex-col items-start justify-between gap-4 rounded border border-border bg-surface p-5 md:flex-row md:items-center">
+          <div className="flex min-w-0 max-w-full items-start gap-3">
             <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-amber" />
-            <div>
+            <div className="min-w-0 max-w-full">
               <div className="text-sm font-semibold text-navy">AI Selector</div>
-              <p className="text-xs text-muted-foreground">
+              <p className="break-words text-xs text-muted-foreground">
                 Describe part, defect, working distance, and constraints. The selector prepares
                 candidate stacks for IOO engineering review.
               </p>
@@ -200,7 +200,7 @@ function HomePage() {
           </div>
           <Link
             to="/selector"
-            className="rounded border border-navy px-4 py-2 text-sm font-semibold text-navy hover:bg-navy hover:text-navy-foreground"
+            className="w-full max-w-full rounded border border-navy px-4 py-2 text-center text-sm font-semibold text-navy hover:bg-navy hover:text-navy-foreground md:w-auto"
           >
             Open guided selector
           </Link>

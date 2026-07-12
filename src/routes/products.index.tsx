@@ -205,15 +205,15 @@ function ProductsPage() {
         title="Machine Vision Lighting"
         description="Filter by geometry, color, voltage, and application. Final fit is subject to IOO engineering review."
       />
-      <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-6 lg:py-8">
+      <div className="mx-auto grid w-full max-w-7xl min-w-0 gap-6 px-4 py-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-6 lg:py-8">
         {/* Desktop filters */}
         <aside className="hidden min-w-0 lg:block">{filterPanel}</aside>
 
         {/* Results column */}
-        <div className="min-w-0">
+        <div className="min-w-0 max-w-full">
           {/* Mobile toolbar: Search + Filters button */}
-          <div className="mb-3 flex items-center gap-2 lg:hidden">
-            <div className="relative min-w-0 flex-1">
+          <div className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 lg:hidden">
+            <div className="relative min-w-0 max-w-full">
               <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 value={q}
@@ -242,12 +242,12 @@ function ProductsPage() {
           ) : null}
 
           {activeChips.length > 0 ? (
-            <div className="mb-3 flex flex-wrap items-center gap-1.5">
+            <div className="mb-3 flex min-w-0 max-w-full flex-wrap items-center gap-1.5">
               {activeChips.map((c) => (
                 <button
                   key={c.label}
                   onClick={c.onClear}
-                  className="inline-flex max-w-full items-center gap-1 truncate rounded-full border border-navy/20 bg-navy/5 px-2 py-0.5 text-[11px] font-medium text-navy hover:bg-navy/10"
+                  className="inline-flex max-w-full items-center gap-1 rounded-full border border-navy/20 bg-navy/5 px-2 py-0.5 text-[11px] font-medium text-navy hover:bg-navy/10"
                 >
                   <span className="truncate">{c.label}</span>
                   <X className="h-3 w-3 shrink-0" />
@@ -267,13 +267,13 @@ function ProductsPage() {
           </div>
 
           {isLoading ? (
-            <div className="space-y-3">
+            <div className="min-w-0 max-w-full space-y-3">
               {Array.from({ length: 4 }).map((_, i) => (
                 <ProductRowSkeleton key={i} />
               ))}
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="min-w-0 max-w-full space-y-3">
               {filtered.map((s) => {
                 const rec = s as unknown as Record<string, unknown>;
                 const displayTitle = getDisplayTitle(rec);
@@ -285,12 +285,12 @@ function ProductsPage() {
                 return (
                   <article
                     key={s.slug}
-                    className="grid grid-cols-1 gap-4 rounded border border-border bg-card p-4 md:grid-cols-[140px_minmax(0,1fr)_170px]"
+                    className="grid w-full min-w-0 max-w-full grid-cols-1 gap-4 rounded border border-border bg-card p-4 md:grid-cols-[140px_minmax(0,1fr)_170px]"
                   >
                     <Link
                       to="/products/$slug"
                       params={{ slug: s.slug }}
-                      className="block overflow-hidden rounded border border-border bg-surface"
+                      className="block w-full max-w-full overflow-hidden rounded border border-border bg-surface"
                     >
                       <img
                         src={image}
@@ -303,7 +303,7 @@ function ProductsPage() {
                     </Link>
 
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
                         <span
                           className="font-mono text-[11px] break-all text-muted-foreground"
                           title={isSyntheticId(s.public_series_code) ? "Internal reference" : undefined}
@@ -329,7 +329,7 @@ function ProductsPage() {
                       <p className="mt-1 line-clamp-2 text-sm text-muted-foreground break-words">
                         {safeDescription(s.description_public)}
                       </p>
-                      <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+                      <dl className="mt-2 flex min-w-0 max-w-full flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
                         {(s as { color_wavelength?: string | null }).color_wavelength ? (
                           <div className="min-w-0">
                             <dt className="inline font-semibold text-navy/70">Color: </dt>
@@ -344,7 +344,7 @@ function ProductsPage() {
                         ) : null}
                       </dl>
                       {tags.length > 0 ? (
-                        <div className="mt-2 flex flex-wrap gap-1">
+                        <div className="mt-2 flex min-w-0 max-w-full flex-wrap gap-1">
                           {tags.slice(0, 4).map((t) => (
                             <Badge key={t} tone="muted">
                               {t}
@@ -354,11 +354,11 @@ function ProductsPage() {
                       ) : null}
                     </div>
 
-                    <div className="flex flex-col gap-2 md:items-stretch md:justify-center">
+                    <div className="flex w-full min-w-0 max-w-full flex-col gap-2 md:items-stretch md:justify-center">
                       <Link
                         to="/products/$slug"
                         params={{ slug: s.slug }}
-                        className="rounded border border-navy px-3 py-1.5 text-center text-xs font-semibold text-navy hover:bg-navy hover:text-navy-foreground"
+                        className="w-full max-w-full rounded border border-navy px-3 py-1.5 text-center text-xs font-semibold text-navy hover:bg-navy hover:text-navy-foreground"
                       >
                         View details
                       </Link>
@@ -370,7 +370,7 @@ function ProductsPage() {
                       <Link
                         to="/quote"
                         search={{ ref: s.public_series_code }}
-                        className="rounded bg-amber px-3 py-1.5 text-center text-xs font-semibold text-amber-foreground hover:bg-amber/90"
+                        className="w-full max-w-full rounded bg-amber px-3 py-1.5 text-center text-xs font-semibold text-amber-foreground hover:bg-amber/90"
                       >
                         Request quote
                       </Link>
@@ -397,7 +397,7 @@ function ProductsPage() {
             onClick={() => setMobileFiltersOpen(false)}
             aria-hidden
           />
-          <div className="absolute inset-y-0 right-0 flex w-[85%] max-w-sm flex-col bg-background shadow-xl">
+          <div className="absolute inset-y-0 right-0 flex w-[calc(100vw-2rem)] max-w-sm flex-col bg-background shadow-xl">
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <div className="text-sm font-semibold text-navy">Filters</div>
               <button
@@ -409,7 +409,7 @@ function ProductsPage() {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="min-w-0 flex-1 overflow-y-auto px-4 py-4">{filterPanel}</div>
+            <div className="min-w-0 max-w-full flex-1 overflow-y-auto px-4 py-4">{filterPanel}</div>
             <div className="border-t border-border px-4 py-3">
               <button
                 type="button"
@@ -455,19 +455,19 @@ function CheckboxGroup({
   const hidden = options.length - visible.length;
   return (
     <div>
-      <div className="text-xs font-semibold uppercase tracking-wider text-navy">{label}</div>
+      <div className="break-words text-xs font-semibold uppercase tracking-wider text-navy">{label}</div>
       <div className="mt-1 flex flex-col gap-1">
         {visible.map((o) => {
           const checked = value.has(o);
           return (
-            <label key={o} className="flex cursor-pointer items-start gap-2 text-sm">
+            <label key={o} className="flex min-w-0 max-w-full cursor-pointer items-start gap-2 text-sm">
               <input
                 type="checkbox"
                 checked={checked}
                 onChange={() => toggleSet(setValue, value, o)}
                 className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-border accent-navy"
               />
-              <span className={`min-w-0 break-words ${checked ? "font-medium text-navy" : "text-foreground/80"}`}>
+              <span className={`min-w-0 max-w-full break-words ${checked ? "font-medium text-navy" : "text-foreground/80"}`}>
                 {formatLabel ? formatLabel(o) : o}
               </span>
             </label>
@@ -489,7 +489,7 @@ function CheckboxGroup({
 
 function ProductRowSkeleton() {
   return (
-    <div className="grid animate-pulse grid-cols-1 gap-4 rounded border border-border bg-card p-4 md:grid-cols-[140px_minmax(0,1fr)_170px]">
+    <div className="grid w-full min-w-0 max-w-full animate-pulse grid-cols-1 gap-4 rounded border border-border bg-card p-4 md:grid-cols-[140px_minmax(0,1fr)_170px]">
       <div className="aspect-square w-full rounded border border-border bg-surface" />
       <div className="min-w-0 space-y-2">
         <div className="h-3 w-24 rounded bg-secondary" />
@@ -509,12 +509,12 @@ function ProductRowSkeleton() {
 function BarCategoryHeader({ slugs }: { slugs: Set<string> }) {
   return (
     <div className="mb-6 space-y-5">
-      <section className="rounded border border-border bg-surface p-5">
+      <section className="min-w-0 max-w-full rounded border border-border bg-surface p-5">
         <div className="text-xs font-semibold uppercase tracking-wider text-amber">
           Bar Light Category
         </div>
-        <h2 className="mt-1 text-xl font-bold text-navy">Bar Lights for Machine Vision</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <h2 className="mt-1 break-words text-xl font-bold text-navy">Bar Lights for Machine Vision</h2>
+        <p className="mt-2 break-words text-sm text-muted-foreground">
           Linear LED illumination for edge, surface, angle, and area inspection. Final selection is
           reviewed by IOO application engineering.
         </p>

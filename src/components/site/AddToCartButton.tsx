@@ -28,7 +28,7 @@ export function AddToCartButton({ productId, displayName, className, compact }: 
         to="/cart"
         className={
           className ??
-          "flex-1 rounded bg-amber px-3 py-1.5 text-center text-xs font-semibold text-amber-foreground hover:bg-amber/90"
+          "w-full max-w-full rounded bg-amber px-3 py-1.5 text-center text-xs font-semibold text-amber-foreground hover:bg-amber/90"
         }
       >
         ✓ Added — View Review List
@@ -42,7 +42,7 @@ export function AddToCartButton({ productId, displayName, className, compact }: 
       onClick={handleAdd}
       className={
         className ??
-        "flex-1 rounded bg-navy px-3 py-1.5 text-center text-xs font-semibold text-navy-foreground hover:bg-navy/90"
+        "w-full max-w-full rounded bg-navy px-3 py-1.5 text-center text-xs font-semibold text-navy-foreground hover:bg-navy/90"
       }
     >
       {compact ? "Add to Review List" : "Add to Review List"}
