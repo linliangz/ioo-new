@@ -108,6 +108,14 @@ export function Header() {
               Review List{qty > 0 ? ` (${qty})` : ""}
             </Link>
             <Link
+              to="/account"
+              onClick={() => setOpen(false)}
+              className="rounded px-3 py-2 text-sm font-medium text-navy hover:bg-secondary"
+            >
+              Account
+            </Link>
+
+            <Link
               to="/quote"
               onClick={() => setOpen(false)}
               className="mt-1 rounded bg-amber px-3 py-2 text-sm font-semibold text-amber-foreground"
