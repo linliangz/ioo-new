@@ -128,14 +128,8 @@ function ProductsPage() {
     }
     return CANONICAL_FAMILIES.filter((f) => present.has(f));
   }, [data]);
-  const colorOpts = useMemo(
-    () => unique(data.map((d) => (d as { color_wavelength?: string | null }).color_wavelength ?? null)),
-    [data],
-  );
-  const voltageOpts = useMemo(
-    () => unique(data.map((d) => (d as { voltage?: string | null }).voltage ?? null)),
-    [data],
-  );
+  const colorOpts = COLOR_OPTIONS;
+  const voltageOpts = VOLTAGE_OPTIONS;
   const appOpts = useMemo(
     () => unique(data.flatMap((d) => d.application_tags ?? [])),
     [data],
