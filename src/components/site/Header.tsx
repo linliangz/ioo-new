@@ -61,12 +61,21 @@ export function Header() {
             ) : null}
           </Link>
           <Link
+            to="/account"
+            className="inline-flex items-center gap-1.5 rounded border border-border px-3 py-1.5 text-sm font-medium text-navy hover:bg-secondary"
+            aria-label="Account"
+          >
+            <UserCircle2 className="h-4 w-4" />
+            <span>Account</span>
+          </Link>
+          <Link
             to="/quote"
             className="rounded bg-amber px-3 py-1.5 text-sm font-semibold text-amber-foreground transition-colors hover:bg-amber/90"
           >
             Request Quote
           </Link>
         </div>
+
 
         <button
           type="button"
