@@ -129,7 +129,8 @@ function HomePage() {
 
       {/* ============ CAPABILITY CARDS ============ */}
       <section className="mx-auto w-full max-w-7xl px-4 pt-12 lg:px-6">
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4">
+          {/* 7 categories flow into 2×4 / 4×2 grids cleanly */}
           {ECOSYSTEM.map((e) => {
             const Icon = e.icon;
             return (
