@@ -37,7 +37,7 @@ function AboutPage() {
             and no list price. A load that is not published, the lead time, and the final
             mechanical fit are confirmed on the quote.
           </p>
-          <p>The hardware ships from Malaysia, delivered duty paid.</p>
+          <p>Pricing and lead time, delivered to your door in the US, are confirmed on the quote.</p>
           <p>
             If you know the part size and which axes have to move, that is enough to start. If you
             already know the model, name it.

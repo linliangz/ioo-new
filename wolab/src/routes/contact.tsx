@@ -7,7 +7,7 @@ export const Route = createFileRoute("/contact")({
     pageMeta({
       title: "Contact | WOLAB",
       description:
-        "Contact WOLAB about motorized optical test platforms. New requests go through the quote form. Platforms ship from Malaysia, delivered duty paid.",
+        "Contact WOLAB about motorized optical test platforms. New requests go through the quote form. Pricing and lead time, delivered to your door in the US, are confirmed on the quote.",
       path: "/contact",
     }),
   component: ContactPage,
@@ -32,9 +32,9 @@ function ContactPage() {
             </dd>
           </div>
           <div>
-            <dt className="text-xl font-semibold text-ink">Shipping</dt>
+            <dt className="text-xl font-semibold text-ink">On the quote</dt>
             <dd className="mt-2 text-base leading-relaxed text-muted">
-              Platforms ship from Malaysia, delivered duty paid.
+              Pricing and lead time, delivered to your door in the US, are confirmed on the quote.
             </dd>
           </div>
         </dl>

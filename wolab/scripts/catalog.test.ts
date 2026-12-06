@@ -111,6 +111,7 @@ test("public copy does not invent the excluded claims", () => {
   }
   assert.equal(/\$\d/.test(haystack), false);
   assert.equal(haystack.includes("confirm on quote"), true);
-  assert.equal(haystack.includes("malaysia"), true);
-  assert.equal(haystack.includes("delivered duty paid"), true);
+  assert.equal(haystack.includes("malaysia"), false);
+  assert.equal(haystack.includes("delivered duty paid"), false);
+  assert.equal(haystack.includes("delivered to your door in the us"), true);
 });

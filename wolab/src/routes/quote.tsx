@@ -35,7 +35,7 @@ function QuotePage() {
         <ul className="mt-8 space-y-4 text-[15px] leading-relaxed text-ink">
           <li>Price, lead time, and any load marked Confirm on quote are settled on the quote.</li>
           <li>If you are not sure of the model, say so and describe the part and the axes.</li>
-          <li>Hardware ships from Malaysia, delivered duty paid.</li>
+          <li>Pricing and lead time, delivered to your door in the US, are confirmed on the quote.</li>
         </ul>
       </header>
       <QuoteForm initialModel={model} />

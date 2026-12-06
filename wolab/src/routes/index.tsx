@@ -145,8 +145,8 @@ function HomePage() {
         <div className="mx-auto max-w-3xl px-6 py-20 text-center lg:py-24">
           <h2 className="text-4xl font-semibold tracking-tight">Ready to equip your lab?</h2>
           <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-on-navy">
-            Standard platforms, quoted before you buy. Hardware ships from Malaysia, delivered duty
-            paid.
+            Standard platforms, quoted before you buy. Pricing and lead time, delivered to your door
+            in the US, are confirmed on the quote.
           </p>
           <Link to="/quote" className={cx(bandClass, "mt-8")}>
             Request a Quote

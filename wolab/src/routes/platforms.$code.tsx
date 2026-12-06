@@ -68,8 +68,7 @@ function PlatformDetail() {
         <SpecTable platform={platform} />
       </div>
       <p className="mt-6 max-w-xl text-base text-muted">
-        Pricing and lead time are confirmed on the quote. Platforms ship from Malaysia, delivered
-        duty paid.
+        Pricing and lead time, delivered to your door in the US, are confirmed on the quote.
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
         <Link to="/quote" search={{ model: platform.code }} className={primaryClass}>

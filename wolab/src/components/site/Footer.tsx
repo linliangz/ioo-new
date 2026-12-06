@@ -62,7 +62,7 @@ export function Footer() {
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 WOLAB. All rights reserved.</p>
-          <p>Ships from Malaysia · Delivered duty paid</p>
+          <p>Pricing and lead time, delivered to your door in the US, are confirmed on the quote.</p>
         </div>
       </div>
     </footer>
