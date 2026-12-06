@@ -54,9 +54,11 @@ function modelSeriesSlugs(shape: string, seriesTitle: string): Set<string> {
 }
 
 export const Route = createFileRoute("/products/")({
-  validateSearch: (search: Record<string, unknown>) => {
+  validateSearch: (search: Record<string, unknown>): { illum?: string } => {
     const canonical = parseCanonicalFamilyParam(search.illum);
-    return { illum: canonical ?? "" };
+    // Omit an empty default so /products renders in place. undefined is
+    // stripped from the URL, and it overwrites a non-canonical value.
+    return { illum: canonical ?? undefined };
   },
   loader: async () => {
     const series = await getProductSeries();
