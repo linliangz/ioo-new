@@ -1,0 +1,47 @@
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { pageMeta } from "@/lib/meta";
+import { primaryClass } from "@/components/site/buttonStyles";
+
+export const Route = createFileRoute("/contact")({
+  head: () =>
+    pageMeta({
+      title: "Contact | WOLAB",
+      description:
+        "Contact WOLAB about motorized optical test platforms. New requests go through the quote form. Pricing and lead time, delivered to your door in the US, are confirmed on the quote.",
+      path: "/contact",
+    }),
+  component: ContactPage,
+});
+
+function ContactPage() {
+  return (
+    <article className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
+      <div className="max-w-2xl">
+        <p className="text-[13px] font-semibold tracking-[0.16em] text-navy">CONTACT</p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">Contact</h1>
+        <p className="mt-6 text-lg leading-relaxed text-muted">
+          The quote form is how WOLAB takes a new request. A reply goes to the work email you
+          submit.
+        </p>
+        <dl className="mt-12 max-w-xl space-y-8">
+          <div>
+            <dt className="text-xl font-semibold text-ink">What to include</dt>
+            <dd className="mt-2 text-base leading-relaxed text-muted">
+              The model, or “Not sure — recommend one”. What you inspect, the quantity, and when
+              you need the platform on the bench.
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xl font-semibold text-ink">On the quote</dt>
+            <dd className="mt-2 text-base leading-relaxed text-muted">
+              Pricing and lead time, delivered to your door in the US, are confirmed on the quote.
+            </dd>
+          </div>
+        </dl>
+        <Link to="/quote" className={`${primaryClass} mt-10`}>
+          Request a quote
+        </Link>
+      </div>
+    </article>
+  );
+}
