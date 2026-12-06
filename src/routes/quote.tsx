@@ -1,10 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { CheckCircle2, ClipboardList, Info } from "lucide-react";
+import { CheckCircle2, ClipboardList } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
 import { WorkflowForm } from "@/components/site/WorkflowForm";
-import { backendEnabled } from "@/lib/ioo-api";
-import { supabaseEnabled } from "@/lib/supabase";
 
 const search = z.object({
   ref: z.string().optional(),
@@ -68,7 +66,6 @@ function QuotePage() {
     "data-services": "Data Services Review",
   };
   const label = labelMap[type ?? "quote"] ?? "Quote";
-  const submitConfigured = backendEnabled || supabaseEnabled;
 
   return (
     <div className="w-full max-w-full">
@@ -80,19 +77,6 @@ function QuotePage() {
 
       <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 px-4 py-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:px-6">
         <div className="min-w-0">
-          {!submitConfigured ? (
-            <div
-              role="status"
-              className="mb-4 flex min-w-0 max-w-full items-start gap-2 rounded border border-amber/50 bg-amber/10 p-3 text-xs text-amber"
-            >
-              <Info className="mt-0.5 h-4 w-4 shrink-0" />
-              <span className="min-w-0 break-words">
-                Preview mode: external submission is not configured in this environment. Your
-                request will be captured locally for review, not sent externally.
-              </span>
-            </div>
-          ) : null}
-
           <WorkflowForm
             kind={kind}
             submitLabel={`Submit ${label} Request`}

@@ -9,7 +9,9 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as VisionTestPlatformRouteImport } from './routes/vision-test-platform'
 import { Route as SmartCameraLightingRouteImport } from './routes/smart-camera-lighting'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SelectorRouteImport } from './routes/selector'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as QuoteRouteImport } from './routes/quote'
@@ -21,8 +23,6 @@ import { Route as LightingRouteImport } from './routes/lighting'
 import { Route as LensesRouteImport } from './routes/lenses'
 import { Route as DataServicesRouteImport } from './routes/data-services'
 import { Route as ContactRouteImport } from './routes/contact'
-import { Route as CheckoutRouteImport } from './routes/checkout'
-import { Route as CartRouteImport } from './routes/cart'
 import { Route as CamerasRouteImport } from './routes/cameras'
 import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as AccountRouteImport } from './routes/account'
@@ -31,14 +31,22 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProductsIndexRouteImport } from './routes/products.index'
 import { Route as SelectorResultsRouteImport } from './routes/selector.results'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
-import { Route as CheckoutSuccessRouteImport } from './routes/checkout.success'
-import { Route as CheckoutCancelRouteImport } from './routes/checkout.cancel'
 import { Route as ApplicationsSlugRouteImport } from './routes/applications.$slug'
 import { Route as AdminStatusRouteImport } from './routes/admin.status'
 
+const VisionTestPlatformRoute = VisionTestPlatformRouteImport.update({
+  id: '/vision-test-platform',
+  path: '/vision-test-platform',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SmartCameraLightingRoute = SmartCameraLightingRouteImport.update({
   id: '/smart-camera-lighting',
   path: '/smart-camera-lighting',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SelectorRoute = SelectorRouteImport.update({
@@ -96,16 +104,6 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CheckoutRoute = CheckoutRouteImport.update({
-  id: '/checkout',
-  path: '/checkout',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CartRoute = CartRouteImport.update({
-  id: '/cart',
-  path: '/cart',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const CamerasRoute = CamerasRouteImport.update({
   id: '/cameras',
   path: '/cameras',
@@ -146,16 +144,6 @@ const ProductsSlugRoute = ProductsSlugRouteImport.update({
   path: '/products/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CheckoutSuccessRoute = CheckoutSuccessRouteImport.update({
-  id: '/success',
-  path: '/success',
-  getParentRoute: () => CheckoutRoute,
-} as any)
-const CheckoutCancelRoute = CheckoutCancelRouteImport.update({
-  id: '/cancel',
-  path: '/cancel',
-  getParentRoute: () => CheckoutRoute,
-} as any)
 const ApplicationsSlugRoute = ApplicationsSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -173,8 +161,6 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/applications': typeof ApplicationsRouteWithChildren
   '/cameras': typeof CamerasRoute
-  '/cart': typeof CartRoute
-  '/checkout': typeof CheckoutRouteWithChildren
   '/contact': typeof ContactRoute
   '/data-services': typeof DataServicesRoute
   '/lenses': typeof LensesRoute
@@ -186,11 +172,11 @@ export interface FileRoutesByFullPath {
   '/quote': typeof QuoteRoute
   '/resources': typeof ResourcesRoute
   '/selector': typeof SelectorRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/smart-camera-lighting': typeof SmartCameraLightingRoute
+  '/vision-test-platform': typeof VisionTestPlatformRoute
   '/admin/status': typeof AdminStatusRoute
   '/applications/$slug': typeof ApplicationsSlugRoute
-  '/checkout/cancel': typeof CheckoutCancelRoute
-  '/checkout/success': typeof CheckoutSuccessRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/selector/results': typeof SelectorResultsRoute
   '/products/': typeof ProductsIndexRoute
@@ -201,8 +187,6 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/applications': typeof ApplicationsRouteWithChildren
   '/cameras': typeof CamerasRoute
-  '/cart': typeof CartRoute
-  '/checkout': typeof CheckoutRouteWithChildren
   '/contact': typeof ContactRoute
   '/data-services': typeof DataServicesRoute
   '/lenses': typeof LensesRoute
@@ -214,11 +198,11 @@ export interface FileRoutesByTo {
   '/quote': typeof QuoteRoute
   '/resources': typeof ResourcesRoute
   '/selector': typeof SelectorRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/smart-camera-lighting': typeof SmartCameraLightingRoute
+  '/vision-test-platform': typeof VisionTestPlatformRoute
   '/admin/status': typeof AdminStatusRoute
   '/applications/$slug': typeof ApplicationsSlugRoute
-  '/checkout/cancel': typeof CheckoutCancelRoute
-  '/checkout/success': typeof CheckoutSuccessRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/selector/results': typeof SelectorResultsRoute
   '/products': typeof ProductsIndexRoute
@@ -230,8 +214,6 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/applications': typeof ApplicationsRouteWithChildren
   '/cameras': typeof CamerasRoute
-  '/cart': typeof CartRoute
-  '/checkout': typeof CheckoutRouteWithChildren
   '/contact': typeof ContactRoute
   '/data-services': typeof DataServicesRoute
   '/lenses': typeof LensesRoute
@@ -243,11 +225,11 @@ export interface FileRoutesById {
   '/quote': typeof QuoteRoute
   '/resources': typeof ResourcesRoute
   '/selector': typeof SelectorRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/smart-camera-lighting': typeof SmartCameraLightingRoute
+  '/vision-test-platform': typeof VisionTestPlatformRoute
   '/admin/status': typeof AdminStatusRoute
   '/applications/$slug': typeof ApplicationsSlugRoute
-  '/checkout/cancel': typeof CheckoutCancelRoute
-  '/checkout/success': typeof CheckoutSuccessRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/selector/results': typeof SelectorResultsRoute
   '/products/': typeof ProductsIndexRoute
@@ -260,8 +242,6 @@ export interface FileRouteTypes {
     | '/account'
     | '/applications'
     | '/cameras'
-    | '/cart'
-    | '/checkout'
     | '/contact'
     | '/data-services'
     | '/lenses'
@@ -273,11 +253,11 @@ export interface FileRouteTypes {
     | '/quote'
     | '/resources'
     | '/selector'
+    | '/sitemap.xml'
     | '/smart-camera-lighting'
+    | '/vision-test-platform'
     | '/admin/status'
     | '/applications/$slug'
-    | '/checkout/cancel'
-    | '/checkout/success'
     | '/products/$slug'
     | '/selector/results'
     | '/products/'
@@ -288,8 +268,6 @@ export interface FileRouteTypes {
     | '/account'
     | '/applications'
     | '/cameras'
-    | '/cart'
-    | '/checkout'
     | '/contact'
     | '/data-services'
     | '/lenses'
@@ -301,11 +279,11 @@ export interface FileRouteTypes {
     | '/quote'
     | '/resources'
     | '/selector'
+    | '/sitemap.xml'
     | '/smart-camera-lighting'
+    | '/vision-test-platform'
     | '/admin/status'
     | '/applications/$slug'
-    | '/checkout/cancel'
-    | '/checkout/success'
     | '/products/$slug'
     | '/selector/results'
     | '/products'
@@ -316,8 +294,6 @@ export interface FileRouteTypes {
     | '/account'
     | '/applications'
     | '/cameras'
-    | '/cart'
-    | '/checkout'
     | '/contact'
     | '/data-services'
     | '/lenses'
@@ -329,11 +305,11 @@ export interface FileRouteTypes {
     | '/quote'
     | '/resources'
     | '/selector'
+    | '/sitemap.xml'
     | '/smart-camera-lighting'
+    | '/vision-test-platform'
     | '/admin/status'
     | '/applications/$slug'
-    | '/checkout/cancel'
-    | '/checkout/success'
     | '/products/$slug'
     | '/selector/results'
     | '/products/'
@@ -345,8 +321,6 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   ApplicationsRoute: typeof ApplicationsRouteWithChildren
   CamerasRoute: typeof CamerasRoute
-  CartRoute: typeof CartRoute
-  CheckoutRoute: typeof CheckoutRouteWithChildren
   ContactRoute: typeof ContactRoute
   DataServicesRoute: typeof DataServicesRoute
   LensesRoute: typeof LensesRoute
@@ -358,7 +332,9 @@ export interface RootRouteChildren {
   QuoteRoute: typeof QuoteRoute
   ResourcesRoute: typeof ResourcesRoute
   SelectorRoute: typeof SelectorRouteWithChildren
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SmartCameraLightingRoute: typeof SmartCameraLightingRoute
+  VisionTestPlatformRoute: typeof VisionTestPlatformRoute
   AdminStatusRoute: typeof AdminStatusRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
@@ -366,11 +342,25 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/vision-test-platform': {
+      id: '/vision-test-platform'
+      path: '/vision-test-platform'
+      fullPath: '/vision-test-platform'
+      preLoaderRoute: typeof VisionTestPlatformRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/smart-camera-lighting': {
       id: '/smart-camera-lighting'
       path: '/smart-camera-lighting'
       fullPath: '/smart-camera-lighting'
       preLoaderRoute: typeof SmartCameraLightingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/selector': {
@@ -450,20 +440,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/checkout': {
-      id: '/checkout'
-      path: '/checkout'
-      fullPath: '/checkout'
-      preLoaderRoute: typeof CheckoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cart': {
-      id: '/cart'
-      path: '/cart'
-      fullPath: '/cart'
-      preLoaderRoute: typeof CartRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/cameras': {
       id: '/cameras'
       path: '/cameras'
@@ -520,20 +496,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/checkout/success': {
-      id: '/checkout/success'
-      path: '/success'
-      fullPath: '/checkout/success'
-      preLoaderRoute: typeof CheckoutSuccessRouteImport
-      parentRoute: typeof CheckoutRoute
-    }
-    '/checkout/cancel': {
-      id: '/checkout/cancel'
-      path: '/cancel'
-      fullPath: '/checkout/cancel'
-      preLoaderRoute: typeof CheckoutCancelRouteImport
-      parentRoute: typeof CheckoutRoute
-    }
     '/applications/$slug': {
       id: '/applications/$slug'
       path: '/$slug'
@@ -563,20 +525,6 @@ const ApplicationsRouteWithChildren = ApplicationsRoute._addFileChildren(
   ApplicationsRouteChildren,
 )
 
-interface CheckoutRouteChildren {
-  CheckoutCancelRoute: typeof CheckoutCancelRoute
-  CheckoutSuccessRoute: typeof CheckoutSuccessRoute
-}
-
-const CheckoutRouteChildren: CheckoutRouteChildren = {
-  CheckoutCancelRoute: CheckoutCancelRoute,
-  CheckoutSuccessRoute: CheckoutSuccessRoute,
-}
-
-const CheckoutRouteWithChildren = CheckoutRoute._addFileChildren(
-  CheckoutRouteChildren,
-)
-
 interface SelectorRouteChildren {
   SelectorResultsRoute: typeof SelectorResultsRoute
 }
@@ -595,8 +543,6 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   ApplicationsRoute: ApplicationsRouteWithChildren,
   CamerasRoute: CamerasRoute,
-  CartRoute: CartRoute,
-  CheckoutRoute: CheckoutRouteWithChildren,
   ContactRoute: ContactRoute,
   DataServicesRoute: DataServicesRoute,
   LensesRoute: LensesRoute,
@@ -608,7 +554,9 @@ const rootRouteChildren: RootRouteChildren = {
   QuoteRoute: QuoteRoute,
   ResourcesRoute: ResourcesRoute,
   SelectorRoute: SelectorRouteWithChildren,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   SmartCameraLightingRoute: SmartCameraLightingRoute,
+  VisionTestPlatformRoute: VisionTestPlatformRoute,
   AdminStatusRoute: AdminStatusRoute,
   ProductsSlugRoute: ProductsSlugRoute,
   ProductsIndexRoute: ProductsIndexRoute,
@@ -616,3 +564,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Sparkles, Camera, Aperture, Database, Lightbulb, Wrench, Cpu, Filter } from "lucide-react";
+import { ArrowRight, Sparkles, Camera, Aperture, Database, Lightbulb, Wrench, Cpu, Filter, Box } from "lucide-react";
 import { CATEGORY_IMAGES } from "@/lib/categoryImages";
 
 export const Route = createFileRoute("/")({
@@ -48,10 +48,17 @@ const ECOSYSTEM = [
   },
   {
     icon: Wrench,
-    title: "Mounting",
-    body: "Optical stands, base plates, camera/light/lens mounts, rails, and fixture kits.",
+    title: "Flexible Camera Mounts",
+    body: "Magnetic arms, dual C-clamp arms, base-mounted arms, and a vertical rail for cameras and lights.",
     to: "/mounting",
-    cta: "Mounting reference catalog",
+    cta: "Flexible mounting",
+  },
+  {
+    icon: Box,
+    title: "Vision Test Platforms",
+    body: "Motorized 3D platforms for lab and demo setups. Travel, repeatability, and PLC/HMI are confirmed on quote.",
+    to: "/vision-test-platform",
+    cta: "View platforms",
   },
   {
     icon: Cpu,
@@ -84,11 +91,6 @@ const LIGHTING_CATEGORIES = [
   { slug: "dome", title: "Dome / Diffuse", tag: "Diffuse", image: CATEGORY_IMAGES.dome, filter: "Dome" },
   { slug: "spot", title: "Spot / Specialty", tag: "Focused", image: CATEGORY_IMAGES.spot, filter: "Spot" },
   { slug: "controller", title: "Controllers", tag: "Support", image: CATEGORY_IMAGES.controller, filter: "" },
-] as const;
-
-const EVENTS = [
-  { name: "Automate 2026", where: "Chicago, IL", status: "Attending" },
-  { name: "VISION 2026", where: "Stuttgart, Germany", status: "Exhibiting — booth details to be announced" },
 ] as const;
 
 function HomePage() {
@@ -304,25 +306,6 @@ function HomePage() {
         </details>
       </section>
 
-      {/* ============ INDUSTRY EVENTS — bottom ============ */}
-      <section className="mt-14 border-t border-border bg-surface">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 lg:flex-row lg:items-center lg:gap-8 lg:px-6">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-amber">
-            Industry Events
-          </div>
-          <div className="flex flex-1 flex-col gap-2 md:flex-row md:gap-6">
-            {EVENTS.map((e) => (
-              <div key={e.name} className="flex flex-wrap items-baseline gap-2 text-sm">
-                <span className="font-semibold text-navy">{e.name}</span>
-                <span className="text-muted-foreground">— {e.where}</span>
-                <span className="rounded bg-navy/5 px-2 py-0.5 text-[11px] font-medium text-navy">
-                  {e.status}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

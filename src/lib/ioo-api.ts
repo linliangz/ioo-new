@@ -4,7 +4,9 @@
  * - Workflow actions POST to the backend proxy at VITE_IOO_API_BASE_URL.
  * - Everything degrades to a safe placeholder state when not configured.
  */
+import { submitWorkflowRequest } from "./workflow.functions";
 import { supabase, supabaseEnabled } from "./supabase";
+import type { WorkflowResult } from "./workflow-record";
 
 export const apiBase = (import.meta.env.VITE_IOO_API_BASE_URL as string | undefined) ?? "";
 export const backendEnabled = Boolean(apiBase);
@@ -238,46 +240,21 @@ export type WorkflowKind =
   | "dealer-inquiries"
   | "selector/sessions";
 
-export interface WorkflowResult {
-  ok: boolean;
-  mode: "backend" | "local-prototype";
-  message: string;
-  reference?: string;
-}
+export type { WorkflowResult };
 
 export async function submitWorkflow(
   kind: WorkflowKind,
   payload: Record<string, unknown>,
 ): Promise<WorkflowResult> {
-  if (backendEnabled) {
-    try {
-      const res = await fetch(`${apiBase}/api/${kind}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (res.ok) {
-        const json = (await res.json().catch(() => ({}))) as { reference?: string };
-        return {
-          ok: true,
-          mode: "backend",
-          message: "Request received. An IOO application engineer will review and follow up.",
-          reference: json.reference,
-        };
-      }
-    } catch {
-      /* fall through to local mode */
-    }
+  try {
+    return await submitWorkflowRequest({ data: { kind, payload } });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Request failed.";
+    return {
+      ok: false,
+      message: message.startsWith("Lead delivery")
+        ? message
+        : "We could not submit your request. Please try again.",
+    };
   }
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
-  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return {
-    ok: true,
-    mode: "local-prototype",
-    message:
-      "Your request was captured for manual engineering review. IOO may follow up by email for images, drawings, or sample parts. No pricing, inventory, lead time, warranty, shipping, or sample approval is implied.",
-    reference: `IOO-REQ-${stamp}-${rand}`,
-  };
 }

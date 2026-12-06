@@ -12,4 +12,14 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // Pin the Worker build. Lovable's wrapper still supplies the Vite plugins;
+  // this preset is what makes `vite build` emit a Cloudflare Worker, including
+  // outside the Lovable sandbox. Do not add a second Nitro or Cloudflare plugin.
+  nitro: {
+    preset: "cloudflare-module",
+    cloudflare: {
+      nodeCompat: true,
+      deployConfig: true,
+    },
+  },
 });

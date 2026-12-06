@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, X, SlidersHorizontal } from "lucide-react";
 import { PageHeader } from "@/components/site/PageHeader";
@@ -14,7 +13,6 @@ import {
   isSyntheticId,
 } from "@/lib/productDisplay";
 import { BAR_FAMILY_GROUPS } from "@/lib/barFamily";
-import { AddToCartButton } from "@/components/site/AddToCartButton";
 import { pickCategoryImage } from "@/lib/categoryImages";
 
 const ACCESSORY_OPTIONS = [
@@ -60,6 +58,10 @@ export const Route = createFileRoute("/products/")({
     const canonical = parseCanonicalFamilyParam(search.illum);
     return { illum: canonical ?? "" };
   },
+  loader: async () => {
+    const series = await getProductSeries();
+    return { series };
+  },
 
   head: () => ({
     meta: [
@@ -79,11 +81,7 @@ function unique<T>(arr: (T | null | undefined)[]): T[] {
 }
 
 function ProductsPage() {
-  const { data = [], isLoading } = useQuery({
-    queryKey: ["series"],
-    queryFn: getProductSeries,
-    staleTime: 5 * 60 * 1000,
-  });
+  const { series: data } = Route.useLoaderData();
 
   const { illum: illumInit } = Route.useSearch();
   const [q, setQ] = useState("");
@@ -363,18 +361,9 @@ function ProductsPage() {
             </div>
           ) : null}
 
-          <div className="mb-3 text-xs text-muted-foreground">
-            {isLoading ? "Loading catalog…" : `${filtered.length} series`}
-          </div>
+          <div className="mb-3 text-xs text-muted-foreground">{filtered.length} series</div>
 
-          {isLoading ? (
-            <div className="min-w-0 max-w-full space-y-3">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <ProductRowSkeleton key={i} />
-              ))}
-            </div>
-          ) : (
-            <div className="min-w-0 max-w-full space-y-3">
+          <div className="min-w-0 max-w-full space-y-3">
               {filtered.map((s) => {
                 const rec = s as unknown as Record<string, unknown>;
                 const displayTitle = getDisplayTitle(rec);
@@ -463,11 +452,6 @@ function ProductsPage() {
                       >
                         View details
                       </Link>
-                      <AddToCartButton
-                        productId={s.slug}
-                        displayName={displayTitle}
-                        compact
-                      />
                       <Link
                         to="/quote"
                         search={{ ref: s.public_series_code }}
@@ -486,7 +470,6 @@ function ProductsPage() {
                 </div>
               ) : null}
             </div>
-          )}
         </div>
       </div>
 
@@ -584,25 +567,6 @@ function CheckboxGroup({
           {expanded ? "Show less" : `Show ${hidden} more`}
         </button>
       ) : null}
-    </div>
-  );
-}
-
-function ProductRowSkeleton() {
-  return (
-    <div className="grid w-full min-w-0 max-w-full animate-pulse grid-cols-1 gap-4 rounded border border-border bg-card p-4 md:grid-cols-[140px_minmax(0,1fr)_170px]">
-      <div className="aspect-square w-full rounded border border-border bg-surface" />
-      <div className="min-w-0 space-y-2">
-        <div className="h-3 w-24 rounded bg-secondary" />
-        <div className="h-4 w-3/4 rounded bg-secondary" />
-        <div className="h-3 w-full rounded bg-secondary" />
-        <div className="h-3 w-2/3 rounded bg-secondary" />
-      </div>
-      <div className="flex flex-col gap-2">
-        <div className="h-7 w-full rounded bg-secondary" />
-        <div className="h-7 w-full rounded bg-secondary" />
-        <div className="h-7 w-full rounded bg-secondary" />
-      </div>
     </div>
   );
 }

@@ -233,7 +233,7 @@ export function HardwareCatalogPage({
                       search={{ ref: r.model }}
                       className="rounded border border-navy px-3 py-1.5 text-center text-xs font-semibold text-navy hover:bg-navy hover:text-navy-foreground"
                     >
-                      Add to Review
+                      Quote this model
                     </Link>
                     <Link
                       to="/selector"
