@@ -8,6 +8,7 @@ import {
   buildPublicReference,
   leadEmailText,
   mapWorkflowInsert,
+  notificationRecipients,
   validateLead,
 } from "../src/lib/workflow-record.ts";
 
@@ -51,6 +52,25 @@ test("quote insert maps contact fields and does not invent a local success id", 
     buildPublicReference("quote-requests", new Date("2026-12-06T00:00:00Z"), "ABCDE"),
     /IOO-QR-20261206-ABCDE/,
   );
+});
+
+test("notification recipients stay a flat string array", () => {
+  const fromList = notificationRecipients("ada@example.com, ops@ioo.pro");
+  const fromArray = notificationRecipients(["ada@example.com", "ops@ioo.pro"]);
+  const fromNested = notificationRecipients([["ada@example.com"]]);
+  for (const to of [fromList, fromArray, fromNested]) {
+    assert.equal(Array.isArray(to), true);
+    assert.ok(to.length > 0);
+    for (const item of to) {
+      assert.equal(typeof item, "string");
+      assert.equal(Array.isArray(item), false);
+    }
+  }
+  assert.deepEqual(fromList, ["ada@example.com", "ops@ioo.pro"]);
+  assert.deepEqual(fromArray, ["ada@example.com", "ops@ioo.pro"]);
+  assert.deepEqual(fromNested, ["ada@example.com"]);
+  const payload = { to: fromArray };
+  assert.deepEqual(payload.to, ["ada@example.com", "ops@ioo.pro"]);
 });
 
 test("quote without an email is rejected", () => {

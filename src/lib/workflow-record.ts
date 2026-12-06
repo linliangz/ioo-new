@@ -116,6 +116,25 @@ export function mapWorkflowInsert(
   };
 }
 
+/**
+ * Resend `to` must be a flat list of addresses.
+ * The env value may already be a string array (JSON binding) or a
+ * comma-separated string. Nested arrays are flattened so the payload
+ * is never `string[][]`.
+ */
+export function notificationRecipients(value: unknown): string[] {
+  const items: unknown[] = Array.isArray(value) ? value.flat(Infinity) : [value];
+  const recipients: string[] = [];
+  for (const item of items) {
+    if (typeof item !== "string") continue;
+    for (const part of item.split(",")) {
+      const trimmed = part.trim();
+      if (trimmed && trimmed !== "undefined") recipients.push(trimmed);
+    }
+  }
+  return recipients;
+}
+
 export function leadEmailText(row: WorkflowInsert): string {
   const lines = [
     `IOO.PRO lead ${row.public_reference}`,

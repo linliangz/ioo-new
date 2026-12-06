@@ -5,6 +5,7 @@ import {
   isWorkflowKind,
   leadEmailText,
   mapWorkflowInsert,
+  notificationRecipients,
   validateLead,
   WORKFLOW_KINDS,
   type WorkflowResult,
@@ -40,11 +41,42 @@ function fromAddress(): string {
   return `${name} <${from}>`;
 }
 
-async function sendLeadEmail(reference: string, text: string): Promise<string | null> {
-  const to = serverEnv("IOO_WORKFLOW_NOTIFICATION_TO")
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
+type ResendFailure = {
+  status: number;
+  name: string | null;
+  message: string | null;
+};
+
+function resendText(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim().replace(/\bre_[A-Za-z0-9_-]{8,}\b/g, "[redacted]");
+  if (!trimmed) return null;
+  return trimmed.slice(0, 500);
+}
+
+function resendErrorFields(body: unknown): { name: string | null; message: string | null } {
+  if (!body || typeof body !== "object") return { name: null, message: null };
+  const record = body as Record<string, unknown>;
+  const nested = record.error;
+  const source =
+    nested && typeof nested === "object" ? (nested as Record<string, unknown>) : record;
+  return {
+    name: resendText(source.name) ?? resendText(record.name),
+    message: resendText(source.message) ?? resendText(record.message),
+  };
+}
+
+async function readResendFailure(response: Response): Promise<ResendFailure> {
+  try {
+    const body: unknown = await response.json();
+    return { status: response.status, ...resendErrorFields(body) };
+  } catch {
+    return { status: response.status, name: null, message: null };
+  }
+}
+
+async function sendLeadEmail(reference: string, text: string): Promise<ResendFailure | null> {
+  const to: string[] = notificationRecipients(serverEnv("IOO_WORKFLOW_NOTIFICATION_TO"));
   const replyTo = serverEnv("IOO_WORKFLOW_NOTIFICATION_REPLY_TO");
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -54,13 +86,13 @@ async function sendLeadEmail(reference: string, text: string): Promise<string | 
     },
     body: JSON.stringify({
       from: fromAddress(),
-      to: [to],
+      to,
       ...(replyTo ? { reply_to: replyTo } : {}),
       subject: `[IOO] ${reference}`,
       text,
     }),
   });
-  if (!response.ok) return `notification email was rejected (${response.status})`;
+  if (!response.ok) return readResendFailure(response);
   return null;
 }
 
@@ -100,7 +132,12 @@ export const submitWorkflowRequest = createServerFn({ method: "POST" })
     try {
       const emailError = await sendLeadEmail(row.public_reference, leadEmailText(row));
       if (emailError) {
-        console.error("[ioo] workflow_email_failed", { reference: row.public_reference });
+        console.error("[ioo] workflow_email_failed", {
+          reference: row.public_reference,
+          status: emailError.status,
+          name: emailError.name,
+          message: emailError.message,
+        });
         return {
           ok: false,
           reference: row.public_reference,
