@@ -26,9 +26,10 @@ export function Footer() {
           title="Catalog"
           items={[
             { to: "/lighting", label: "Lighting" },
+            { to: "/vision-test-platform", label: "Vision Test Platforms" },
+            { to: "/mounting", label: "Flexible Camera Mounts" },
             { to: "/cameras", label: "Cameras (Reference)" },
             { to: "/lenses", label: "Lenses (Reference)" },
-            { to: "/mounting", label: "Mounting" },
             { to: "/smart-camera-lighting", label: "Smart Camera Lighting" },
             { to: "/optical-accessories", label: "Optical Accessories" },
             { to: "/data-services", label: "Data Services" },

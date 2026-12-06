@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X, ClipboardList, UserCircle2, ChevronDown } from "lucide-react";
-import { totalQty, useCart } from "@/lib/cart";
 
 const PRODUCTS_MENU = [
   { to: "/lighting", label: "Lighting" },
+  { to: "/vision-test-platform", label: "Vision Test Platforms" },
+  { to: "/mounting", label: "Flexible Camera Mounts" },
   { to: "/cameras", label: "Cameras" },
   { to: "/lenses", label: "Lenses" },
-  { to: "/mounting", label: "Mounting" },
   { to: "/smart-camera-lighting", label: "Smart Camera Lighting" },
   { to: "/optical-accessories", label: "Optical Accessories" },
   { to: "/data-services", label: "Data Services" },
@@ -24,8 +24,6 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
   const productsRef = useRef<HTMLDivElement | null>(null);
-  const { items } = useCart();
-  const qty = totalQty(items);
 
   useEffect(() => {
     function onDocClick(e: MouseEvent) {
@@ -96,17 +94,11 @@ export function Header() {
 
         <div className="hidden shrink-0 items-center gap-2 lg:flex">
           <Link
-            to="/cart"
+            to="/quote"
             className="relative inline-flex items-center gap-1.5 whitespace-nowrap rounded bg-amber px-3 py-1.5 text-sm font-semibold text-amber-foreground hover:bg-amber/90"
-            aria-label="Review and quote"
           >
             <ClipboardList className="h-4 w-4" />
-            <span>Review &amp; Quote</span>
-            {qty > 0 ? (
-              <span className="ml-1 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-navy px-1.5 text-[10px] font-bold text-navy-foreground">
-                {qty}
-              </span>
-            ) : null}
+            <span>Request Quote</span>
           </Link>
         </div>
 
@@ -155,11 +147,11 @@ export function Header() {
               </Link>
             ))}
             <Link
-              to="/cart"
+              to="/quote"
               onClick={() => setOpen(false)}
               className="mt-1 rounded bg-amber px-3 py-2 text-sm font-semibold text-amber-foreground"
             >
-              Review &amp; Quote{qty > 0 ? ` (${qty})` : ""}
+              Request Quote
             </Link>
           </nav>
         </div>

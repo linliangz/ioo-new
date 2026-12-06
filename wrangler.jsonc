@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Source of truth for the Worker name, compatibility, and non-secret vars.
+  // Nitro's cloudflare-module preset merges this file into
+  // .output/server/wrangler.json and fills in `main` and `assets`.
+  // Do not add custom domains or routes here. Attaching ioo.pro is a
+  // separate DNS cutover (see DEPLOY.md) and must not happen on a normal deploy.
+  "name": "ioo-pro",
+  "compatibility_date": "2026-12-06",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "SUPABASE_URL": "https://xgumgkrltuxawqjvhyeg.supabase.co"
+  }
+}

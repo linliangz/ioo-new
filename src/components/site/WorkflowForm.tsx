@@ -58,7 +58,6 @@ export function WorkflowForm({
   const [formKey, setFormKey] = useState(0);
   const [result, setResult] = useState<{
     ok: boolean;
-    mode: string;
     message: string;
     reference?: string;
   } | null>(null);
@@ -152,10 +151,20 @@ export function WorkflowForm({
     setBusy(true);
     if (import.meta.env.DEV) console.info("[workflow] submit_started", { kind });
     try {
-      const merged = { ...payload, ...(extraPayload ?? {}) };
+      const merged = {
+        ...payload,
+        source_page:
+          typeof window !== "undefined" ? `${window.location.pathname}${window.location.search}` : "",
+        ...(extraPayload ?? {}),
+      };
       const r = await submitWorkflow(kind, merged);
+      if (!r.ok) {
+        setError(r.message);
+        if (import.meta.env.DEV) console.info("[workflow] submit_failed", { kind, reference: r.reference });
+        return;
+      }
       setResult(r);
-      if (import.meta.env.DEV) console.info("[workflow] submit_success", { kind, mode: r.mode });
+      if (import.meta.env.DEV) console.info("[workflow] submit_success", { kind, reference: r.reference });
     } catch {
       setError(failureMessage ?? DEFAULT_FAILURE);
       if (import.meta.env.DEV) console.info("[workflow] submit_failed", { kind, reason: "network_or_backend" });
@@ -178,9 +187,7 @@ export function WorkflowForm({
     return (
       <div className="rounded border border-border bg-surface p-6" role="status" aria-live="polite">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={result.mode === "backend" ? "navy" : "warning"}>
-            {result.mode === "backend" ? "Received" : "Captured (prototype)"}
-          </Badge>
+          <Badge tone="navy">Received</Badge>
           <ManualReviewBadge />
         </div>
         <h2 className="mt-3 text-lg font-bold text-navy">

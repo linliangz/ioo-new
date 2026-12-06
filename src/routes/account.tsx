@@ -117,10 +117,10 @@ function AccountPage() {
               </p>
               <div className="mt-4 flex flex-col gap-2">
                 <Link
-                  to="/cart"
+                  to="/quote"
                   className="rounded border border-navy px-3 py-2 text-center text-xs font-semibold text-navy hover:bg-navy/5"
                 >
-                  Open review list
+                  Request a quote
                 </Link>
                 <button
                   type="button"
@@ -157,10 +157,10 @@ function AccountPage() {
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
-                  to="/cart"
+                  to="/selector"
                   className="inline-flex items-center justify-between gap-2 rounded border border-navy px-3 py-2 text-sm font-semibold text-navy hover:bg-navy/5"
                 >
-                  <span>Open your review list</span>
+                  <span>Open the AI selector</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link

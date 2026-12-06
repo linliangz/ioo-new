@@ -36,6 +36,7 @@ interface Stored {
 function ResultsPage() {
   const [state, setState] = useState<Stored | null>(null);
   const [submitted, setSubmitted] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const { data: series = [] } = useQuery({ queryKey: ["series"], queryFn: getProductSeries });
 
   useEffect(() => {
@@ -43,11 +44,26 @@ function ResultsPage() {
     if (raw) setState(JSON.parse(raw));
   }, []);
 
-  // Submit session to backend (manual review only)
   useEffect(() => {
-    if (state) {
-      submitWorkflow("selector/sessions", state as unknown as Record<string, unknown>).then((r) => setSubmitted(r.mode));
-    }
+    if (!state) return;
+    let cancelled = false;
+    submitWorkflow("selector/sessions", state as unknown as Record<string, unknown>)
+      .then((r) => {
+        if (cancelled) return;
+        if (r.ok) {
+          setSubmitted(r.reference ?? "saved");
+          setSubmitError(null);
+        } else {
+          setSubmitted(null);
+          setSubmitError(r.message);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setSubmitError("We could not save this selector session.");
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [state]);
 
 
@@ -240,9 +256,15 @@ function ResultsPage() {
               </Link>
             </div>
           </div>
-          <div className="rounded border border-border bg-surface p-3 text-xs text-muted-foreground">
-            Selector session {submitted === "backend" ? "sent to IOO backend (manual review queue)" : "captured locally for prototype review only"}.
-            No pricing, inventory, shipping, warranty, or sample approval is implied.
+          <div
+            className={`rounded border p-3 text-xs ${submitError ? "border-amber/60 bg-amber/10 text-amber" : "border-border bg-surface text-muted-foreground"}`}
+            role={submitError ? "alert" : "status"}
+          >
+            {submitError
+              ? submitError
+              : submitted
+                ? `Selector session saved (${submitted}). IOO will review it manually. No pricing or sample approval is implied.`
+                : "Saving this selector session for engineering review."}
           </div>
         </aside>
       </div>

@@ -14,7 +14,6 @@ import {
   sanitizeText,
 } from "@/lib/ioo-format";
 import { getDisplayModel, getDisplayTitle, isSyntheticId } from "@/lib/productDisplay";
-import { AddToCartButton } from "@/components/site/AddToCartButton";
 import { pickCategoryImage } from "@/lib/categoryImages";
 
 
@@ -91,11 +90,6 @@ function ProductDetail() {
             >
               Request Quote
             </Link>
-            <AddToCartButton
-              productId={product.slug}
-              displayName={displayTitle}
-              className="rounded border border-navy px-4 py-2 text-sm font-semibold text-navy hover:bg-navy hover:text-navy-foreground"
-            />
           </>
         }
       />
@@ -237,11 +231,6 @@ function ProductDetail() {
           >
             Request Quote
           </Link>
-          <AddToCartButton
-            productId={product.slug}
-            displayName={displayTitle}
-            className="block rounded border border-navy px-4 py-3 text-center text-sm font-semibold text-navy hover:bg-navy hover:text-navy-foreground"
-          />
           <Link
             to="/selector"
             className="block rounded border border-border bg-surface p-4 hover:border-navy"
