@@ -1,9 +1,10 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { familyById, platformByCode } from "@/data/catalog";
+import { specFor } from "@/data/specs";
 import { pageMeta } from "@/lib/meta";
 import { primaryClass, secondaryClass } from "@/components/site/buttonStyles";
-import { ProductArt } from "@/components/site/ProductArt";
-import { SpecTable } from "@/components/site/SpecTable";
+import { FullSpecTable } from "@/components/site/FullSpecTable";
+import { ProductGallery } from "@/components/site/ProductGallery";
 
 export const Route = createFileRoute("/platforms/$code")({
   loader: ({ params }) => {
@@ -45,6 +46,7 @@ function PlatformMissing() {
 function PlatformDetail() {
   const { platform } = Route.useLoaderData();
   const family = familyById(platform.family);
+  const spec = specFor(platform.code);
 
   return (
     <article className="mx-auto max-w-6xl px-6 py-16 lg:py-20">
@@ -61,12 +63,17 @@ function PlatformDetail() {
       <h1 className="mt-2 max-w-3xl text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
         {platform.name}
       </h1>
-      <div className="mt-10 aspect-[16/9] max-w-4xl bg-wash">
-        <ProductArt slot={platform.image} />
-      </div>
       <div className="mt-10 max-w-3xl">
-        <SpecTable platform={platform} />
+        <ProductGallery key={platform.code} images={platform.images} />
       </div>
+      {spec ? (
+        <div className="mt-12 max-w-5xl">
+          <h2 className="text-2xl font-semibold tracking-tight text-ink">Specifications</h2>
+          <div className="mt-4">
+            <FullSpecTable spec={spec} caption={`Specifications for ${platform.code}`} />
+          </div>
+        </div>
+      ) : null}
       <p className="mt-6 max-w-xl text-base text-muted">
         Pricing and lead time, delivered to your door in the US, are confirmed on the quote.
       </p>

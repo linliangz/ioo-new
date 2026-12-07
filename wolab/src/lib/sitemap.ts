@@ -6,6 +6,7 @@ export function sitemapPaths(): string[] {
     "/platforms",
     ...PLATFORMS.map((platform) => `/platforms/${platform.code}`),
     "/about",
+    "/custom",
     "/quote",
     "/contact",
   ];

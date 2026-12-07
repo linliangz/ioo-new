@@ -1,9 +1,10 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { FAMILIES, HERO_IMAGE, featuredPlatform } from "@/data/catalog";
+import { FAMILIES, HERO_IMAGE, coverImage, featuredPlatform } from "@/data/catalog";
+import { CUSTOM_IMAGES } from "@/data/custom";
 import { pageMeta } from "@/lib/meta";
 import { cx } from "@/lib/cx";
 import { bandClass, primaryClass, secondaryClass } from "@/components/site/buttonStyles";
-import { ProductArt } from "@/components/site/ProductArt";
+import { ProductPhoto } from "@/components/site/ProductPhoto";
 import { SpecTable } from "@/components/site/SpecTable";
 
 export const Route = createFileRoute("/")({
@@ -34,10 +35,11 @@ const VALUES = [
 
 function HomePage() {
   const featured = featuredPlatform();
+  const featuredImage = coverImage(featured);
 
   return (
     <div>
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-2 lg:gap-16 lg:py-24">
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)] lg:gap-8 lg:py-20">
         <div>
           <p className="text-[13px] font-semibold tracking-[0.16em] text-navy">
             PRECISION LAB HARDWARE
@@ -58,8 +60,8 @@ function HomePage() {
             </Link>
           </div>
         </div>
-        <div className="aspect-[4/3] bg-wash">
-          <ProductArt slot={HERO_IMAGE} />
+        <div className="w-full lg:-mr-6 lg:max-w-[714px] lg:justify-self-end">
+          <ProductPhoto image={HERO_IMAGE} priority />
         </div>
       </section>
 
@@ -99,8 +101,8 @@ function HomePage() {
                 search={{ family: family.id }}
                 className="group flex h-full flex-col bg-white"
               >
-                <div className="aspect-[16/10] bg-wash">
-                  <ProductArt slot={family.image} />
+                <div className="bg-white">
+                  <ProductPhoto image={family.image} />
                 </div>
                 <div className="flex flex-1 flex-col px-7 py-7">
                   <h3 className="text-2xl font-semibold tracking-tight text-ink">{family.title}</h3>
@@ -117,8 +119,8 @@ function HomePage() {
       </section>
 
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
-        <div className="aspect-[4/3] bg-wash">
-          <ProductArt slot={featured.image} />
+        <div className="bg-white">
+          <ProductPhoto image={featuredImage} />
         </div>
         <div>
           <p className="text-[13px] font-semibold tracking-[0.16em] text-navy">FEATURED PLATFORM</p>
@@ -138,6 +140,39 @@ function HomePage() {
               View {featured.code}
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section className="border-t border-line" aria-labelledby="custom-heading">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:py-24">
+          <div>
+            <p className="text-[13px] font-semibold tracking-[0.16em] text-navy">CUSTOM</p>
+            <h2 id="custom-heading" className="mt-3 text-4xl font-semibold tracking-tight text-ink">
+              Custom builds and exhibition stands
+            </h2>
+            <p className="mt-5 text-lg leading-relaxed text-muted">
+              WOLAB builds custom demo, exhibition, and lab stands to your specification. Each one
+              is quoted.
+            </p>
+            <Link to="/custom" className={cx(primaryClass, "mt-8")}>
+              See custom builds
+            </Link>
+          </div>
+          <ul className="grid grid-cols-2 gap-3">
+            {CUSTOM_IMAGES.slice(0, 4).map((image) => (
+              <li key={image.src} className="bg-white">
+                <img
+                  src={image.src}
+                  alt={image.alt}
+                  width={800}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[4/3] w-full object-contain"
+                />
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

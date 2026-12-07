@@ -3,7 +3,9 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { existsSync } from "node:fs";
 import {
+  CUSTOM_BUILD,
   FAMILIES,
   FAMILY_IDS,
   FEATURED_CODE,
@@ -14,6 +16,7 @@ import {
   quoteModelOptions,
   specRows,
 } from "../src/data/catalog.ts";
+import { MODEL_SPECS } from "../src/data/specs.ts";
 import { buildSitemapXml, sitemapPaths } from "../src/lib/sitemap.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -22,12 +25,12 @@ const EXPECTED: Array<[string, string, string, string, string]> = [
   ["WO-P180", "Linear motor", "180 mm", "±2 μm", "5 kg"],
   ["WO-P180S", "Linear motor", "180 mm", "±2 μm", "5 kg"],
   ["WO-P160", "Ball screw", "160 mm", "±0.02 mm", "10 kg"],
-  ["WO-P100", "Ball screw", "100 mm", "±0.02 mm", "Confirm on quote"],
-  ["WO-D180", "Linear motor", "180 mm", "±2 μm", "Confirm on quote"],
-  ["WO-D400", "Linear motor", "400 mm", "±2 μm", "Confirm on quote"],
-  ["WO-D1000", "Linear motor", "1000 mm", "±1 μm", "Confirm on quote"],
-  ["WO-D250", "Linear motor", "250 mm", "±1 μm", "Confirm on quote"],
-  ["WO-F380", "Linear motor", "380 mm", "±1 μm", "Confirm on quote"],
+  ["WO-P100", "Ball screw", "100 mm", "±0.02 mm", "10 kg"],
+  ["WO-D180", "Linear motor", "180 mm", "±2 μm", "5 kg"],
+  ["WO-D400", "Linear motor", "400 mm", "±2 μm", "5 kg"],
+  ["WO-D1000", "Linear motor", "1000 mm", "±1 μm", "5 kg"],
+  ["WO-D250", "Linear motor", "250 mm", "±1 μm", "10 kg"],
+  ["WO-F380", "Linear motor", "380 mm", "±1 μm", "10 kg"],
   ["WO-XYZ", "Linear motor or ball screw, per axis", "Quoted per axis. Examples: XY 180 × 180 mm, or floor XYZ 350 / 300 / 300 mm.", "±1 μm on the compact XY example; ±0.5 μm on the floor XYZ example", "Confirm on quote"],
 ];
 
@@ -56,9 +59,22 @@ test("catalog matches the published platform figures", () => {
     assert.equal(platform.load, load);
     assert.ok(platform.envelope.length > 0);
     assert.ok(platform.notes.length > 0);
-    assert.equal(platform.image.src, null);
+    assert.ok(platform.images.length > 0);
+    for (const image of platform.images) {
+      assert.match(image.src, /^\/images\/WO-.+\.webp$/);
+      assert.equal(existsSync(join(root, "public", image.src.slice(1))), true);
+      assert.ok(image.alt.length > 8);
+    }
+    const spec = MODEL_SPECS[platform.code];
+    assert.ok(spec, platform.code);
+    const width = Math.max(spec.columns.length, 1);
+    for (const group of spec.groups) {
+      for (const row of group.rows) {
+        assert.equal(row.values.length, width, `${platform.code} ${row.label}`);
+      }
+    }
   });
-  assert.equal(HERO_IMAGE.src, null);
+  assert.match(HERO_IMAGE.src, /^\/images\/.+\.webp$/);
   assert.equal(featuredPlatform().code, FEATURED_CODE);
 });
 
@@ -76,7 +92,8 @@ test("every model sits in one family and quote options include not sure", () => 
   assert.equal(seen.size, PLATFORMS.length);
   const options = quoteModelOptions();
   assert.equal(options.at(-1), NOT_SURE_MODEL);
-  assert.equal(options.length, PLATFORMS.length + 1);
+  assert.equal(options.length, PLATFORMS.length + 2);
+  assert.ok(options.includes(CUSTOM_BUILD));
   assert.match(specRows(PLATFORMS[0]).map((row) => row.label).join(","), /Drive,Travel,Repeatability,Load,Envelope,Notes/);
 });
 
@@ -102,6 +119,9 @@ test("public copy does not invent the excluded claims", () => {
     phrase(["US ", "warehouse"]),
     phrase(["Roni", "sens"]),
     phrase(["Add to ", "Cart"]),
+    phrase(["JX-"]),
+    "jiangxin",
+    "shenzhen",
   ].map((item) => item.toLowerCase());
   const textFile = /\.(ts|tsx|css|md|sql|json|jsonc|txt|svg|example)$/;
   const files = walk(root).filter((path) => textFile.test(path) && !path.endsWith("package-lock.json"));
