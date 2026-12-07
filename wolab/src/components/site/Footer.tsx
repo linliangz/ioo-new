@@ -7,7 +7,7 @@ export function Footer() {
     <footer className="border-t border-line bg-white">
       <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <Wordmark className="text-3xl" />
+          <Wordmark label="WOLAB" className="h-9" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
             Ready-to-use lab hardware for optics and machine-vision engineers.
           </p>
@@ -44,6 +44,11 @@ export function Footer() {
             <li>
               <Link to="/contact" className="text-ink hover:text-navy">
                 Contact
+              </Link>
+            </li>
+            <li>
+              <Link to="/custom" className="text-ink hover:text-navy">
+                Custom builds
               </Link>
             </li>
           </ul>

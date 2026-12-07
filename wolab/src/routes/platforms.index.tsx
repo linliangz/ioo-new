@@ -1,10 +1,17 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { FAMILIES, FAMILY_IDS, PLATFORMS, platformsInFamily, type FamilyId } from "@/data/catalog";
+import {
+  FAMILIES,
+  FAMILY_IDS,
+  PLATFORMS,
+  coverImage,
+  platformsInFamily,
+  type FamilyId,
+} from "@/data/catalog";
 import { pageMeta } from "@/lib/meta";
 import { cx } from "@/lib/cx";
 import { PageIntro } from "@/components/site/PageIntro";
-import { ProductArt } from "@/components/site/ProductArt";
+import { ProductPhoto } from "@/components/site/ProductPhoto";
 
 const searchSchema = z.object({
   family: z.enum(FAMILY_IDS).optional().catch(undefined),
@@ -80,8 +87,8 @@ function PlatformsPage() {
                     params={{ code: platform.code }}
                     className="grid items-center gap-6 border-b border-line py-8 md:grid-cols-[9.5rem_minmax(0,1fr)_16rem]"
                   >
-                    <div className="aspect-[4/3] bg-wash">
-                      <ProductArt slot={platform.image} />
+                    <div className="aspect-square bg-white">
+                      <ProductPhoto image={coverImage(platform)} />
                     </div>
                     <div className="min-w-0">
                       <p className="font-mono text-sm text-navy">{platform.code}</p>

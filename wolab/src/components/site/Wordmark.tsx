@@ -1,9 +1,7 @@
 import { cx } from "@/lib/cx";
 
-export function Wordmark({ className }: { className?: string }) {
+export function Wordmark({ className, label }: { className?: string; label?: string }) {
   return (
-    <span className={cx("inline-block font-extrabold leading-none tracking-[-0.05em] text-navy", className)}>
-      WOLAB
-    </span>
+    <img src="/logo.svg" alt={label ?? ""} width={1422} height={220} className={cx("w-auto", className)} />
   );
 }
