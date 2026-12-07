@@ -3,6 +3,9 @@ import type { ModelSpec } from "@/data/specs";
 
 const rowClass = "px-3 py-3 align-top";
 
+const POWER_NOTE =
+  "For US 110–120 V / 60 Hz outlets, use a step-up voltage converter rated for the listed power.";
+
 function Groups({
   spec,
   valueIndexes,
@@ -23,21 +26,37 @@ function Groups({
               {group.title}
             </th>
           </tr>
-          {group.rows.map((row, index) => (
-            <tr key={`${group.title}-${row.label}`} className={index % 2 === 0 ? "bg-wash" : "bg-white"}>
-              <th scope="row" className={`${rowClass} text-left font-medium text-ink`}>
-                {row.label}
-              </th>
-              {valueIndexes.map((valueIndex) => (
-                <td
-                  key={`${row.label}-${valueIndex}`}
-                  className={`${rowClass} font-mono text-[13px] leading-relaxed text-ink`}
-                >
-                  {row.values[valueIndex]}
-                </td>
-              ))}
-            </tr>
-          ))}
+          {group.rows.map((row, index) => {
+            const showPowerNote =
+              row.label === "Supply" && row.values.some((value) => value.includes("220 V"));
+            return (
+              <Fragment key={`${group.title}-${row.label}`}>
+                <tr className={index % 2 === 0 ? "bg-wash" : "bg-white"}>
+                  <th scope="row" className={`${rowClass} text-left font-medium text-ink`}>
+                    {row.label}
+                  </th>
+                  {valueIndexes.map((valueIndex) => (
+                    <td
+                      key={`${row.label}-${valueIndex}`}
+                      className={`${rowClass} font-mono text-[13px] leading-relaxed text-ink`}
+                    >
+                      {row.values[valueIndex]}
+                    </td>
+                  ))}
+                </tr>
+                {showPowerNote ? (
+                  <tr className={index % 2 === 0 ? "bg-wash" : "bg-white"}>
+                    <td
+                      colSpan={valueIndexes.length + 1}
+                      className="px-3 pb-3 text-sm leading-relaxed text-muted"
+                    >
+                      {POWER_NOTE}
+                    </td>
+                  </tr>
+                ) : null}
+              </Fragment>
+            );
+          })}
         </Fragment>
       ))}
     </>
@@ -48,8 +67,8 @@ export function FullSpecTable({ spec, caption }: { spec: ModelSpec; caption: str
   const columns = spec.columns;
   if (columns.length <= 1) {
     return (
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-sm" data-testid="spec-table">
+      <div className="overflow-x-auto" data-testid="spec-table">
+        <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">{caption}</caption>
           <tbody>
             <Groups spec={spec} valueIndexes={[0]} />
