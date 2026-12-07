@@ -87,7 +87,7 @@ function PlatformsPage() {
                     params={{ code: platform.code }}
                     className="grid items-center gap-6 border-b border-line py-8 md:grid-cols-[9.5rem_minmax(0,1fr)_16rem]"
                   >
-                    <div className="aspect-square bg-white">
+                    <div className="bg-white md:w-[9.5rem]">
                       <ProductPhoto image={coverImage(platform)} />
                     </div>
                     <div className="min-w-0">

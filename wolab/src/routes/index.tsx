@@ -39,7 +39,7 @@ function HomePage() {
 
   return (
     <div>
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-2 lg:gap-16 lg:py-24">
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)] lg:gap-8 lg:py-20">
         <div>
           <p className="text-[13px] font-semibold tracking-[0.16em] text-navy">
             PRECISION LAB HARDWARE
@@ -60,7 +60,7 @@ function HomePage() {
             </Link>
           </div>
         </div>
-        <div className="aspect-[4/3] bg-white">
+        <div className="w-full lg:-mr-6 lg:max-w-[714px] lg:justify-self-end">
           <ProductPhoto image={HERO_IMAGE} priority />
         </div>
       </section>
@@ -101,7 +101,7 @@ function HomePage() {
                 search={{ family: family.id }}
                 className="group flex h-full flex-col bg-white"
               >
-                <div className="aspect-[4/3] bg-white">
+                <div className="bg-white">
                   <ProductPhoto image={family.image} />
                 </div>
                 <div className="flex flex-1 flex-col px-7 py-7">
@@ -119,7 +119,7 @@ function HomePage() {
       </section>
 
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
-        <div className="aspect-square bg-white">
+        <div className="bg-white">
           <ProductPhoto image={featuredImage} />
         </div>
         <div>

@@ -16,6 +16,8 @@ export type FamilyId = (typeof FAMILY_IDS)[number];
 export type ProductImage = {
   src: string;
   alt: string;
+  width: number;
+  height: number;
 };
 
 export type Platform = {
@@ -38,8 +40,31 @@ export type Family = {
   image: ProductImage;
 };
 
+/** Pixel size of each trimmed photograph. Do not upscale past these. */
+const IMAGE_SIZE: Record<string, [number, number]> = {
+  "WO-D1000-1": [1428, 965],
+  "WO-D180-1": [922, 1425],
+  "WO-D250-1": [1334, 1422],
+  "WO-D400-1": [1403, 1417],
+  "WO-D400-2": [1066, 1421],
+  "WO-F380-1": [1026, 1418],
+  "WO-P100-1": [1426, 1235],
+  "WO-P160-1": [1420, 1323],
+  "WO-P160-2": [1419, 1328],
+  "WO-P160-3": [1309, 1427],
+  "WO-P180-1": [1416, 1346],
+  "WO-P180-2": [1421, 1358],
+  "WO-P180S-1": [1077, 1416],
+  "WO-P180S-2": [1353, 1417],
+  "WO-XYZ-1": [1361, 1426],
+  "WO-XYZ-2": [1030, 1424],
+  "WO-XYZ-3": [1230, 1432],
+};
+
 function photo(file: string, alt: string): ProductImage {
-  return { src: `/images/${file}.webp`, alt };
+  const size = IMAGE_SIZE[file];
+  if (!size) throw new Error(`Missing image size for ${file}`);
+  return { src: `/images/${file}.webp`, alt, width: size[0], height: size[1] };
 }
 
 export const HERO_IMAGE: ProductImage = photo(

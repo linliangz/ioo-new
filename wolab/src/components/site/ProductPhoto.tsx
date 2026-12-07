@@ -14,11 +14,11 @@ export function ProductPhoto({
     <img
       src={image.src}
       alt={image.alt}
-      width={1600}
-      height={1600}
+      width={image.width}
+      height={image.height}
       loading={priority ? "eager" : "lazy"}
       decoding="async"
-      className={cx("h-full w-full object-contain", className)}
+      className={cx("h-auto w-full", className)}
     />
   );
 }

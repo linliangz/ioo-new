@@ -8,17 +8,15 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
 
   return (
     <div>
-      <div className="aspect-square bg-white">
-        <img
-          src={current.src}
-          alt={current.alt}
-          width={1600}
-          height={1600}
-          loading={index === 0 ? "eager" : "lazy"}
-          decoding="async"
-          className="h-full w-full object-contain"
-        />
-      </div>
+      <img
+        src={current.src}
+        alt={current.alt}
+        width={current.width}
+        height={current.height}
+        loading={index === 0 ? "eager" : "lazy"}
+        decoding="async"
+        className="mx-auto h-auto max-h-[75vh] w-full"
+      />
       {images.length > 1 ? (
         <ul className="mt-3 flex flex-wrap gap-2" aria-label="More views">
           {images.map((image, imageIndex) => {
@@ -38,8 +36,8 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
                   <img
                     src={image.src}
                     alt=""
-                    width={160}
-                    height={160}
+                    width={image.width}
+                    height={image.height}
                     loading="lazy"
                     decoding="async"
                     className="h-full w-full object-contain"
