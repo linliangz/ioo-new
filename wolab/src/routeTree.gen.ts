@@ -10,22 +10,38 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as QuoteRouteImport } from './routes/quote'
+import { Route as LightingRouteImport } from './routes/lighting'
 import { Route as CustomRouteImport } from './routes/custom'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as TargetsIndexRouteImport } from './routes/targets.index'
 import { Route as PlatformsIndexRouteImport } from './routes/platforms.index'
+import { Route as LensesIndexRouteImport } from './routes/lenses.index'
+import { Route as TargetsCodeRouteImport } from './routes/targets.$code'
 import { Route as PlatformsCodeRouteImport } from './routes/platforms.$code'
+import { Route as LensesCodeRouteImport } from './routes/lenses.$code'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RewardsRoute = RewardsRouteImport.update({
+  id: '/rewards',
+  path: '/rewards',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const QuoteRoute = QuoteRouteImport.update({
   id: '/quote',
   path: '/quote',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LightingRoute = LightingRouteImport.update({
+  id: '/lighting',
+  path: '/lighting',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CustomRoute = CustomRouteImport.update({
@@ -48,14 +64,34 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TargetsIndexRoute = TargetsIndexRouteImport.update({
+  id: '/targets/',
+  path: '/targets/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlatformsIndexRoute = PlatformsIndexRouteImport.update({
   id: '/platforms/',
   path: '/platforms/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LensesIndexRoute = LensesIndexRouteImport.update({
+  id: '/lenses/',
+  path: '/lenses/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TargetsCodeRoute = TargetsCodeRouteImport.update({
+  id: '/targets/$code',
+  path: '/targets/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlatformsCodeRoute = PlatformsCodeRouteImport.update({
   id: '/platforms/$code',
   path: '/platforms/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LensesCodeRoute = LensesCodeRouteImport.update({
+  id: '/lenses/$code',
+  path: '/lenses/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -64,20 +100,32 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
   '/custom': typeof CustomRoute
+  '/lighting': typeof LightingRoute
   '/quote': typeof QuoteRoute
+  '/rewards': typeof RewardsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/lenses/$code': typeof LensesCodeRoute
   '/platforms/$code': typeof PlatformsCodeRoute
+  '/targets/$code': typeof TargetsCodeRoute
+  '/lenses/': typeof LensesIndexRoute
   '/platforms/': typeof PlatformsIndexRoute
+  '/targets/': typeof TargetsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
   '/custom': typeof CustomRoute
+  '/lighting': typeof LightingRoute
   '/quote': typeof QuoteRoute
+  '/rewards': typeof RewardsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/lenses/$code': typeof LensesCodeRoute
   '/platforms/$code': typeof PlatformsCodeRoute
+  '/targets/$code': typeof TargetsCodeRoute
+  '/lenses': typeof LensesIndexRoute
   '/platforms': typeof PlatformsIndexRoute
+  '/targets': typeof TargetsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -85,10 +133,16 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
   '/custom': typeof CustomRoute
+  '/lighting': typeof LightingRoute
   '/quote': typeof QuoteRoute
+  '/rewards': typeof RewardsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/lenses/$code': typeof LensesCodeRoute
   '/platforms/$code': typeof PlatformsCodeRoute
+  '/targets/$code': typeof TargetsCodeRoute
+  '/lenses/': typeof LensesIndexRoute
   '/platforms/': typeof PlatformsIndexRoute
+  '/targets/': typeof TargetsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -97,30 +151,48 @@ export interface FileRouteTypes {
     | '/about'
     | '/contact'
     | '/custom'
+    | '/lighting'
     | '/quote'
+    | '/rewards'
     | '/sitemap.xml'
+    | '/lenses/$code'
     | '/platforms/$code'
+    | '/targets/$code'
+    | '/lenses/'
     | '/platforms/'
+    | '/targets/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/contact'
     | '/custom'
+    | '/lighting'
     | '/quote'
+    | '/rewards'
     | '/sitemap.xml'
+    | '/lenses/$code'
     | '/platforms/$code'
+    | '/targets/$code'
+    | '/lenses'
     | '/platforms'
+    | '/targets'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/contact'
     | '/custom'
+    | '/lighting'
     | '/quote'
+    | '/rewards'
     | '/sitemap.xml'
+    | '/lenses/$code'
     | '/platforms/$code'
+    | '/targets/$code'
+    | '/lenses/'
     | '/platforms/'
+    | '/targets/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -128,10 +200,16 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   ContactRoute: typeof ContactRoute
   CustomRoute: typeof CustomRoute
+  LightingRoute: typeof LightingRoute
   QuoteRoute: typeof QuoteRoute
+  RewardsRoute: typeof RewardsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  LensesCodeRoute: typeof LensesCodeRoute
   PlatformsCodeRoute: typeof PlatformsCodeRoute
+  TargetsCodeRoute: typeof TargetsCodeRoute
+  LensesIndexRoute: typeof LensesIndexRoute
   PlatformsIndexRoute: typeof PlatformsIndexRoute
+  TargetsIndexRoute: typeof TargetsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -143,11 +221,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rewards': {
+      id: '/rewards'
+      path: '/rewards'
+      fullPath: '/rewards'
+      preLoaderRoute: typeof RewardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/quote': {
       id: '/quote'
       path: '/quote'
       fullPath: '/quote'
       preLoaderRoute: typeof QuoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lighting': {
+      id: '/lighting'
+      path: '/lighting'
+      fullPath: '/lighting'
+      preLoaderRoute: typeof LightingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/custom': {
@@ -178,6 +270,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/targets/': {
+      id: '/targets/'
+      path: '/targets'
+      fullPath: '/targets/'
+      preLoaderRoute: typeof TargetsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/platforms/': {
       id: '/platforms/'
       path: '/platforms'
@@ -185,11 +284,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lenses/': {
+      id: '/lenses/'
+      path: '/lenses'
+      fullPath: '/lenses/'
+      preLoaderRoute: typeof LensesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/targets/$code': {
+      id: '/targets/$code'
+      path: '/targets/$code'
+      fullPath: '/targets/$code'
+      preLoaderRoute: typeof TargetsCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/platforms/$code': {
       id: '/platforms/$code'
       path: '/platforms/$code'
       fullPath: '/platforms/$code'
       preLoaderRoute: typeof PlatformsCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lenses/$code': {
+      id: '/lenses/$code'
+      path: '/lenses/$code'
+      fullPath: '/lenses/$code'
+      preLoaderRoute: typeof LensesCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -200,10 +320,16 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   ContactRoute: ContactRoute,
   CustomRoute: CustomRoute,
+  LightingRoute: LightingRoute,
   QuoteRoute: QuoteRoute,
+  RewardsRoute: RewardsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  LensesCodeRoute: LensesCodeRoute,
   PlatformsCodeRoute: PlatformsCodeRoute,
+  TargetsCodeRoute: TargetsCodeRoute,
+  LensesIndexRoute: LensesIndexRoute,
   PlatformsIndexRoute: PlatformsIndexRoute,
+  TargetsIndexRoute: TargetsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

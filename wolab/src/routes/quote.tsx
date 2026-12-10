@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { pageMeta } from "@/lib/meta";
+import { CommercialTerms } from "@/components/site/CommercialTerms";
 import { QuoteForm } from "@/components/site/QuoteForm";
 
 const searchSchema = z.object({
@@ -13,7 +14,7 @@ export const Route = createFileRoute("/quote")({
     pageMeta({
       title: "Request a quote | WOLAB",
       description:
-        "Request a quote for a WOLAB motorized test platform. Tell us the model, what you inspect, and when you need it. No list prices.",
+        "Request a quote for a WOLAB platform, lens, calibration target, or lighting demo kit. No list prices.",
       path: "/quote",
     }),
   component: QuotePage,
@@ -30,13 +31,16 @@ function QuotePage() {
           Request a quote
         </h1>
         <p className="mt-5 text-lg leading-relaxed text-muted">
-          No list price. Tell us the platform and the part, and we reply to your work email.
+          No list price. Tell us the model and the application, and we reply to your work email.
         </p>
         <ul className="mt-8 space-y-4 text-[15px] leading-relaxed text-ink">
-          <li>Price, lead time, and any load marked Confirm on quote are settled on the quote.</li>
-          <li>If you are not sure of the model, say so and describe the part and the axes.</li>
-          <li>Pricing and lead time, delivered to your door in the US, are confirmed on the quote.</li>
+          <li>Price and any load marked Confirm on quote are settled on the quote.</li>
+          <li>If you are not sure of the model, say so and describe what you need.</li>
+          <li>Pricing, delivered to your door in the US, is confirmed on the quote.</li>
         </ul>
+        <div className="mt-6">
+          <CommercialTerms />
+        </div>
       </header>
       <QuoteForm initialModel={model} />
     </div>

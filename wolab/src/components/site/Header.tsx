@@ -7,6 +7,10 @@ import { Wordmark } from "./Wordmark";
 const NAV = [
   { to: "/", label: "Home" },
   { to: "/platforms", label: "Platforms" },
+  { to: "/lenses", label: "Lenses" },
+  { to: "/targets", label: "Targets" },
+  { to: "/lighting", label: "Lighting" },
+  { to: "/rewards", label: "Rewards" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ] as const;
@@ -35,11 +39,11 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white">
-      <div className="mx-auto flex h-[4.25rem] max-w-6xl items-center justify-between gap-4 px-6 md:grid md:grid-cols-[1fr_auto_1fr]">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-3 lg:grid lg:min-h-[4.25rem] lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:py-2">
         <Link to="/" aria-label="WOLAB home" className="justify-self-start">
           <Wordmark className="h-7" />
         </Link>
-        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
+        <nav aria-label="Primary" className="hidden flex-wrap items-center justify-center gap-x-5 gap-y-1 lg:flex">
           {NAV.map((item) => (
             <Link
               key={item.to}
@@ -55,12 +59,12 @@ export function Header() {
           ))}
         </nav>
         <div className="justify-self-end">
-          <Link to="/quote" className={cx(secondaryLook, "hidden px-4 py-2 md:inline-flex")}>
+          <Link to="/quote" className={cx(secondaryLook, "hidden px-4 py-2 lg:inline-flex")}>
             Request a Quote
           </Link>
           <button
             type="button"
-            className="text-[15px] font-medium text-navy md:hidden"
+            className="text-[15px] font-medium text-navy lg:hidden"
             aria-expanded={open}
             aria-controls="site-menu"
             onClick={() => setOpen((value) => !value)}
@@ -70,7 +74,7 @@ export function Header() {
         </div>
       </div>
       {open ? (
-        <nav id="site-menu" aria-label="Mobile" className="border-t border-line md:hidden">
+        <nav id="site-menu" aria-label="Mobile" className="border-t border-line lg:hidden">
           <div className="mx-auto flex max-w-6xl flex-col px-6 py-2">
             {NAV.map((item) => (
               <Link

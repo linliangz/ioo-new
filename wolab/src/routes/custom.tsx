@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { CUSTOM_IMAGES } from "@/data/custom";
 import { pageMeta } from "@/lib/meta";
 import { primaryClass } from "@/components/site/buttonStyles";
+import { CommercialTerms } from "@/components/site/CommercialTerms";
 
 export const Route = createFileRoute("/custom")({
   head: () =>
@@ -25,6 +26,9 @@ function CustomPage() {
         WOLAB builds custom demo, exhibition, and lab stands to your specification. Each one is
         quoted. There is no list price.
       </p>
+      <div className="mt-4">
+        <CommercialTerms />
+      </div>
       <Link to="/quote" search={{ model: "custom" }} className={`${primaryClass} mt-8`}>
         Request a custom build
       </Link>

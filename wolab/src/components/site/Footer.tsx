@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { FAMILIES } from "@/data/catalog";
+import { LEAD_TIME, WARRANTY } from "@/data/commercial";
 import { Wordmark } from "./Wordmark";
 
 export function Footer() {
@@ -31,6 +32,21 @@ export function Footer() {
                 All platforms
               </Link>
             </li>
+            <li>
+              <Link to="/lenses" className="text-ink hover:text-navy">
+                Lenses
+              </Link>
+            </li>
+            <li>
+              <Link to="/targets" className="text-ink hover:text-navy">
+                Calibration targets
+              </Link>
+            </li>
+            <li>
+              <Link to="/lighting" className="text-ink hover:text-navy">
+                Lighting demo kits
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
@@ -51,6 +67,11 @@ export function Footer() {
                 Custom builds
               </Link>
             </li>
+            <li>
+              <Link to="/rewards" className="text-ink hover:text-navy">
+                Rewards
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
@@ -67,7 +88,10 @@ export function Footer() {
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 WOLAB. All rights reserved.</p>
-          <p>Pricing and lead time, delivered to your door in the US, are confirmed on the quote.</p>
+          <p>
+            Pricing, delivered to your door in the US, is confirmed on the quote. Lead time: {LEAD_TIME}.{" "}
+            {WARRANTY}.
+          </p>
         </div>
       </div>
     </footer>
