@@ -1,27 +1,86 @@
 /**
- * Rewards figures. Null values are placeholders until the amounts are confirmed.
- * They are not shown as a final number on the site.
+ * Decided rewards rates. Account, birthday, and subscribe awards are not
+ * here: those amounts are not set, so the public page does not list them.
+ *
+ * Base rate: 1,000 points equal 5 US dollars, which is 200 points per 1 US dollar.
+ * Spend points are 10 per 1 US dollar of the discounted product price.
  */
 export const REWARDS = {
-  createAccountPoints: 100,
-  dailyCheckInPoints: 1,
-  birthdayInfoPoints: 10,
-  birthdayRewardPoints: 100,
-  subscribePoints: 10,
-  /** One point for each block of spend. */
-  pointsPerSpendBlock: 1,
-  spendBlockUsd: 100,
-  /** Redeem rate: this many points equal one US dollar off. */
-  pointsPerUsd: 10,
-  /** Minimum order, in US dollars, before points can be redeemed. */
-  minimumRedeemOrderUsd: 50,
-  /** Points the referrer earns. Null until the amount is set. */
-  referralPointsReferrer: null as number | null,
-  /** Points the new member earns. Null until the amount is set. */
-  referralPointsNewMember: null as number | null,
+  /** Points that equal one US dollar at checkout and in the catalog. */
+  pointsPerUsd: 200,
+  /** Face value of 1,000 points, in US dollars. */
+  dollarsPerThousandPoints: 5,
+  /** Points earned per 1 US dollar of the discounted product price. */
+  pointsPerDiscountedDollar: 10,
+  referralPointsReferrer: 2000,
+  referralPointsNewMember: 2000,
   /**
-   * Extra points earned by paying the undiscounted price instead of taking
-   * a discount. Null until the amount is set.
+   * Share of the list-price gap (list minus discounted price) awarded as
+   * points, converted at pointsPerUsd. 7000 means 70%.
    */
-  fullPriceBonusPoints: null as number | null,
+  listPriceGapShareBps: 7000,
+  /**
+   * Cap on the extra prepaid amount, as a share of that product's list price.
+   * 2000 means 20%.
+   */
+  extraPrepaidCapBps: 2000,
+  /** Worked example only. Not a published product price. */
+  exampleListPriceUsd: 500,
+  /** 2000 means the example discount is 20%. */
+  exampleDiscountBps: 2000,
+  /** Extra prepaid amount in the worked example. It sits on the 20% cap. */
+  exampleExtraPrepaidUsd: 100,
+  /** Illustration of the catalog rate. Not an item for sale. */
+  exampleCatalogItemUsd: 100,
+  /** Monthly specials cost this share of the regular point price. 5000 means half. */
+  monthlySpecialShareBps: 5000,
+} as const;
+
+export type PurchaseExample = {
+  listPriceUsd: number;
+  discountedPriceUsd: number;
+  gapUsd: number;
+  discountPoints: number;
+  gapPoints: number;
+  listPoints: number;
+  extraUsd: number;
+  extraCapUsd: number;
+  extraPoints: number;
+  listPlusExtraPoints: number;
+  catalogItemUsd: number;
+  catalogItemPoints: number;
+  monthlySpecialPoints: number;
 };
+
+function shareOf(amount: number, bps: number): number {
+  return Math.round((amount * bps) / 10000);
+}
+
+/** The published worked example: list price 500 US dollars, with a 20% discount. */
+export function purchaseExample(): PurchaseExample {
+  const listPriceUsd = REWARDS.exampleListPriceUsd;
+  const gapUsd = shareOf(listPriceUsd, REWARDS.exampleDiscountBps);
+  const discountedPriceUsd = listPriceUsd - gapUsd;
+  const discountPoints = discountedPriceUsd * REWARDS.pointsPerDiscountedDollar;
+  const gapPoints = shareOf(gapUsd, REWARDS.listPriceGapShareBps) * REWARDS.pointsPerUsd;
+  const extraCapUsd = shareOf(listPriceUsd, REWARDS.extraPrepaidCapBps);
+  const extraUsd = REWARDS.exampleExtraPrepaidUsd;
+  const extraPoints = extraUsd * REWARDS.pointsPerUsd;
+  const catalogItemUsd = REWARDS.exampleCatalogItemUsd;
+  const catalogItemPoints = catalogItemUsd * REWARDS.pointsPerUsd;
+  return {
+    listPriceUsd,
+    discountedPriceUsd,
+    gapUsd,
+    discountPoints,
+    gapPoints,
+    listPoints: discountPoints + gapPoints,
+    extraUsd,
+    extraCapUsd,
+    extraPoints,
+    listPlusExtraPoints: discountPoints + gapPoints + extraPoints,
+    catalogItemUsd,
+    catalogItemPoints,
+    monthlySpecialPoints: shareOf(catalogItemPoints, REWARDS.monthlySpecialShareBps),
+  };
+}

@@ -18,7 +18,7 @@ import {
 } from "../src/data/catalog.ts";
 import { LENSES } from "../src/data/lenses.ts";
 import { TMS_KIT, VISIONLUX_KIT } from "../src/data/lighting.ts";
-import { REWARDS } from "../src/data/rewards.ts";
+import { REWARDS, purchaseExample } from "../src/data/rewards.ts";
 import { MODEL_SPECS } from "../src/data/specs.ts";
 import { TARGETS } from "../src/data/targets.ts";
 import { LEAD_TIME, WARRANTY } from "../src/data/commercial.ts";
@@ -111,10 +111,22 @@ test("every model sits in one family and quote options include not sure", () => 
   assert.ok(options.some((option) => option.includes(VISIONLUX_KIT.code)));
   assert.ok(options.some((option) => option.includes(TMS_KIT.code)));
   assert.equal(LEAD_TIME, "2-4 weeks");
-  assert.match(WARRANTY, /warranty/);
-  assert.equal(REWARDS.referralPointsReferrer, null);
-  assert.equal(REWARDS.referralPointsNewMember, null);
-  assert.equal(REWARDS.fullPriceBonusPoints, null);
+  assert.equal(WARRANTY, "1-year warranty");
+  assert.equal(REWARDS.pointsPerUsd, 200);
+  assert.equal(REWARDS.dollarsPerThousandPoints, 5);
+  assert.equal(REWARDS.pointsPerDiscountedDollar, 10);
+  assert.equal(REWARDS.referralPointsReferrer, 2000);
+  assert.equal(REWARDS.referralPointsNewMember, 2000);
+  const example = purchaseExample();
+  assert.equal(example.discountedPriceUsd, 400);
+  assert.equal(example.discountPoints, 4000);
+  assert.equal(example.gapPoints, 14000);
+  assert.equal(example.listPoints, 18000);
+  assert.equal(example.extraUsd, example.extraCapUsd);
+  assert.equal(example.extraPoints, 20000);
+  assert.equal(example.listPlusExtraPoints, 38000);
+  assert.equal(example.catalogItemPoints, 20000);
+  assert.equal(example.monthlySpecialPoints, 10000);
   assert.match(specRows(PLATFORMS[0]).map((row) => row.label).join(","), /Drive,Travel,Repeatability,Load,Envelope,Notes/);
 });
 

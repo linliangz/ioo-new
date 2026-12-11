@@ -1,18 +1,13 @@
 -- WOLAB rewards data model.
--- NOT APPLIED. Do not run this until accounts and checkout are in scope.
--- There is no payment processing in this schema. A purchase choice is a
--- record of which option the customer picked on a quote, not a charge.
+-- NOT APPLIED. Do not run this until accounts are in scope.
+-- There is no payment processing in this schema. A purchase choice records
+-- which option was quoted. It is not a charge.
 --
--- Planned use, once accounts exist:
---   1. wolab_customers is the account. referral_code is what a new member enters.
---   2. wolab_point_ledger is the only balance. Sum points for a customer.
---      idempotency_key stops a double award (one account bonus, one check-in
---      per day, one birthday reward per year).
---   3. wolab_referrals records that both sides earn. Point amounts stay null
---      until the program amounts are set, then a ledger row is written for each.
---   4. wolab_purchase_choices stores discount vs points. The points choice
---      means the customer pays the undiscounted price and earns the bonus.
---      bonus_points stays null until that amount is set.
+-- Points belong to the person who places the order. There is no company
+-- account. invoice_company_name and po_number are only for the document.
+--
+-- Ledger bucket is earned or purchased. The spend rate is the same for both.
+-- The split is here so prepaid amounts cannot be converted to gift cards.
 --
 -- Safe to re-run. The Worker would use the service role. No anon policies.
 
@@ -23,9 +18,7 @@ create table if not exists public.wolab_customers (
   created_at timestamptz not null default now(),
   email text not null unique,
   display_name text not null default '',
-  birthday date,
-  birthday_info_awarded_at timestamptz,
-  subscribed_at timestamptz,
+  email_confirmed_at timestamptz,
   referral_code text not null unique,
   referred_by uuid references public.wolab_customers (id),
   constraint wolab_customers_email_chk
@@ -41,24 +34,40 @@ create table if not exists public.wolab_point_ledger (
   customer_id uuid not null references public.wolab_customers (id),
   created_at timestamptz not null default now(),
   points integer not null,
+  bucket text not null,
   reason text not null,
   idempotency_key text not null unique,
   note text not null default '',
   constraint wolab_point_ledger_points_chk
     check (points <> 0),
+  constraint wolab_point_ledger_bucket_chk
+    check (bucket in ('earned', 'purchased')),
   constraint wolab_point_ledger_reason_chk
     check (reason in (
-      'create_account',
-      'daily_check_in',
-      'birthday_info',
-      'birthday_reward',
-      'subscribe',
       'spend',
-      'redeem',
+      'list_price_gap',
+      'extra_prepaid',
       'referral_referrer',
       'referral_new_member',
-      'full_price_bonus'
-    ))
+      'checkout_redemption',
+      'catalog_redemption',
+      'monthly_special',
+      'gift_card'
+    )),
+  constraint wolab_point_ledger_bucket_reason_chk
+    check (
+      (reason = 'extra_prepaid' and bucket = 'purchased' and points > 0)
+      or (
+        reason in ('spend', 'list_price_gap', 'referral_referrer', 'referral_new_member')
+        and bucket = 'earned'
+        and points > 0
+      )
+      or (reason = 'gift_card' and bucket = 'earned' and points < 0)
+      or (
+        reason in ('checkout_redemption', 'catalog_redemption', 'monthly_special')
+        and points < 0
+      )
+    )
 );
 
 create index if not exists wolab_point_ledger_customer_idx
@@ -69,14 +78,28 @@ create table if not exists public.wolab_referrals (
   created_at timestamptz not null default now(),
   referrer_id uuid not null references public.wolab_customers (id),
   new_member_id uuid not null unique references public.wolab_customers (id),
+  status text not null default 'pending',
+  confirmed_at timestamptz,
   referrer_points integer,
   new_member_points integer,
   constraint wolab_referrals_distinct_chk
     check (referrer_id <> new_member_id),
-  constraint wolab_referrals_points_chk
+  constraint wolab_referrals_status_chk
+    check (status in ('pending', 'confirmed')),
+  constraint wolab_referrals_confirm_chk
     check (
-      (referrer_points is null or referrer_points > 0)
-      and (new_member_points is null or new_member_points > 0)
+      (
+        status = 'pending'
+        and confirmed_at is null
+        and referrer_points is null
+        and new_member_points is null
+      )
+      or (
+        status = 'confirmed'
+        and confirmed_at is not null
+        and referrer_points > 0
+        and new_member_points > 0
+      )
     )
 );
 
@@ -86,11 +109,36 @@ create table if not exists public.wolab_purchase_choices (
   customer_id uuid not null references public.wolab_customers (id),
   quote_reference text,
   choice text not null,
-  bonus_points integer,
+  list_price_cents integer,
+  discounted_price_cents integer,
+  extra_amount_cents integer,
+  invoice_company_name text not null default '',
+  po_number text not null default '',
   constraint wolab_purchase_choices_choice_chk
-    check (choice in ('discount', 'points')),
-  constraint wolab_purchase_choices_bonus_chk
-    check (bonus_points is null or bonus_points > 0),
+    check (choice in ('discount', 'list_price', 'list_price_plus_extra')),
+  constraint wolab_purchase_choices_prices_chk
+    check (
+      (list_price_cents is null or list_price_cents > 0)
+      and (discounted_price_cents is null or discounted_price_cents > 0)
+      and (
+        discounted_price_cents is null
+        or list_price_cents is null
+        or discounted_price_cents <= list_price_cents
+      )
+    ),
+  constraint wolab_purchase_choices_extra_cap_chk
+    check (
+      (
+        choice in ('discount', 'list_price')
+        and extra_amount_cents is null
+      )
+      or (
+        choice = 'list_price_plus_extra'
+        and extra_amount_cents > 0
+        and list_price_cents is not null
+        and extra_amount_cents <= (list_price_cents * 20) / 100
+      )
+    ),
   constraint wolab_purchase_choices_quote_chk
     check (quote_reference is null or quote_reference ~ '^WQ-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$')
 );
@@ -114,10 +162,10 @@ grant all on table public.wolab_referrals to service_role;
 grant all on table public.wolab_purchase_choices to service_role;
 
 comment on table public.wolab_customers is
-  'WOLAB customer accounts for rewards. Not used by the public site yet.';
+  'Individual WOLAB accounts. Points stay with the person, not a company.';
 comment on table public.wolab_point_ledger is
-  'Append-only point awards and redemptions. Balance is the sum of points.';
+  'Append-only points. Balance is the sum. Bucket separates earned and prepaid.';
 comment on table public.wolab_referrals is
-  'One row when a new member joins with a referral code. Both sides earn.';
+  'Both sides are granted when the new member confirms email. No purchase required.';
 comment on table public.wolab_purchase_choices is
-  'Discount, or pay the undiscounted price and earn extra points. Not a payment.';
+  'discount, list_price, or list_price_plus_extra. Extra is capped at 20 percent of list price and is not a charge.';
