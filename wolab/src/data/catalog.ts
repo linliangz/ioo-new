@@ -1,3 +1,7 @@
+import { LENSES, lensByCode, lensQuoteOption } from "./lenses.ts";
+import { TMS_KIT, VISIONLUX_KIT, lightingQuoteOption } from "./lighting.ts";
+import { TARGETS, targetByCode, targetQuoteOption } from "./targets.ts";
+
 /**
  * WOLAB catalog — product identity, photos, and the quote-model list.
  * Full specification tables live in ./specs.ts.
@@ -300,12 +304,44 @@ export function modelOption(platform: Platform): string {
   return `${platform.code} — ${platform.name}`;
 }
 
+function lensQuoteOptions(): string[] {
+  return LENSES.map(lensQuoteOption);
+}
+
+function targetQuoteOptions(): string[] {
+  return TARGETS.map(targetQuoteOption);
+}
+
+function lightingQuoteOptions(): string[] {
+  return [
+    lightingQuoteOption(VISIONLUX_KIT.partner, VISIONLUX_KIT.code, VISIONLUX_KIT.name),
+    lightingQuoteOption(TMS_KIT.partner, TMS_KIT.code, TMS_KIT.name),
+  ];
+}
+
+function lightingOptionForCode(code: string): string | undefined {
+  return lightingQuoteOptions().find((option) => option.includes(code));
+}
+
 export function coverImage(platform: Platform): ProductImage {
   return platform.images[0];
 }
 
 export function quoteModelOptions(): string[] {
-  return [...PLATFORMS.map(modelOption), CUSTOM_BUILD, NOT_SURE_MODEL];
+  return [
+    ...PLATFORMS.map(modelOption),
+    ...extraQuoteOptions(),
+    CUSTOM_BUILD,
+    NOT_SURE_MODEL,
+  ];
+}
+
+function extraQuoteOptions(): string[] {
+  return [
+    ...lensQuoteOptions(),
+    ...targetQuoteOptions(),
+    ...lightingQuoteOptions(),
+  ];
 }
 
 export function resolveModelChoice(value: string | undefined): string {
@@ -314,6 +350,11 @@ export function resolveModelChoice(value: string | undefined): string {
   const options = quoteModelOptions();
   if (options.includes(value)) return value;
   const platform = platformByCode(value);
-  if (!platform) return "";
-  return modelOption(platform);
+  if (platform) return modelOption(platform);
+  const lens = lensByCode(value);
+  if (lens) return lensQuoteOption(lens);
+  const target = targetByCode(value);
+  if (target) return targetQuoteOption(target);
+  const kit = lightingOptionForCode(value);
+  return kit ?? "";
 }

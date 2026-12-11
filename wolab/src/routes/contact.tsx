@@ -1,13 +1,14 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { pageMeta } from "@/lib/meta";
 import { primaryClass } from "@/components/site/buttonStyles";
+import { CommercialTerms } from "@/components/site/CommercialTerms";
 
 export const Route = createFileRoute("/contact")({
   head: () =>
     pageMeta({
       title: "Contact | WOLAB",
       description:
-        "Contact WOLAB about motorized optical test platforms. New requests go through the quote form. Pricing and lead time, delivered to your door in the US, are confirmed on the quote.",
+        "Contact WOLAB. New requests go through the quote form. Pricing, delivered to your door in the US, is confirmed on the quote.",
       path: "/contact",
     }),
   component: ContactPage,
@@ -33,8 +34,9 @@ function ContactPage() {
           </div>
           <div>
             <dt className="text-xl font-semibold text-ink">On the quote</dt>
-            <dd className="mt-2 text-base leading-relaxed text-muted">
-              Pricing and lead time, delivered to your door in the US, are confirmed on the quote.
+            <dd className="mt-2 space-y-2 text-base leading-relaxed text-muted">
+              <CommercialTerms />
+              <p>Pricing, delivered to your door in the US, is confirmed on the quote.</p>
             </dd>
           </div>
         </dl>

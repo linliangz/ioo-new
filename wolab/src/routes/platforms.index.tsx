@@ -10,6 +10,7 @@ import {
 } from "@/data/catalog";
 import { pageMeta } from "@/lib/meta";
 import { cx } from "@/lib/cx";
+import { CommercialTerms } from "@/components/site/CommercialTerms";
 import { PageIntro } from "@/components/site/PageIntro";
 import { ProductPhoto } from "@/components/site/ProductPhoto";
 
@@ -50,6 +51,9 @@ function PlatformsPage() {
             : `${PLATFORMS.length} motorized platforms in ${FAMILIES.length} families. Figures below are the published specs. Where a load is not published, the model says Confirm on quote.`
         }
       />
+      <div className="mt-4">
+        <CommercialTerms />
+      </div>
 
       <nav aria-label="Filter by family" className="mt-10 flex flex-wrap gap-x-6 gap-y-3">
         {FILTERS.map((filter) => {

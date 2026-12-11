@@ -3,6 +3,7 @@ import { familyById, platformByCode } from "@/data/catalog";
 import { specFor } from "@/data/specs";
 import { pageMeta } from "@/lib/meta";
 import { primaryClass, secondaryClass } from "@/components/site/buttonStyles";
+import { CommercialTerms } from "@/components/site/CommercialTerms";
 import { FullSpecTable } from "@/components/site/FullSpecTable";
 import { ProductGallery } from "@/components/site/ProductGallery";
 
@@ -74,9 +75,12 @@ function PlatformDetail() {
           </div>
         </div>
       ) : null}
-      <p className="mt-6 max-w-xl text-base text-muted">
-        Pricing and lead time, delivered to your door in the US, are confirmed on the quote.
-      </p>
+      <div className="mt-6 max-w-xl space-y-2">
+        <CommercialTerms />
+        <p className="text-base text-muted">
+          Pricing, delivered to your door in the US, is confirmed on the quote.
+        </p>
+      </div>
       <div className="mt-8 flex flex-wrap gap-3">
         <Link to="/quote" search={{ model: platform.code }} className={primaryClass}>
           Request a quote for {platform.code}

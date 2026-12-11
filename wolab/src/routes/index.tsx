@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { FAMILIES, HERO_IMAGE, coverImage, featuredPlatform } from "@/data/catalog";
+import { LEAD_TIME, WARRANTY } from "@/data/commercial";
 import { CUSTOM_IMAGES } from "@/data/custom";
 import { pageMeta } from "@/lib/meta";
 import { cx } from "@/lib/cx";
@@ -127,7 +128,8 @@ function HomePage() {
           <p className="mt-4 font-mono text-sm text-navy">{featured.code}</p>
           <h2 className="mt-2 text-4xl font-semibold tracking-tight text-ink">{featured.name}</h2>
           <p className="mt-4 text-base leading-relaxed text-muted">
-            Published specifications. Pricing is confirmed on the quote.
+            Published specifications. Pricing, delivered to your door in the US, is confirmed on the
+            quote. Lead time: {LEAD_TIME}. {WARRANTY}.
           </p>
           <div className="mt-6">
             <SpecTable platform={featured} />
@@ -140,6 +142,31 @@ function HomePage() {
               View {featured.code}
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section className="border-t border-line" aria-labelledby="catalog-heading">
+        <div className="mx-auto max-w-6xl px-6 py-16 lg:py-20">
+          <h2 id="catalog-heading" className="text-3xl font-semibold tracking-tight text-ink">
+            Lenses, targets, and lighting
+          </h2>
+          <p className="mt-4 max-w-xl text-lg text-muted">
+            Quoted the same way as the platforms. Lead time: {LEAD_TIME}. {WARRANTY}.
+          </p>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { to: "/lenses" as const, title: "Lenses", body: "Fixed focal length C-mount lenses." },
+              { to: "/targets" as const, title: "Calibration targets", body: "Checkerboard targets for camera calibration." },
+              { to: "/lighting" as const, title: "Lighting demo kits", body: "VisionLux and TMS-Lite kits." },
+            ].map((item) => (
+              <li key={item.to}>
+                <Link to={item.to} className="block h-full border border-line px-5 py-5 hover:border-navy">
+                  <span className="text-lg font-semibold text-ink">{item.title}</span>
+                  <span className="mt-2 block text-sm text-muted">{item.body}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -180,8 +207,8 @@ function HomePage() {
         <div className="mx-auto max-w-3xl px-6 py-20 text-center lg:py-24">
           <h2 className="text-4xl font-semibold tracking-tight">Ready to equip your lab?</h2>
           <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-on-navy">
-            Standard platforms, quoted before you buy. Pricing and lead time, delivered to your door
-            in the US, are confirmed on the quote.
+            Standard platforms, quoted before you buy. Pricing, delivered to your door in the US, is
+            confirmed on the quote. Lead time: {LEAD_TIME}. {WARRANTY}.
           </p>
           <Link to="/quote" className={cx(bandClass, "mt-8")}>
             Request a Quote

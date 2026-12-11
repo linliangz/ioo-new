@@ -1,10 +1,17 @@
 import { PLATFORMS } from "../data/catalog.ts";
+import { LENSES } from "../data/lenses.ts";
+import { TARGETS } from "../data/targets.ts";
 
 export function sitemapPaths(): string[] {
   return [
     "/",
     "/platforms",
     ...PLATFORMS.map((platform) => `/platforms/${platform.code}`),
+    "/lenses",
+    ...LENSES.map((lens) => `/lenses/${lens.code}`),
+    "/targets",
+    ...TARGETS.map((target) => `/targets/${target.code}`),
+    "/lighting",
     "/about",
     "/custom",
     "/quote",

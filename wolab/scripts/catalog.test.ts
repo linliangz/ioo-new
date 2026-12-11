@@ -16,7 +16,12 @@ import {
   quoteModelOptions,
   specRows,
 } from "../src/data/catalog.ts";
+import { LENSES } from "../src/data/lenses.ts";
+import { TMS_KIT, VISIONLUX_KIT } from "../src/data/lighting.ts";
+import { REWARDS, purchaseExample } from "../src/data/rewards.ts";
 import { MODEL_SPECS } from "../src/data/specs.ts";
+import { TARGETS } from "../src/data/targets.ts";
+import { LEAD_TIME, WARRANTY } from "../src/data/commercial.ts";
 import { buildSitemapXml, sitemapPaths } from "../src/lib/sitemap.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -92,8 +97,36 @@ test("every model sits in one family and quote options include not sure", () => 
   assert.equal(seen.size, PLATFORMS.length);
   const options = quoteModelOptions();
   assert.equal(options.at(-1), NOT_SURE_MODEL);
-  assert.equal(options.length, PLATFORMS.length + 2);
+  assert.equal(
+    options.length,
+    PLATFORMS.length + LENSES.length + TARGETS.length + 2 + 2,
+  );
   assert.ok(options.includes(CUSTOM_BUILD));
+  for (const lens of LENSES) {
+    assert.ok(options.some((option) => option.startsWith(lens.code)));
+  }
+  for (const target of TARGETS) {
+    assert.ok(options.some((option) => option.startsWith(target.code)));
+  }
+  assert.ok(options.some((option) => option.includes(VISIONLUX_KIT.code)));
+  assert.ok(options.some((option) => option.includes(TMS_KIT.code)));
+  assert.equal(LEAD_TIME, "2-4 weeks");
+  assert.equal(WARRANTY, "1-year warranty");
+  assert.equal(REWARDS.pointsPerUsd, 200);
+  assert.equal(REWARDS.dollarsPerThousandPoints, 5);
+  assert.equal(REWARDS.pointsPerDiscountedDollar, 10);
+  assert.equal(REWARDS.referralPointsReferrer, 2000);
+  assert.equal(REWARDS.referralPointsNewMember, 2000);
+  const example = purchaseExample();
+  assert.equal(example.discountedPriceUsd, 400);
+  assert.equal(example.discountPoints, 4000);
+  assert.equal(example.gapPoints, 14000);
+  assert.equal(example.listPoints, 18000);
+  assert.equal(example.extraUsd, example.extraCapUsd);
+  assert.equal(example.extraPoints, 20000);
+  assert.equal(example.listPlusExtraPoints, 38000);
+  assert.equal(example.catalogItemPoints, 20000);
+  assert.equal(example.monthlySpecialPoints, 10000);
   assert.match(specRows(PLATFORMS[0]).map((row) => row.label).join(","), /Drive,Travel,Repeatability,Load,Envelope,Notes/);
 });
 
@@ -107,6 +140,14 @@ test("sitemap lists every model and skips a cart", () => {
   for (const platform of PLATFORMS) {
     assert.match(platform.code, /^WO-[A-Z0-9]+$/);
   }
+  for (const lens of LENSES) {
+    assert.ok(xml.includes(`/lenses/${lens.code}`));
+  }
+  for (const target of TARGETS) {
+    assert.ok(xml.includes(`/targets/${target.code}`));
+  }
+  assert.ok(xml.includes("https://wolab.com/lighting"));
+  assert.equal(xml.includes("https://wolab.com/rewards"), false);
 });
 
 test("public copy does not invent the excluded claims", () => {
@@ -122,6 +163,7 @@ test("public copy does not invent the excluded claims", () => {
     phrase(["JX-"]),
     "jiangxin",
     "shenzhen",
+    phrase(["ok", "lab"]),
   ].map((item) => item.toLowerCase());
   const textFile = /\.(ts|tsx|css|md|sql|json|jsonc|txt|svg|example)$/;
   const files = walk(root).filter((path) => textFile.test(path) && !path.endsWith("package-lock.json"));

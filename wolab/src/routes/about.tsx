@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { pageMeta } from "@/lib/meta";
 import { primaryClass } from "@/components/site/buttonStyles";
+import { CommercialTerms } from "@/components/site/CommercialTerms";
 
 export const Route = createFileRoute("/about")({
   head: () =>
@@ -33,11 +34,11 @@ function AboutPage() {
             the stage from the panel.
           </p>
           <p>
-            WOLAB starts with these platforms only. Each one is quoted. There is no shopping cart
-            and no list price. A load that is not published, the lead time, and the final
-            mechanical fit are confirmed on the quote.
+            WOLAB quotes every product. There is no shopping cart and no list price. A load that
+            is not published, and the final mechanical fit, are confirmed on the quote.
           </p>
-          <p>Pricing and lead time, delivered to your door in the US, are confirmed on the quote.</p>
+          <CommercialTerms />
+          <p>Pricing, delivered to your door in the US, is confirmed on the quote.</p>
           <p>
             If you know the part size and which axes have to move, that is enough to start. If you
             already know the model, name it.
