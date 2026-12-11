@@ -79,8 +79,8 @@ function RewardsPage() {
           </li>
         </ul>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
-          Spend points are calculated on the discounted product price, including when you pay the
-          list price instead. A referral pays {points(REWARDS.referralPointsReferrer)} to you and{" "}
+          Spend points are calculated on the discounted product price, not on tax or shipping,
+          including when you pay the list price instead. A referral pays {points(REWARDS.referralPointsReferrer)} to you and{" "}
           {points(REWARDS.referralPointsNewMember)} to the new member once they confirm their email.
           No purchase is required.
         </p>
