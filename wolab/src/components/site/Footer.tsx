@@ -67,11 +67,6 @@ export function Footer() {
                 Custom builds
               </Link>
             </li>
-            <li>
-              <Link to="/rewards" className="text-ink hover:text-navy">
-                Rewards
-              </Link>
-            </li>
           </ul>
         </div>
         <div>
@@ -87,7 +82,12 @@ export function Footer() {
       </div>
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 WOLAB. All rights reserved.</p>
+          <p className="flex flex-wrap gap-x-4 gap-y-1">
+            <span>© 2026 WOLAB. All rights reserved.</span>
+            <Link to="/rewards" className="text-muted underline-offset-2 hover:text-navy hover:underline">
+              Rewards terms
+            </Link>
+          </p>
           <p>
             Pricing, delivered to your door in the US, is confirmed on the quote. Lead time: {LEAD_TIME}.{" "}
             {WARRANTY}.

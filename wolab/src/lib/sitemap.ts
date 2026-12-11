@@ -12,7 +12,6 @@ export function sitemapPaths(): string[] {
     "/targets",
     ...TARGETS.map((target) => `/targets/${target.code}`),
     "/lighting",
-    "/rewards",
     "/about",
     "/custom",
     "/quote",

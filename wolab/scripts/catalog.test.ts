@@ -147,7 +147,7 @@ test("sitemap lists every model and skips a cart", () => {
     assert.ok(xml.includes(`/targets/${target.code}`));
   }
   assert.ok(xml.includes("https://wolab.com/lighting"));
-  assert.ok(xml.includes("https://wolab.com/rewards"));
+  assert.equal(xml.includes("https://wolab.com/rewards"), false);
 });
 
 test("public copy does not invent the excluded claims", () => {

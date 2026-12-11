@@ -153,12 +153,11 @@ function HomePage() {
           <p className="mt-4 max-w-xl text-lg text-muted">
             Quoted the same way as the platforms. Lead time: {LEAD_TIME}. {WARRANTY}.
           </p>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
               { to: "/lenses" as const, title: "Lenses", body: "Fixed focal length C-mount lenses." },
               { to: "/targets" as const, title: "Calibration targets", body: "Checkerboard targets for camera calibration." },
               { to: "/lighting" as const, title: "Lighting demo kits", body: "VisionLux and TMS-Lite kits." },
-              { to: "/rewards" as const, title: "Rewards", body: "How points are earned and redeemed." },
             ].map((item) => (
               <li key={item.to}>
                 <Link to={item.to} className="block h-full border border-line px-5 py-5 hover:border-navy">
