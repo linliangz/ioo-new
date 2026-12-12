@@ -12,8 +12,22 @@ export const REWARDS = {
   dollarsPerThousandPoints: 5,
   /** Points earned per 1 US dollar of the discounted product price. */
   pointsPerDiscountedDollar: 10,
-  referralPointsReferrer: 2000,
-  referralPointsNewMember: 2000,
+  /** Each side, after the new member verifies a business email. No purchase. */
+  signupReferralPointsEach: 2000,
+  /** Referrer, after the referred company's first qualifying order. */
+  qualifiedReferralReferrerPoints: 10000,
+  /** One-time bonus for the new customer on that first qualifying order. */
+  qualifiedReferralNewMemberPoints: 5000,
+  /** Minimum product subtotal, excluding tax and shipping, in US dollars. */
+  qualifiedOrderMinimumUsd: 300,
+  qualifiedReturnWindowDays: 30,
+  /** Referral points, per person, per calendar year. */
+  referralYearlyCapPoints: 500000,
+  referralMilestones: [
+    { qualifiedCount: 3, bonusPoints: 20000 },
+    { qualifiedCount: 10, bonusPoints: 100000 },
+    { qualifiedCount: 25, bonusPoints: 400000 },
+  ],
   /**
    * Share of the list-price gap (list minus discounted price) awarded as
    * points, converted at pointsPerUsd. 7000 means 70%.
