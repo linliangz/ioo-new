@@ -65,22 +65,73 @@ function RewardsTerms() {
 
       <section className="mt-10">
         <h2 className="text-xl font-semibold">3. Earning</h2>
-        <ul className="mt-3 list-disc space-y-3 pl-5 text-base leading-relaxed text-ink">
+        <p className="mt-3 text-base leading-relaxed text-ink">
+          Spend earns {REWARDS.pointsPerDiscountedDollar} points per {usd(1)} of the discounted
+          product price. Tax and shipping are not included. The discounted price is the base even
+          when you pay the list price instead.
+        </p>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-xl font-semibold">4. Referrals</h2>
+        <p className="mt-3 text-base leading-relaxed text-ink">
+          Sign-up. When the referred person registers and verifies a business email, the referrer
+          and the new member each receive {points(REWARDS.signupReferralPointsEach)} (
+          {usd(REWARDS.signupReferralPointsEach / REWARDS.pointsPerUsd)}). No purchase is required.
+          Free and personal email domains do not qualify, including Gmail, Yahoo, and Outlook.com.
+        </p>
+        <p className="mt-3 text-base leading-relaxed text-ink">
+          Qualified referral. The referred company has not purchased from WOLAB before. Its first
+          order is paid, the product subtotal is at least {usd(REWARDS.qualifiedOrderMinimumUsd)}{" "}
+          excluding tax and shipping, and {REWARDS.qualifiedReturnWindowDays} days have passed for
+          returns. The referrer then receives {points(REWARDS.qualifiedReferralReferrerPoints)} (
+          {usd(REWARDS.qualifiedReferralReferrerPoints / REWARDS.pointsPerUsd)}). The new customer
+          receives a one-time bonus of {points(REWARDS.qualifiedReferralNewMemberPoints)} (
+          {usd(REWARDS.qualifiedReferralNewMemberPoints / REWARDS.pointsPerUsd)}) on that first
+          order, in addition to the usual {REWARDS.pointsPerDiscountedDollar} points per {usd(1)}.
+        </p>
+        <p className="mt-3 text-base leading-relaxed text-ink">
+          Milestone bonuses are extra points for the referrer, counted from qualified referrals
+          that still stand.
+        </p>
+        <table className="mt-4 w-full border-collapse text-left text-sm">
+          <caption className="sr-only">Referrer milestone bonuses</caption>
+          <thead>
+            <tr className="border-b border-line text-muted">
+              <th className="py-2 pr-4 font-medium">Qualified referrals</th>
+              <th className="py-2 font-medium">Extra points</th>
+            </tr>
+          </thead>
+          <tbody>
+            {REWARDS.referralMilestones.map((step) => (
+              <tr key={step.qualifiedCount} className="border-b border-line">
+                <td className="py-2 pr-4">{step.qualifiedCount}</td>
+                <td className="py-2">
+                  {points(step.bonusPoints)} ({usd(step.bonusPoints / REWARDS.pointsPerUsd)})
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <ul className="mt-4 list-disc space-y-2 pl-5 text-base leading-relaxed text-ink">
+          <li>You cannot refer yourself.</li>
+          <li>A referral between people at the same company does not count.</li>
+          <li>A company can be credited only to its first referrer.</li>
           <li>
-            Spend earns {REWARDS.pointsPerDiscountedDollar} points per {usd(1)} of the discounted
-            product price. Tax and shipping are not included. The discounted price is the base even
-            when you pay the list price instead.
+            If the qualifying order is returned or refunded, the points from that qualified
+            referral are reversed, including a milestone bonus that no longer applies.
           </li>
           <li>
-            A referral pays {points(REWARDS.referralPointsReferrer)} to the referrer and{" "}
-            {points(REWARDS.referralPointsNewMember)} to the new member once the new member confirms
-            their email. No purchase is required.
+            Referral points are capped at {points(REWARDS.referralYearlyCapPoints)} (
+            {usd(REWARDS.referralYearlyCapPoints / REWARDS.pointsPerUsd)}) per person per calendar
+            year.
           </li>
+          <li>WOLAB may withhold points for fraud or abuse.</li>
         </ul>
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold">4. Purchase choices</h2>
+        <h2 className="text-xl font-semibold">5. Purchase choices</h2>
         <p className="mt-3 text-base leading-relaxed text-ink">
           At purchase you choose one of the three options below. The figures are an illustration,
           not a listed product: list price {usd(example.listPriceUsd)}, discount{" "}
@@ -96,7 +147,7 @@ function RewardsTerms() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold">5. Monthly specials</h2>
+        <h2 className="text-xl font-semibold">6. Monthly specials</h2>
         <p className="mt-3 text-base leading-relaxed text-ink">
           No monthly specials are listed. When one is offered, a few lenses or lights can be
           redeemed for half the regular point price.
@@ -109,7 +160,7 @@ function RewardsTerms() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold">6. Applying points to an order</h2>
+        <h2 className="text-xl font-semibold">7. Applying points to an order</h2>
         <p className="mt-3 text-base leading-relaxed text-ink">
           {REWARDS.pointsPerUsd} points equal {usd(1)}. Purchased points and earned points use this
           same rate. Points apply from {points(1000)}, in steps of {REWARDS.pointsPerUsd}.
@@ -117,7 +168,7 @@ function RewardsTerms() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold">7. Year-end invitation</h2>
+        <h2 className="text-xl font-semibold">8. Year-end invitation</h2>
         <p className="mt-3 text-base leading-relaxed text-ink">
           Members with a qualifying balance of earned points may be invited, by a link sent only to
           them, to redeem Amazon gift cards. Prepaid amounts cannot be converted to gift cards.

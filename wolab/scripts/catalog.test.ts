@@ -115,8 +115,20 @@ test("every model sits in one family and quote options include not sure", () => 
   assert.equal(REWARDS.pointsPerUsd, 200);
   assert.equal(REWARDS.dollarsPerThousandPoints, 5);
   assert.equal(REWARDS.pointsPerDiscountedDollar, 10);
-  assert.equal(REWARDS.referralPointsReferrer, 2000);
-  assert.equal(REWARDS.referralPointsNewMember, 2000);
+  assert.equal(REWARDS.signupReferralPointsEach, 2000);
+  assert.equal(REWARDS.qualifiedReferralReferrerPoints, 10000);
+  assert.equal(REWARDS.qualifiedReferralNewMemberPoints, 5000);
+  assert.equal(REWARDS.qualifiedOrderMinimumUsd, 300);
+  assert.equal(REWARDS.qualifiedReturnWindowDays, 30);
+  assert.equal(REWARDS.referralYearlyCapPoints, 500000);
+  assert.deepEqual(
+    REWARDS.referralMilestones.map((step) => [step.qualifiedCount, step.bonusPoints]),
+    [
+      [3, 20000],
+      [10, 100000],
+      [25, 400000],
+    ],
+  );
   const example = purchaseExample();
   assert.equal(example.discountedPriceUsd, 400);
   assert.equal(example.discountPoints, 4000);
