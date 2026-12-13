@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   EMPTY_FILTERS,
+  facetRows,
   filterProducts,
   filtersToSearch,
   parseFilters,
@@ -48,6 +49,18 @@ test("OR within a group and AND across groups", () => {
     cylindricalOnly.some((product) => product.tags.object.includes("Flat Parts") && !product.tags.object.includes("Cylindrical Parts")),
     false,
   );
+});
+
+test("facets absent from the catalog are hidden, filtered zeros stay", () => {
+  const sensors = facetRows(platforms, EMPTY_FILTERS, "platform").map((row) => row.value);
+  assert.equal(sensors.includes("Robot Cell"), false);
+  const parts = facetRows(platforms, EMPTY_FILTERS, "parts");
+  assert.equal(parts.some((row) => row.value === "Mounts"), false);
+  assert.equal(parts.some((row) => row.value === "Rotary Stage"), true);
+  const motion = facetRows(platforms, { ...EMPTY_FILTERS, object: ["Cylindrical Parts"] }, "motion");
+  const blocked = motion.find((row) => row.count === 0);
+  assert.ok(blocked);
+  assert.equal(blocked.disabled, true);
 });
 
 test("URL filters round-trip and drop unknown values", () => {

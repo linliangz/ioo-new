@@ -85,6 +85,30 @@ export function facetCounts(
   return counts;
 }
 
+export type FacetRow = {
+  value: string;
+  count: number;
+  disabled: boolean;
+};
+
+/** Values with no products in the full set are omitted. A zero caused by other filters stays, disabled. */
+export function facetRows(
+  products: CatalogProduct[],
+  selection: FilterSelection,
+  key: CatalogTagGroup,
+): FacetRow[] {
+  const baseline = facetCounts(products, EMPTY_FILTERS, key);
+  const current = facetCounts(products, selection, key);
+  const group = FACET_GROUPS.find((item) => item.key === key);
+  const rows: FacetRow[] = [];
+  for (const value of group?.values ?? []) {
+    if ((baseline.get(value) ?? 0) === 0) continue;
+    const count = current.get(value) ?? 0;
+    rows.push({ value, count, disabled: count === 0 });
+  }
+  return rows;
+}
+
 function splitParam(value: unknown): string[] {
   if (Array.isArray(value)) {
     return value.flatMap((item) => splitParam(item));
