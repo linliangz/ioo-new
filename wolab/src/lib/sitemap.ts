@@ -1,10 +1,10 @@
-import { PLATFORMS } from "../data/catalog.ts";
+import { productsInSection } from "../data/catalog-query.ts";
 
 export function sitemapPaths(): string[] {
   return [
     "/",
     "/platforms",
-    ...PLATFORMS.map((platform) => `/platforms/${platform.code}`),
+    ...productsInSection("platforms").map((product) => `/platforms/${product.slug}`),
     "/about",
     "/custom",
     "/quote",

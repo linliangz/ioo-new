@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { EMPTY_FILTERS, filtersToSearch } from "@/data/catalog-filter";
 import { LEAD_TIME, WARRANTY } from "@/data/commercial";
 import { Wordmark } from "./Wordmark";
 
@@ -16,22 +17,37 @@ export function Footer() {
           <h2 className="text-xs font-semibold tracking-[0.16em] text-muted">PLATFORMS</h2>
           <ul className="mt-4 space-y-2.5 text-sm">
             <li>
-              <Link to="/platforms" search={{ application: "area" }} className="text-ink hover:text-navy">
+              <Link
+                to="/platforms"
+                search={filtersToSearch({ ...EMPTY_FILTERS, platform: ["2D Area-Scan Platform"] })}
+                className="text-ink hover:text-navy"
+              >
                 2D area-scan
               </Link>
             </li>
             <li>
-              <Link to="/platforms" search={{ application: "line" }} className="text-ink hover:text-navy">
+              <Link
+                to="/platforms"
+                search={filtersToSearch({ ...EMPTY_FILTERS, platform: ["2D Line-Scan Platform"] })}
+                className="text-ink hover:text-navy"
+              >
                 Line-scan
               </Link>
             </li>
             <li>
-              <Link to="/platforms" search={{ application: "profile" }} className="text-ink hover:text-navy">
+              <Link
+                to="/platforms"
+                search={filtersToSearch({
+                  ...EMPTY_FILTERS,
+                  platform: ["3D Point Laser", "3D Line Laser Platform"],
+                })}
+                className="text-ink hover:text-navy"
+              >
                 3D laser profiling
               </Link>
             </li>
             <li>
-              <Link to="/platforms" search={{ application: "mounts" }} className="text-ink hover:text-navy">
+              <Link to="/platforms" hash="mounts" className="text-ink hover:text-navy">
                 Mounts & test stands
               </Link>
             </li>

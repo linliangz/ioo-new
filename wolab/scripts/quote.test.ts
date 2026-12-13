@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { NOT_SURE_MODEL } from "../src/data/catalog.ts";
+import { NOT_SURE_MODEL, quoteModelOptions } from "../src/data/catalog.ts";
 import {
   deliverQuote,
   newReference,
@@ -14,7 +14,7 @@ const good = {
   company: "Analytical Engines",
   country: "United Kingdom",
   application: "Solder joints on a small PCB.",
-  model: "WO-P180 — Portable linear-motor platform",
+  model: quoteModelOptions()[0],
   quantity: "2",
   timeline: "Within 30 days",
   message: "Need the instrument case.",

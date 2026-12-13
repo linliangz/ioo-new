@@ -1,29 +1,32 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { z } from "zod";
+import { MOUNTS, mountQuoteOption } from "@/data/catalog";
 import {
-  APPLICATIONS,
-  CATALOG_VIEWS,
-  FAMILIES,
-  FAMILY_IDS,
-  MOUNTS,
-  PLATFORMS,
-  applicationTitle,
-  coverImage,
-  mountQuoteOption,
-  platformsForApplication,
-  platformsInFamily,
-  type CatalogView,
-} from "@/data/catalog";
+  EMPTY_FILTERS,
+  activeFilterChips,
+  catalogQuoteOption,
+  facetCounts,
+  filterProducts,
+  filtersToSearch,
+  parseFilters,
+  toggleFilter,
+} from "@/data/catalog-filter";
+import { productsInSection } from "@/data/catalog-query";
+import type { CatalogTagGroup } from "@/data/catalog-types";
 import { pageMeta } from "@/lib/meta";
-import { cx } from "@/lib/cx";
+import { primaryClass } from "@/components/site/buttonStyles";
+import { CatalogFilters } from "@/components/site/CatalogFilters";
 import { CommercialTerms } from "@/components/site/CommercialTerms";
-import { PageIntro } from "@/components/site/PageIntro";
 import { PhotoSlot } from "@/components/site/PhotoSlot";
-import { ProductPhoto } from "@/components/site/ProductPhoto";
+
+const optionalText = z.string().optional().catch("");
 
 const searchSchema = z.object({
-  family: z.enum(FAMILY_IDS).optional().catch(undefined),
-  application: z.enum(CATALOG_VIEWS).optional().catch(undefined),
+  sensor: optionalText,
+  part: optionalText,
+  motion: optionalText,
+  component: optionalText,
 });
 
 export const Route = createFileRoute("/platforms/")({
@@ -32,145 +35,199 @@ export const Route = createFileRoute("/platforms/")({
     pageMeta({
       title: "Platforms | WOLAB",
       description:
-        "Quote-based WOLAB test platforms for 2D area-scan, line-scan, and 3D laser profiling, plus mounts and test stands. No list prices.",
+        "Quote-only WOLAB test platforms for 2D area-scan, line-scan, 3D point laser, and 3D line laser work. Filter by sensor, part, motion, and components.",
       path: "/platforms",
     }),
   component: PlatformsPage,
 });
 
-const VIEW_FILTERS: Array<{ id?: CatalogView; label: string }> = [
-  { label: "All" },
-  ...APPLICATIONS.map((item) => ({ id: item.id as CatalogView, label: item.title })),
-  { id: "mounts", label: "Mounts & test stands" },
-];
+const PLATFORMS = productsInSection("platforms");
+
+function topTags(tags: string[]): string[] {
+  return tags.slice(0, 3);
+}
 
 function PlatformsPage() {
-  const { family, application } = Route.useSearch();
-  const view = APPLICATIONS.find((item) => item.id === application);
-  const familyInfo = FAMILIES.find((item) => item.id === family);
-  const showMounts = application === "mounts" || (!application && !family);
-  const models =
-    application === "mounts"
-      ? []
-      : application
-        ? platformsForApplication(application).filter((item) => !family || item.family === family)
-        : family
-          ? platformsInFamily(family)
-          : PLATFORMS;
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: "/platforms/" });
+  const selection = parseFilters(search);
+  const results = filterProducts(PLATFORMS, selection);
+  const chips = activeFilterChips(selection);
+  const [drawer, setDrawer] = useState(false);
 
-  const title = view
-    ? view.title
-    : application === "mounts"
-      ? "Mounts & test stands"
-      : familyInfo
-        ? familyInfo.title
-        : "Platforms";
-  const lede = view
-    ? view.summary
-    : application === "mounts"
-      ? "TME mounts, the Swivellink SLM demo case and modular mounts, and a basic 2D camera test stand. Quoted with the station. No list price."
-      : familyInfo
-        ? familyInfo.summary
-        : `${PLATFORMS.length} motion platforms, grouped here by the uses named in the published notes. A model can appear under more than one application. Where a load is not published, the model says Confirm on quote.`;
+  function apply(next: typeof selection) {
+    void navigate({ search: filtersToSearch(next), replace: true });
+  }
+
+  function onToggle(key: CatalogTagGroup, value: string) {
+    const count = facetCounts(PLATFORMS, selection, key).get(value) ?? 0;
+    if (count === 0 && !selection[key].includes(value)) return;
+    apply(toggleFilter(selection, key, value));
+  }
+
+  const filters = (
+    <CatalogFilters products={PLATFORMS} selection={selection} onToggle={onToggle} idPrefix="desk" />
+  );
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-16 lg:py-20">
-      <PageIntro eyebrow="PLATFORMS" title={title} lede={lede} />
+    <div className="mx-auto max-w-6xl px-6 py-12 lg:py-16">
+      <p className="text-[13px] font-semibold tracking-[0.16em] text-navy">PLATFORMS</p>
+      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">Test platforms</h1>
+      <p className="mt-4 max-w-2xl text-lg text-muted">
+        Standardized stations, quoted for the application. No list price. Bring your own camera or
+        3D laser head.
+      </p>
       <div className="mt-4">
         <CommercialTerms />
       </div>
-      <p className="mt-3 max-w-2xl text-sm text-muted">
-        Request a quote. These are standardized platforms, configured for the application. There is
-        no list price and no cart.
-      </p>
 
-      <nav aria-label="Filter by application" className="mt-10 flex flex-wrap gap-x-6 gap-y-3">
-        {VIEW_FILTERS.map((filter) => {
-          const selected = filter.id === application || (!filter.id && !application && !family);
-          return (
-            <Link
-              key={filter.label}
-              to="/platforms"
-              search={filter.id ? { application: filter.id } : {}}
-              className={cx(
-                "border-b-2 pb-1 text-lg font-medium",
-                selected ? "border-navy text-navy" : "border-transparent text-muted hover:text-navy",
-              )}
-              aria-current={selected ? "page" : undefined}
+      <div className="mt-10 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10">
+        <aside className="hidden lg:block">
+          <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2">{filters}</div>
+        </aside>
+        <div>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              className="border border-line px-4 py-2 text-sm font-medium text-navy lg:hidden"
+              aria-expanded={drawer}
+              onClick={() => setDrawer(true)}
             >
-              {filter.label}
-            </Link>
-          );
-        })}
-      </nav>
+              Filter
+            </button>
+            <p className="text-sm text-muted">
+              {results.length} {results.length === 1 ? "platform" : "platforms"}
+            </p>
+            {chips.length > 0 ? (
+              <button
+                type="button"
+                className="text-sm font-medium text-navy hover:underline"
+                onClick={() => apply(EMPTY_FILTERS)}
+              >
+                Clear all
+              </button>
+            ) : null}
+          </div>
+          {chips.length > 0 ? (
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {chips.map((chip) => (
+                <li key={`${chip.key}-${chip.value}`}>
+                  <button
+                    type="button"
+                    className="border border-line bg-wash px-3 py-1 text-sm text-ink"
+                    onClick={() => onToggle(chip.key, chip.value)}
+                  >
+                    {chip.value}
+                    <span className="ml-2 text-muted" aria-hidden="true">
+                      ×
+                    </span>
+                    <span className="sr-only">Remove {chip.value}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
 
-      {application === "mounts" ? null : (
-        <div className="mt-6">
-          {models.map((platform) => (
-            <Link
-              key={platform.code}
-              to="/platforms/$code"
-              params={{ code: platform.code }}
-              className="grid items-center gap-6 border-b border-line py-8 md:grid-cols-[9.5rem_minmax(0,1fr)_16rem]"
-            >
-              <div className="bg-white md:w-[9.5rem]">
-                <ProductPhoto image={coverImage(platform)} />
-              </div>
-              <div className="min-w-0">
-                <p className="font-mono text-sm text-navy">{platform.code}</p>
-                <h2 className="mt-1 text-2xl font-semibold tracking-tight text-ink">{platform.name}</h2>
-                <p className="mt-2 text-[15px] text-muted">
-                  {FAMILIES.find((item) => item.id === platform.family)?.title}
-                  <span aria-hidden="true"> · </span>
-                  {platform.applications.map((id) => applicationTitle(id)).join(", ")}
-                </p>
-                <p className="mt-2 text-[15px] text-muted">
-                  {platform.drive}
-                  <span aria-hidden="true"> · </span>
-                  Load {platform.load}
-                </p>
-              </div>
-              <dl className="min-w-0 break-words font-mono text-sm leading-relaxed text-ink">
-                <div className="grid grid-cols-[7.5rem_1fr] gap-2">
-                  <dt className="text-muted">Travel</dt>
-                  <dd>{platform.travel}</dd>
-                </div>
-                <div className="mt-1 grid grid-cols-[7.5rem_1fr] gap-2">
-                  <dt className="text-muted">Repeatability</dt>
-                  <dd>{platform.repeatability}</dd>
-                </div>
-              </dl>
-            </Link>
-          ))}
-        </div>
-      )}
+          <ul className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {results.map((product) => {
+              const image = product.images[0];
+              const tags = topTags([
+                ...product.tags.platform,
+                ...product.tags.object,
+                ...product.tags.motion,
+                ...product.tags.parts,
+              ]);
+              return (
+                <li key={product.id} className="flex flex-col border border-line bg-white">
+                  <Link to="/platforms/$code" params={{ code: product.slug }} className="bg-wash">
+                    {image ? (
+                      <img
+                        src={image.src}
+                        alt={image.alt}
+                        width={image.width}
+                        height={image.height}
+                        loading="lazy"
+                        decoding="async"
+                        className="aspect-[4/3] w-full object-contain"
+                      />
+                    ) : null}
+                  </Link>
+                  <div className="flex flex-1 flex-col px-4 py-4">
+                    {product.model ? (
+                      <p className="font-mono text-xs text-navy">{product.model}</p>
+                    ) : null}
+                    <h2 className="mt-1 text-lg font-semibold tracking-tight text-ink">
+                      <Link to="/platforms/$code" params={{ code: product.slug }} className="hover:underline">
+                        {product.name}
+                      </Link>
+                    </h2>
+                    {tags.length > 0 ? (
+                      <p className="mt-2 text-sm text-muted">{tags.join(" · ")}</p>
+                    ) : null}
+                    <Link
+                      to="/quote"
+                      search={{ model: catalogQuoteOption(product) }}
+                      className={`${primaryClass} mt-4`}
+                    >
+                      Request quote
+                    </Link>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
 
-      {showMounts ? (
-        <section className="mt-14">
-          <h2 className="text-2xl font-semibold tracking-tight text-ink">Mounts & test stands</h2>
-          <p className="mt-3 max-w-2xl text-muted">
-            Quoted with the station. No published dimensions on this page.
-          </p>
-          <ul className="mt-6">
-            {MOUNTS.map((item) => (
-              <li key={item.code} className="grid items-start gap-6 border-b border-line py-8 md:grid-cols-[9.5rem_minmax(0,1fr)]">
-                <PhotoSlot label={item.name} />
-                <div>
-                  <p className="font-mono text-sm text-navy">{item.code}</p>
-                  <h3 className="mt-1 text-2xl font-semibold tracking-tight">{item.name}</h3>
-                  <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">{item.summary}</p>
+          <section id="mounts" className="mt-16 border-t border-line pt-10">
+            <h2 className="text-2xl font-semibold tracking-tight">Mounts also quoted</h2>
+            <p className="mt-3 max-w-2xl text-muted">
+              TME mounts, the Swivellink SLM demo case, and a basic 2D camera stand are quoted with
+              a station. Dimensions are confirmed on the quote.
+            </p>
+            <ul className="mt-6 grid gap-6 md:grid-cols-3">
+              {MOUNTS.map((item) => (
+                <li key={item.code} className="border border-line p-4">
+                  <PhotoSlot label={item.name} />
+                  <h3 className="mt-4 text-lg font-semibold">{item.name}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{item.summary}</p>
                   <Link
                     to="/quote"
                     search={{ model: mountQuoteOption(item) }}
-                    className="mt-4 inline-block text-[15px] font-medium text-navy hover:underline"
+                    className="mt-4 inline-block text-sm font-medium text-navy hover:underline"
                   >
-                    Request a quote
+                    Request quote
                   </Link>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
+
+      {drawer ? (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button
+            type="button"
+            className="absolute inset-0 bg-ink/40"
+            aria-label="Close filters"
+            onClick={() => setDrawer(false)}
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filters"
+            className="absolute inset-y-0 left-0 w-[min(100%,20rem)] overflow-y-auto bg-white px-5 py-6"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold">Filter</h2>
+              <button type="button" className="text-sm font-medium text-navy" onClick={() => setDrawer(false)}>
+                Close
+              </button>
+            </div>
+            <div className="mt-6">
+              <CatalogFilters products={PLATFORMS} selection={selection} onToggle={onToggle} idPrefix="drawer" />
+            </div>
+          </div>
+        </div>
       ) : null}
     </div>
   );
