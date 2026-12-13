@@ -1,5 +1,6 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { z } from "zod";
 import { MOUNTS, mountQuoteOption } from "@/data/catalog";
 import {
@@ -18,7 +19,6 @@ import { pageMeta } from "@/lib/meta";
 import { primaryClass } from "@/components/site/buttonStyles";
 import { CatalogFilters } from "@/components/site/CatalogFilters";
 import { CommercialTerms } from "@/components/site/CommercialTerms";
-import { PhotoSlot } from "@/components/site/PhotoSlot";
 
 const optionalText = z.string().optional().catch("");
 
@@ -54,6 +54,20 @@ function PlatformsPage() {
   const results = filterProducts(PLATFORMS, selection);
   const chips = activeFilterChips(selection);
   const [drawer, setDrawer] = useState(false);
+
+  useEffect(() => {
+    if (!drawer) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDrawer(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [drawer]);
 
   function apply(next: typeof selection) {
     void navigate({ search: filtersToSearch(next), replace: true });
@@ -138,8 +152,8 @@ function PlatformsPage() {
                 ...product.tags.parts,
               ]);
               return (
-                <li key={product.id} className="flex flex-col border border-line bg-white">
-                  <Link to="/platforms/$code" params={{ code: product.slug }} className="bg-wash">
+                <li key={product.id} className="flex h-full flex-col border border-line bg-white">
+                  <Link to="/platforms/$code" params={{ code: product.slug }} className="shrink-0 bg-wash">
                     {image ? (
                       <img
                         src={image.src}
@@ -153,21 +167,17 @@ function PlatformsPage() {
                     ) : null}
                   </Link>
                   <div className="flex flex-1 flex-col px-4 py-4">
-                    {product.model ? (
-                      <p className="font-mono text-xs text-navy">{product.model}</p>
-                    ) : null}
-                    <h2 className="mt-1 text-lg font-semibold tracking-tight text-ink">
+                    <p className="min-h-4 font-mono text-xs text-navy">{product.model}</p>
+                    <h2 className="mt-1 line-clamp-2 min-h-[3.25rem] text-lg font-semibold leading-snug tracking-tight text-ink">
                       <Link to="/platforms/$code" params={{ code: product.slug }} className="hover:underline">
                         {product.name}
                       </Link>
                     </h2>
-                    {tags.length > 0 ? (
-                      <p className="mt-2 text-sm text-muted">{tags.join(" · ")}</p>
-                    ) : null}
+                    <p className="mt-2 line-clamp-2 min-h-[2.5rem] text-sm text-muted">{tags.join(" · ")}</p>
                     <Link
                       to="/quote"
                       search={{ model: catalogQuoteOption(product) }}
-                      className={`${primaryClass} mt-4`}
+                      className={`${primaryClass} mt-auto`}
                     >
                       Request quote
                     </Link>
@@ -185,14 +195,14 @@ function PlatformsPage() {
             </p>
             <ul className="mt-6 grid gap-6 md:grid-cols-3">
               {MOUNTS.map((item) => (
-                <li key={item.code} className="border border-line p-4">
-                  <PhotoSlot label={item.name} />
+                <li key={item.code} className="flex h-full flex-col border border-line p-5">
+                  <MountMark name={item.name} />
                   <h3 className="mt-4 text-lg font-semibold">{item.name}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{item.summary}</p>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{item.summary}</p>
                   <Link
                     to="/quote"
                     search={{ model: mountQuoteOption(item) }}
-                    className="mt-4 inline-block text-sm font-medium text-navy hover:underline"
+                    className={`${primaryClass} mt-5`}
                   >
                     Request quote
                   </Link>
@@ -203,32 +213,51 @@ function PlatformsPage() {
         </div>
       </div>
 
-      {drawer ? (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button
-            type="button"
-            className="absolute inset-0 bg-ink/40"
-            aria-label="Close filters"
-            onClick={() => setDrawer(false)}
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Filters"
-            className="absolute inset-y-0 left-0 w-[min(100%,20rem)] overflow-y-auto bg-white px-5 py-6"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Filter</h2>
-              <button type="button" className="text-sm font-medium text-navy" onClick={() => setDrawer(false)}>
-                Close
-              </button>
-            </div>
-            <div className="mt-6">
-              <CatalogFilters products={PLATFORMS} selection={selection} onToggle={onToggle} idPrefix="drawer" />
-            </div>
-          </div>
-        </div>
-      ) : null}
+      {drawer
+        ? createPortal(
+            <div className="fixed inset-0 z-[60] lg:hidden">
+              <button
+                type="button"
+                className="absolute inset-0 bg-ink/40"
+                aria-label="Close filters"
+                onClick={() => setDrawer(false)}
+              />
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Filters"
+                className="absolute inset-0 flex flex-col bg-white"
+              >
+                <div className="flex items-center justify-between border-b border-line px-5 py-4">
+                  <h2 className="text-lg font-semibold">Filter</h2>
+                  <button type="button" className="text-sm font-medium text-navy" onClick={() => setDrawer(false)}>
+                    Close
+                  </button>
+                </div>
+                <div className="flex-1 overflow-y-auto px-5 py-6">
+                  <CatalogFilters products={PLATFORMS} selection={selection} onToggle={onToggle} idPrefix="drawer" />
+                </div>
+                <div className="border-t border-line bg-white px-5 py-4">
+                  <button type="button" className={`${primaryClass} w-full`} onClick={() => setDrawer(false)}>
+                    Show {results.length} {results.length === 1 ? "result" : "results"}
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
+  );
+}
+
+function MountMark({ name }: { name: string }) {
+  return (
+    <svg viewBox="0 0 64 40" className="h-10 w-16 text-navy" aria-hidden="true">
+      <title>{name}</title>
+      <rect x="4" y="28" width="56" height="4" fill="currentColor" />
+      <rect x="30" y="8" width="4" height="20" fill="currentColor" />
+      <rect x="18" y="8" width="28" height="4" fill="currentColor" />
+    </svg>
   );
 }
