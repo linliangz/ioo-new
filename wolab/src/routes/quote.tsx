@@ -14,7 +14,7 @@ export const Route = createFileRoute("/quote")({
     pageMeta({
       title: "Request a quote | WOLAB",
       description:
-        "Request a quote for a WOLAB platform, lens, calibration target, or lighting demo kit. No list prices.",
+        "Request a quote for a WOLAB test platform, mount, or test stand. No list prices.",
       path: "/quote",
     }),
   component: QuotePage,
