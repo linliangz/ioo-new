@@ -149,8 +149,8 @@ function RewardsTerms() {
       <section className="mt-10">
         <h2 className="text-xl font-semibold">6. Monthly specials</h2>
         <p className="mt-3 text-base leading-relaxed text-ink">
-          No monthly specials are listed. When one is offered, a few lenses or lights can be
-          redeemed for half the regular point price.
+          No monthly specials are listed. When one is offered, a few catalog items can be redeemed
+          for half the regular point price.
         </p>
         <p className="mt-3 text-base leading-relaxed text-ink">
           Illustration only, not an item for sale: a {usd(example.catalogItemUsd)} value is{" "}

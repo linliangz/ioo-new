@@ -6,9 +6,9 @@ import { CommercialTerms } from "@/components/site/CommercialTerms";
 export const Route = createFileRoute("/contact")({
   head: () =>
     pageMeta({
-      title: "Contact | WOLAB",
+      title: "Talk to an engineer | WOLAB",
       description:
-        "Contact WOLAB. New requests go through the quote form. Pricing, delivered to your door in the US, is confirmed on the quote.",
+        "Talk to a WOLAB engineer about a test platform for 2D, line-scan, or 3D laser profiling. New requests go through the quote form.",
       path: "/contact",
     }),
   component: ContactPage,
@@ -19,10 +19,12 @@ function ContactPage() {
     <article className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
       <div className="max-w-2xl">
         <p className="text-[13px] font-semibold tracking-[0.16em] text-navy">CONTACT</p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">Contact</h1>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+          Talk to an engineer
+        </h1>
         <p className="mt-6 text-lg leading-relaxed text-muted">
-          The quote form is how WOLAB takes a new request. A reply goes to the work email you
-          submit.
+          Tell us the application and the camera or 3D laser head you already use. A reply goes to
+          the work email you submit. A new station request goes through the quote form.
         </p>
         <dl className="mt-12 max-w-xl space-y-8">
           <div>

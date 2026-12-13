@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { FAMILIES } from "@/data/catalog";
 import { LEAD_TIME, WARRANTY } from "@/data/commercial";
 import { Wordmark } from "./Wordmark";
 
@@ -10,41 +9,35 @@ export function Footer() {
         <div>
           <Wordmark label="WOLAB" className="h-9" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
-            Ready-to-use lab hardware for optics and machine-vision engineers.
+            Application-based test platforms for machine vision. One station works with any brand's camera or 3D laser head.
           </p>
         </div>
         <div>
           <h2 className="text-xs font-semibold tracking-[0.16em] text-muted">PLATFORMS</h2>
           <ul className="mt-4 space-y-2.5 text-sm">
-            {FAMILIES.map((family) => (
-              <li key={family.id}>
-                <Link
-                  to="/platforms"
-                  search={{ family: family.id }}
-                  className="text-ink hover:text-navy"
-                >
-                  {family.title}
-                </Link>
-              </li>
-            ))}
+            <li>
+              <Link to="/platforms" search={{ application: "area" }} className="text-ink hover:text-navy">
+                2D area-scan
+              </Link>
+            </li>
+            <li>
+              <Link to="/platforms" search={{ application: "line" }} className="text-ink hover:text-navy">
+                Line-scan
+              </Link>
+            </li>
+            <li>
+              <Link to="/platforms" search={{ application: "profile" }} className="text-ink hover:text-navy">
+                3D laser profiling
+              </Link>
+            </li>
+            <li>
+              <Link to="/platforms" search={{ application: "mounts" }} className="text-ink hover:text-navy">
+                Mounts & test stands
+              </Link>
+            </li>
             <li>
               <Link to="/platforms" className="text-ink hover:text-navy">
                 All platforms
-              </Link>
-            </li>
-            <li>
-              <Link to="/lenses" className="text-ink hover:text-navy">
-                Lenses
-              </Link>
-            </li>
-            <li>
-              <Link to="/targets" className="text-ink hover:text-navy">
-                Calibration targets
-              </Link>
-            </li>
-            <li>
-              <Link to="/lighting" className="text-ink hover:text-navy">
-                Lighting demo kits
               </Link>
             </li>
           </ul>

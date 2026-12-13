@@ -1,11 +1,8 @@
-import { LENSES, lensByCode, lensQuoteOption } from "./lenses.ts";
-import { TMS_KIT, VISIONLUX_KIT, lightingQuoteOption } from "./lighting.ts";
-import { TARGETS, targetByCode, targetQuoteOption } from "./targets.ts";
-
 /**
- * WOLAB catalog — product identity, photos, and the quote-model list.
+ * WOLAB catalog — platforms, mounts, and the quote-model list.
  * Full specification tables live in ./specs.ts.
  * Change `FEATURED_CODE` to feature a different model on the home page.
+ * Applications list only uses named in the published notes. A model can sit in more than one.
  */
 
 export const FAMILY_IDS = ["portable", "desktop", "floor", "multi-axis"] as [
@@ -16,6 +13,19 @@ export const FAMILY_IDS = ["portable", "desktop", "floor", "multi-axis"] as [
 ];
 
 export type FamilyId = (typeof FAMILY_IDS)[number];
+
+export const APPLICATION_IDS = ["area", "line", "profile"] as ["area", "line", "profile"];
+
+export type ApplicationId = (typeof APPLICATION_IDS)[number];
+
+export const CATALOG_VIEWS = ["area", "line", "profile", "mounts"] as [
+  "area",
+  "line",
+  "profile",
+  "mounts",
+];
+
+export type CatalogView = (typeof CATALOG_VIEWS)[number];
 
 export type ProductImage = {
   src: string;
@@ -28,6 +38,8 @@ export type Platform = {
   code: string;
   name: string;
   family: FamilyId;
+  /** Uses named in the published notes. Not an exclusive assignment. */
+  applications: ApplicationId[];
   drive: string;
   travel: string;
   repeatability: string;
@@ -76,6 +88,55 @@ export const HERO_IMAGE: ProductImage = photo(
   "WO-D1000 long-travel desktop platform.",
 );
 
+export const APPLICATIONS: Array<{ id: ApplicationId; title: string; summary: string }> = [
+  {
+    id: "area",
+    title: "2D area-scan",
+    summary:
+      "A complete station for an area-scan camera you already own. Motion, PLC, and the fixture are quoted together. Swap the fixture for the next part.",
+  },
+  {
+    id: "line",
+    title: "Line-scan",
+    summary:
+      "Stations that the published notes describe for a line-scan camera. The camera stays yours. WOLAB quotes the motion, the control, and the fixture.",
+  },
+  {
+    id: "profile",
+    title: "3D laser profiling",
+    summary:
+      "Stations published for a 3D camera or laser head. Bring any brand of 3D laser line profiler. The platform does not include the head.",
+  },
+];
+
+export type MountQuote = {
+  code: string;
+  name: string;
+  summary: string;
+};
+
+/** Quote-only mounts and stands. No dimensions are published for these items. */
+export const MOUNTS: MountQuote[] = [
+  {
+    code: "TME",
+    name: "TME mounts",
+    summary:
+      "TME mounts, quoted with a WOLAB station for the camera or 3D laser head you already use. Dimensions are confirmed on the quote.",
+  },
+  {
+    code: "SLM",
+    name: "Swivellink SLM demo case and modular mounts",
+    summary:
+      "The Swivellink SLM demo case and modular mounts, quoted for a demo or test station. Travel and load are confirmed on the quote.",
+  },
+  {
+    code: "2D-STAND",
+    name: "Basic 2D camera test stand",
+    summary:
+      "A basic stand for a 2D area-scan camera. The camera is not included. The fixture is confirmed on the quote.",
+  },
+];
+
 export const FAMILIES: Family[] = [
   {
     id: "portable",
@@ -112,6 +173,7 @@ export const PLATFORMS: Platform[] = [
     code: "WO-P180",
     name: "Portable linear-motor platform",
     family: "portable",
+    applications: ["area", "profile"],
     drive: "Linear motor",
     travel: "180 mm",
     repeatability: "±2 μm",
@@ -127,6 +189,7 @@ export const PLATFORMS: Platform[] = [
     code: "WO-P180S",
     name: "Portable linear-motor platform, stowable bracket",
     family: "portable",
+    applications: ["area", "profile"],
     drive: "Linear motor",
     travel: "180 mm",
     repeatability: "±2 μm",
@@ -142,6 +205,7 @@ export const PLATFORMS: Platform[] = [
     code: "WO-P160",
     name: "Portable ball-screw platform",
     family: "portable",
+    applications: ["area", "profile"],
     drive: "Ball screw",
     travel: "160 mm",
     repeatability: "±0.02 mm",
@@ -159,6 +223,7 @@ export const PLATFORMS: Platform[] = [
     code: "WO-P100",
     name: "Opposed-camera portable platform",
     family: "portable",
+    applications: ["area", "profile"],
     drive: "Ball screw",
     travel: "100 mm",
     repeatability: "±0.02 mm",
@@ -173,6 +238,7 @@ export const PLATFORMS: Platform[] = [
     code: "WO-D180",
     name: "Desktop platform, part moves",
     family: "desktop",
+    applications: ["profile"],
     drive: "Linear motor",
     travel: "180 mm",
     repeatability: "±2 μm",
@@ -187,6 +253,7 @@ export const PLATFORMS: Platform[] = [
     code: "WO-D400",
     name: "Desktop high-precision platform",
     family: "desktop",
+    applications: ["area", "profile"],
     drive: "Linear motor",
     travel: "400 mm",
     repeatability: "±2 μm",
@@ -202,6 +269,7 @@ export const PLATFORMS: Platform[] = [
     code: "WO-D1000",
     name: "Long-travel desktop platform",
     family: "desktop",
+    applications: ["area", "profile"],
     drive: "Linear motor",
     travel: "1000 mm",
     repeatability: "±1 μm",
@@ -216,6 +284,7 @@ export const PLATFORMS: Platform[] = [
     code: "WO-D250",
     name: "Compact desktop platform",
     family: "desktop",
+    applications: ["profile"],
     drive: "Linear motor",
     travel: "250 mm",
     repeatability: "±1 μm",
@@ -230,6 +299,7 @@ export const PLATFORMS: Platform[] = [
     code: "WO-F380",
     name: "Floor-standing platform",
     family: "floor",
+    applications: ["profile"],
     drive: "Linear motor",
     travel: "380 mm",
     repeatability: "±1 μm",
@@ -244,6 +314,7 @@ export const PLATFORMS: Platform[] = [
     code: "WO-XYZ",
     name: "Multi-axis station",
     family: "multi-axis",
+    applications: ["line", "profile"],
     drive: "Linear motor or ball screw, per axis",
     travel: "Quoted per axis. Examples: XY 180 × 180 mm, or floor XYZ 350 / 300 / 300 mm.",
     repeatability: "±1 μm on the compact XY example; ±0.5 μm on the floor XYZ example",
@@ -304,23 +375,24 @@ export function modelOption(platform: Platform): string {
   return `${platform.code} — ${platform.name}`;
 }
 
-function lensQuoteOptions(): string[] {
-  return LENSES.map(lensQuoteOption);
+export function mountQuoteOption(item: MountQuote): string {
+  return `${item.code} — ${item.name}`;
 }
 
-function targetQuoteOptions(): string[] {
-  return TARGETS.map(targetQuoteOption);
+export function mountByCode(code: string | undefined): MountQuote | undefined {
+  if (!code) return undefined;
+  const key = code.trim().toUpperCase();
+  return MOUNTS.find((item) => item.code.toUpperCase() === key);
 }
 
-function lightingQuoteOptions(): string[] {
-  return [
-    lightingQuoteOption(VISIONLUX_KIT.partner, VISIONLUX_KIT.code, VISIONLUX_KIT.name),
-    lightingQuoteOption(TMS_KIT.partner, TMS_KIT.code, TMS_KIT.name),
-  ];
+export function platformsForApplication(id: ApplicationId): Platform[] {
+  return PLATFORMS.filter((item) => item.applications.includes(id));
 }
 
-function lightingOptionForCode(code: string): string | undefined {
-  return lightingQuoteOptions().find((option) => option.includes(code));
+export function applicationTitle(id: ApplicationId): string {
+  const application = APPLICATIONS.find((item) => item.id === id);
+  if (!application) throw new Error(`Unknown application: ${id}`);
+  return application.title;
 }
 
 export function coverImage(platform: Platform): ProductImage {
@@ -330,17 +402,9 @@ export function coverImage(platform: Platform): ProductImage {
 export function quoteModelOptions(): string[] {
   return [
     ...PLATFORMS.map(modelOption),
-    ...extraQuoteOptions(),
+    ...MOUNTS.map(mountQuoteOption),
     CUSTOM_BUILD,
     NOT_SURE_MODEL,
-  ];
-}
-
-function extraQuoteOptions(): string[] {
-  return [
-    ...lensQuoteOptions(),
-    ...targetQuoteOptions(),
-    ...lightingQuoteOptions(),
   ];
 }
 
@@ -351,10 +415,7 @@ export function resolveModelChoice(value: string | undefined): string {
   if (options.includes(value)) return value;
   const platform = platformByCode(value);
   if (platform) return modelOption(platform);
-  const lens = lensByCode(value);
-  if (lens) return lensQuoteOption(lens);
-  const target = targetByCode(value);
-  if (target) return targetQuoteOption(target);
-  const kit = lightingOptionForCode(value);
-  return kit ?? "";
+  const mount = mountByCode(value);
+  if (mount) return mountQuoteOption(mount);
+  return "";
 }

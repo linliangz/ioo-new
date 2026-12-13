@@ -58,7 +58,7 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#1b4f8a" },
       { name: "robots", content: "index, follow" },
-      { title: "WOLAB — Precision lab hardware" },
+      { title: "WOLAB — Test platforms for every machine-vision brand" },
       { property: "og:site_name", content: "WOLAB" },
     ],
     links: [

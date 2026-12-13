@@ -10,17 +10,15 @@ import {
   FAMILY_IDS,
   FEATURED_CODE,
   HERO_IMAGE,
+  MOUNTS,
   NOT_SURE_MODEL,
   PLATFORMS,
   featuredPlatform,
   quoteModelOptions,
   specRows,
 } from "../src/data/catalog.ts";
-import { LENSES } from "../src/data/lenses.ts";
-import { TMS_KIT, VISIONLUX_KIT } from "../src/data/lighting.ts";
 import { REWARDS, purchaseExample } from "../src/data/rewards.ts";
 import { MODEL_SPECS } from "../src/data/specs.ts";
-import { TARGETS } from "../src/data/targets.ts";
 import { LEAD_TIME, WARRANTY } from "../src/data/commercial.ts";
 import { buildSitemapXml, sitemapPaths } from "../src/lib/sitemap.ts";
 
@@ -64,6 +62,7 @@ test("catalog matches the published platform figures", () => {
     assert.equal(platform.load, load);
     assert.ok(platform.envelope.length > 0);
     assert.ok(platform.notes.length > 0);
+    assert.ok(platform.applications.length > 0);
     assert.ok(platform.images.length > 0);
     for (const image of platform.images) {
       assert.match(image.src, /^\/images\/WO-.+\.webp$/);
@@ -97,19 +96,12 @@ test("every model sits in one family and quote options include not sure", () => 
   assert.equal(seen.size, PLATFORMS.length);
   const options = quoteModelOptions();
   assert.equal(options.at(-1), NOT_SURE_MODEL);
-  assert.equal(
-    options.length,
-    PLATFORMS.length + LENSES.length + TARGETS.length + 2 + 2,
-  );
+  assert.equal(options.length, PLATFORMS.length + MOUNTS.length + 2);
   assert.ok(options.includes(CUSTOM_BUILD));
-  for (const lens of LENSES) {
-    assert.ok(options.some((option) => option.startsWith(lens.code)));
+  for (const mount of MOUNTS) {
+    assert.ok(options.some((option) => option.startsWith(mount.code)));
   }
-  for (const target of TARGETS) {
-    assert.ok(options.some((option) => option.startsWith(target.code)));
-  }
-  assert.ok(options.some((option) => option.includes(VISIONLUX_KIT.code)));
-  assert.ok(options.some((option) => option.includes(TMS_KIT.code)));
+  assert.equal(options.some((option) => /lens|lighting|target/i.test(option)), false);
   assert.equal(LEAD_TIME, "2-4 weeks");
   assert.equal(WARRANTY, "1-year warranty");
   assert.equal(REWARDS.pointsPerUsd, 200);
@@ -152,13 +144,9 @@ test("sitemap lists every model and skips a cart", () => {
   for (const platform of PLATFORMS) {
     assert.match(platform.code, /^WO-[A-Z0-9]+$/);
   }
-  for (const lens of LENSES) {
-    assert.ok(xml.includes(`/lenses/${lens.code}`));
-  }
-  for (const target of TARGETS) {
-    assert.ok(xml.includes(`/targets/${target.code}`));
-  }
-  assert.ok(xml.includes("https://wolab.com/lighting"));
+  assert.equal(xml.includes("/lenses"), false);
+  assert.equal(xml.includes("/targets"), false);
+  assert.equal(xml.includes("/lighting"), false);
   assert.equal(xml.includes("https://wolab.com/rewards"), false);
 });
 
