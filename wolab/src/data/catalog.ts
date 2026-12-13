@@ -1,3 +1,6 @@
+import { catalogQuoteOption } from "./catalog-filter.ts";
+import { CATALOG_PRODUCTS } from "./catalog-products.ts";
+
 /**
  * WOLAB catalog — platforms, mounts, and the quote-model list.
  * Full specification tables live in ./specs.ts.
@@ -401,7 +404,7 @@ export function coverImage(platform: Platform): ProductImage {
 
 export function quoteModelOptions(): string[] {
   return [
-    ...PLATFORMS.map(modelOption),
+    ...CATALOG_PRODUCTS.filter((product) => product.section === "platforms").map(catalogQuoteOption),
     ...MOUNTS.map(mountQuoteOption),
     CUSTOM_BUILD,
     NOT_SURE_MODEL,
@@ -413,9 +416,14 @@ export function resolveModelChoice(value: string | undefined): string {
   if (value === "custom" || value === CUSTOM_BUILD) return CUSTOM_BUILD;
   const options = quoteModelOptions();
   if (options.includes(value)) return value;
-  const platform = platformByCode(value);
-  if (platform) return modelOption(platform);
   const mount = mountByCode(value);
   if (mount) return mountQuoteOption(mount);
+  const key = value.trim().toUpperCase();
+  const product = CATALOG_PRODUCTS.find(
+    (item) =>
+      item.section === "platforms" &&
+      (item.slug.toUpperCase() === key || item.model.toUpperCase() === key),
+  );
+  if (product) return catalogQuoteOption(product);
   return "";
 }

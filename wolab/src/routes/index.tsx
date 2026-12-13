@@ -1,11 +1,11 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { APPLICATIONS, FAMILIES, HERO_IMAGE } from "@/data/catalog";
+import { APPLICATIONS } from "@/data/catalog";
+import { EMPTY_FILTERS, filtersToSearch } from "@/data/catalog-filter";
+import { productBySlug, productsInSection } from "@/data/catalog-query";
 import { LEAD_TIME, WARRANTY } from "@/data/commercial";
-import { CUSTOM_IMAGES } from "@/data/custom";
 import { pageMeta } from "@/lib/meta";
 import { cx } from "@/lib/cx";
 import { bandClass, primaryClass, secondaryClass } from "@/components/site/buttonStyles";
-import { ProductPhoto } from "@/components/site/ProductPhoto";
 
 const BRANDS = [
   "Cognex",
@@ -30,9 +30,20 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
+const APPLICATION_SENSORS: Record<(typeof APPLICATIONS)[number]["id"], string[]> = {
+  area: ["2D Area-Scan Platform"],
+  line: ["2D Line-Scan Platform"],
+  profile: ["3D Point Laser", "3D Line Laser Platform"],
+};
+
 function HomePage() {
-  const portable = FAMILIES.find((family) => family.id === "portable");
-  const desktop = FAMILIES.find((family) => family.id === "desktop");
+  const hero = productBySlug("wl-3dbx180");
+  const heroImage = hero?.images[0];
+  const stationCards = [
+    productBySlug("wl-3dbx180"),
+    productBySlug("wl-mk3d250-a"),
+  ].filter((item) => item != null);
+  const customShots = productsInSection("customized").slice(0, 4);
 
   return (
     <div>
@@ -56,8 +67,17 @@ function HomePage() {
             </Link>
           </div>
         </div>
-        <div className="w-full lg:-mr-6 lg:max-w-[714px] lg:justify-self-end">
-          <ProductPhoto image={HERO_IMAGE} priority />
+        <div className="w-full bg-wash lg:-mr-6 lg:max-w-[714px] lg:justify-self-end">
+          {heroImage ? (
+            <img
+              src={heroImage.src}
+              alt={heroImage.alt}
+              width={heroImage.width}
+              height={heroImage.height}
+              decoding="async"
+              className="h-auto w-full object-contain"
+            />
+          ) : null}
         </div>
       </section>
 
@@ -75,7 +95,7 @@ function HomePage() {
               <li key={application.id}>
                 <Link
                   to="/platforms"
-                  search={{ application: application.id }}
+                  search={filtersToSearch({ ...EMPTY_FILTERS, platform: APPLICATION_SENSORS[application.id] })}
                   className="block h-full border border-line px-6 py-7 hover:border-navy"
                 >
                   <h3 className="text-xl font-semibold text-ink">{application.title}</h3>
@@ -102,26 +122,38 @@ function HomePage() {
             models, a touchscreen. Floor and multi-axis stations are quoted the same way.
           </p>
           <div className="mt-12 grid gap-8 md:grid-cols-2">
-            {[desktop, portable].map((family) =>
-              family ? (
+            {stationCards.map((product) => {
+              const image = product.images[0];
+              return (
                 <Link
-                  key={family.id}
-                  to="/platforms"
-                  search={{ family: family.id }}
+                  key={product.id}
+                  to="/platforms/$code"
+                  params={{ code: product.slug }}
                   className="group flex h-full flex-col bg-white"
                 >
-                  <ProductPhoto image={family.image} />
+                  {image ? (
+                    <img
+                      src={image.src}
+                      alt={image.alt}
+                      width={image.width}
+                      height={image.height}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-[4/3] w-full object-contain"
+                    />
+                  ) : null}
                   <div className="flex flex-1 flex-col px-7 py-7">
-                    <h3 className="text-2xl font-semibold tracking-tight text-ink">{family.title}</h3>
-                    <p className="mt-3 text-[15px] leading-relaxed text-muted">{family.summary}</p>
+                    {product.model ? <p className="font-mono text-sm text-navy">{product.model}</p> : null}
+                    <h3 className="mt-1 text-2xl font-semibold tracking-tight text-ink">{product.name}</h3>
+                    <p className="mt-3 text-[15px] leading-relaxed text-muted">{product.description}</p>
                     <span className="mt-6 text-[15px] font-medium text-navy group-hover:underline">
-                      Browse {family.title.toLowerCase()}
+                      View station
                       <span aria-hidden="true"> →</span>
                     </span>
                   </div>
                 </Link>
-              ) : null,
-            )}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -198,19 +230,23 @@ function HomePage() {
             </Link>
           </div>
           <ul className="grid grid-cols-2 gap-3">
-            {CUSTOM_IMAGES.slice(0, 4).map((image) => (
-              <li key={image.src} className="bg-white">
-                <img
-                  src={image.src}
-                  alt={image.alt}
-                  width={800}
-                  height={600}
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[4/3] w-full object-contain"
-                />
-              </li>
-            ))}
+            {customShots.map((product) => {
+              const image = product.images[0];
+              if (!image) return null;
+              return (
+                <li key={product.id} className="bg-white">
+                  <img
+                    src={image.src}
+                    alt={image.alt}
+                    width={image.width}
+                    height={image.height}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[4/3] w-full object-contain"
+                  />
+                </li>
+              );
+            })}
           </ul>
         </div>
       </section>

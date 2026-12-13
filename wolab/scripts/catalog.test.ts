@@ -96,12 +96,13 @@ test("every model sits in one family and quote options include not sure", () => 
   assert.equal(seen.size, PLATFORMS.length);
   const options = quoteModelOptions();
   assert.equal(options.at(-1), NOT_SURE_MODEL);
-  assert.equal(options.length, PLATFORMS.length + MOUNTS.length + 2);
+  assert.equal(options.length, 75 + MOUNTS.length + 2);
   assert.ok(options.includes(CUSTOM_BUILD));
+  assert.ok(options.some((option) => option.startsWith("WL-3DBX180 —")));
   for (const mount of MOUNTS) {
     assert.ok(options.some((option) => option.startsWith(mount.code)));
   }
-  assert.equal(options.some((option) => /lens|lighting|target/i.test(option)), false);
+  assert.equal(options.some((option) => option.startsWith("WO-")), false);
   assert.equal(LEAD_TIME, "2-4 weeks");
   assert.equal(WARRANTY, "1-year warranty");
   assert.equal(REWARDS.pointsPerUsd, 200);
@@ -141,9 +142,8 @@ test("sitemap lists every model and skips a cart", () => {
   }
   assert.equal(xml.includes("/cart"), false);
   assert.equal(xml.includes("checkout"), false);
-  for (const platform of PLATFORMS) {
-    assert.match(platform.code, /^WO-[A-Z0-9]+$/);
-  }
+  assert.ok(xml.includes("https://wolab.com/platforms/wl-3dbx180"));
+  assert.equal(xml.includes("/platforms/WO-"), false);
   assert.equal(xml.includes("/lenses"), false);
   assert.equal(xml.includes("/targets"), false);
   assert.equal(xml.includes("/lighting"), false);
