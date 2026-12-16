@@ -12,6 +12,12 @@ import { Header } from "@/components/site/Header";
 import { primaryClass } from "@/components/site/buttonStyles";
 import { cx } from "@/lib/cx";
 
+// Apollo's website-visitor snippet. Inline, in the root head, so the tracker
+// starts on the first parse and the router's head scripts do not inject it again
+// on client navigations.
+const apolloWebsiteTracker =
+  'function initApollo(){var n=Math.random().toString(36).substring(7),o=document.createElement("script");o.src="https://assets.apollo.io/micro/website-tracker/tracker.iife.js?nocache="+n,o.async=!0,o.defer=!0,o.onload=function(){window.trackingFunctions.onLoad({appId:"6a111da9548020001db61603"})},document.head.appendChild(o)}initApollo();';
+
 function NotFoundComponent() {
   return (
     <div className="mx-auto max-w-xl px-6 py-24">
@@ -69,6 +75,7 @@ export const Route = createRootRoute({
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/site.webmanifest" },
     ],
+    scripts: [{ children: apolloWebsiteTracker }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
