@@ -10,6 +10,7 @@ import {
 } from "../src/data/catalog-filter.ts";
 import { CATALOG_PRODUCTS } from "../src/data/catalog-products.ts";
 import type { CatalogProduct } from "../src/data/catalog-types.ts";
+import { FEATURED_PLATFORMS } from "../src/data/featured.ts";
 
 const platforms = CATALOG_PRODUCTS.filter((product) => product.section === "platforms");
 
@@ -83,8 +84,26 @@ test("catalog images exist and models stay WL-", async () => {
   const { join, dirname } = await import("node:path");
   const { fileURLToPath } = await import("node:url");
   const root = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
-  assert.equal(platforms.length, 75);
+  assert.equal(platforms.length, 76);
   assert.equal(CATALOG_PRODUCTS.filter((product) => product.section === "customized").length, 35);
+  assert.equal(CATALOG_PRODUCTS.length, 111);
+  const floorXyz = CATALOG_PRODUCTS.find((product) => product.slug === "wl-xyz350300300-01");
+  assert.ok(floorXyz);
+  assert.equal(floorXyz.id, "wl-111");
+  assert.equal(floorXyz.model, "WL-XYZ350300300-01");
+  assert.equal(floorXyz.section, "platforms");
+  assert.deepEqual(floorXyz.tags.platform, ["3D Point Laser", "3D Line Laser Platform"]);
+  assert.deepEqual(floorXyz.tags.object, ["Flat Parts"]);
+  assert.deepEqual(floorXyz.tags.motion, ["XYZ (3-axis)"]);
+  assert.deepEqual(floorXyz.tags.parts, []);
+  assert.equal(floorXyz.images[0]?.width, 640);
+  assert.equal(floorXyz.images[0]?.height, 746);
+  assert.equal(FEATURED_PLATFORMS.length, 8);
+  for (const feature of FEATURED_PLATFORMS) {
+    assert.equal(feature.promoBadge, undefined, feature.slug);
+    assert.equal(feature.promoNote, undefined, feature.slug);
+    assert.ok(platforms.some((product) => product.slug === feature.slug), feature.slug);
+  }
   for (const product of CATALOG_PRODUCTS) {
     if (product.model) assert.match(product.model, /^WL-/);
     assert.ok(product.images.length > 0, product.slug);

@@ -1,6 +1,8 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { APPLICATIONS } from "@/data/catalog";
+import { CATALOG_PRODUCTS } from "@/data/catalog-products";
 import { EMPTY_FILTERS, filtersToSearch } from "@/data/catalog-filter";
+import { FEATURED_PLATFORMS } from "@/data/featured";
 import { productBySlug, productsInSection } from "@/data/catalog-query";
 import { LEAD_TIME, WARRANTY } from "@/data/commercial";
 import { pageMeta } from "@/lib/meta";
@@ -19,12 +21,31 @@ const BRANDS = [
   "Micro-Epsilon",
 ];
 
+const VALUE_PILLARS = [
+  {
+    title: "Test platform on the go",
+    body: "Rolling carry-case stations (16–22 kg) bring repeatable demos to customer plants and trade shows.",
+  },
+  {
+    title: "Micron-level precision",
+    body: "Linear-motor and ball-screw stages down to ±0.5 μm–±2 μm repeatability, with PLC/HMI control built in.",
+  },
+  {
+    title: "Zero custom-build delay",
+    body: "Skip weeks of sourcing linear stages, wiring controllers, and machining mounts. Mount your sensor and evaluate day one.",
+  },
+  {
+    title: "One station, any brand",
+    body: "Vendor-neutral camera and 3D laser fixtures work with Cognex, LMI, SICK, Keyence, Basler, SmartRay, and more.",
+  },
+] as const;
+
 export const Route = createFileRoute("/")({
   head: () =>
     pageMeta({
-      title: "WOLAB — Test platforms for every machine-vision brand",
+      title: "WOLAB — Portable, precise test platforms on the go",
       description:
-        "Application-based test platforms for 2D area-scan, line-scan, and 3D laser profiling. One station works with any brand's camera or 3D laser head. Swap the fixture. Request a quote.",
+        "Portable, precise test platforms on the go. ±2 μm stations in a rolling carry-case or on the lab bench for 2D, line-scan, and 3D evaluation. Works with any vision brand. Request a quote.",
       path: "/",
     }),
   component: HomePage,
@@ -39,27 +60,34 @@ const APPLICATION_SENSORS: Record<(typeof APPLICATIONS)[number]["id"], string[]>
 function HomePage() {
   const hero = productBySlug("wl-3dbx180");
   const heroImage = hero?.images[0];
-  const stationCards = [
-    productBySlug("wl-3dbx180"),
-    productBySlug("wl-mk3d250-a"),
-  ].filter((item) => item != null);
+  const featured = FEATURED_PLATFORMS.flatMap((feature) => {
+    const product = productBySlug(feature.slug);
+    return product ? [{ feature, product }] : [];
+  });
   const customShots = productsInSection("customized").slice(0, 4);
 
   return (
     <div>
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)] lg:gap-8 lg:py-20">
         <div>
-          <p className="text-[13px] font-semibold tracking-[0.16em] text-navy">MACHINE VISION</p>
+          <p className="text-[13px] font-semibold tracking-[0.16em] text-navy">
+            PORTABLE · PRECISE · VENDOR-NEUTRAL
+          </p>
           <h1 className="mt-4 text-[2.75rem] font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-6xl lg:text-[4.25rem]">
-            Complete test platforms.
-            <span className="mt-1 block">Any brand.</span>
+            Precision test platforms.
+            <span className="mt-1 block">Ready on the go.</span>
           </h1>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">
-            Application-based stations for 2D area-scan, line-scan, and 3D laser profiling. One
-            platform works with any brand's camera or 3D laser head. You only swap the fixture.
+            Bring micron-level repeatability (±2 μm) in a rolling carry-case straight to customer
+            sites and trade shows, or run repeatable 2D, line-scan, and 3D evaluations on your lab
+            bench. Works with any vision brand's camera or laser head; swap the fixture, not the
+            station.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/quote" className={primaryClass}>
+            <a href="#featured" className={primaryClass}>
+              Explore featured platforms
+            </a>
+            <Link to="/quote" className={secondaryClass}>
               Request a quote
             </Link>
             <Link to="/contact" className={secondaryClass}>
@@ -67,17 +95,105 @@ function HomePage() {
             </Link>
           </div>
         </div>
-        <div className="w-full bg-wash lg:-mr-6 lg:max-w-[714px] lg:justify-self-end">
+        <figure className="w-full lg:-mr-6 lg:max-w-[714px] lg:justify-self-end">
           {heroImage ? (
-            <img
-              src={heroImage.src}
-              alt={heroImage.alt}
-              width={heroImage.width}
-              height={heroImage.height}
-              decoding="async"
-              className="h-auto w-full object-contain"
-            />
+            <div className="bg-wash">
+              <img
+                src={heroImage.src}
+                alt={heroImage.alt}
+                width={heroImage.width}
+                height={heroImage.height}
+                decoding="async"
+                className="h-auto w-full object-contain"
+              />
+            </div>
           ) : null}
+          <figcaption className="mt-3 text-sm text-muted">
+            Unpacks in minutes · 180 mm linear motor · ±2 μm repeatability
+          </figcaption>
+        </figure>
+      </section>
+
+      <section className="border-t border-line bg-wash" aria-labelledby="why-heading">
+        <div className="mx-auto max-w-6xl px-6 py-14 lg:py-16">
+          <h2 id="why-heading" className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            Why teams choose WOLAB
+          </h2>
+          <ul className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {VALUE_PILLARS.map((pillar) => (
+              <li key={pillar.title}>
+                <h3 className="text-lg font-semibold text-ink">{pillar.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{pillar.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="featured" className="scroll-mt-24 border-t border-line" aria-labelledby="featured-heading">
+        <div className="mx-auto max-w-6xl px-6 py-16 lg:py-20">
+          <h2 id="featured-heading" className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            Featured platforms
+          </h2>
+          <p className="mt-4 max-w-2xl text-lg text-muted">
+            Eight flagship US models, from 16 kg carry-on demo cases to a 600 kg ±0.5 μm granite
+            metrology station, with 100+ additional configurations in the full catalog.
+          </p>
+          <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {featured.map(({ feature, product }) => {
+              const image = product.images[0];
+              return (
+                <li key={product.id} className="flex h-full">
+                  <Link
+                    to="/platforms/$code"
+                    params={{ code: product.slug }}
+                    className="group flex h-full w-full flex-col border border-line bg-white"
+                  >
+                    {image ? (
+                      <img
+                        src={image.src}
+                        alt={image.alt}
+                        width={image.width}
+                        height={image.height}
+                        loading="lazy"
+                        decoding="async"
+                        className="aspect-[4/3] w-full object-contain bg-white"
+                      />
+                    ) : null}
+                    <div className="flex flex-1 flex-col px-4 py-4">
+                      <p className="inline-flex w-fit max-w-full bg-wash px-2 py-1 text-[11px] font-semibold leading-snug tracking-wide text-navy">
+                        {feature.badge}
+                      </p>
+                      {feature.promoBadge ? (
+                        <p className="mt-2 inline-flex w-fit max-w-full bg-navy px-2 py-1 text-[11px] font-semibold leading-snug text-white">
+                          {feature.promoBadge}
+                        </p>
+                      ) : null}
+                      {product.model ? (
+                        <p className="mt-3 font-mono text-xs text-navy">{product.model}</p>
+                      ) : null}
+                      <h3 className="mt-1 text-lg font-semibold leading-snug tracking-tight text-ink">
+                        {product.name}
+                      </h3>
+                      <p className="mt-3 text-sm font-medium leading-relaxed text-ink">{feature.specs}</p>
+                      <p className="mt-2 text-sm leading-relaxed text-muted">{feature.value}</p>
+                      {feature.promoNote ? (
+                        <p className="mt-2 text-sm leading-relaxed text-navy">{feature.promoNote}</p>
+                      ) : null}
+                      <span className="mt-auto pt-5 text-[15px] font-medium text-navy group-hover:underline">
+                        View specs
+                        <span aria-hidden="true"> →</span>
+                      </span>
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <Link to="/platforms" className="mt-10 inline-block text-[15px] font-medium text-navy hover:underline">
+            Browse all {CATALOG_PRODUCTS.length} platforms
+            <span aria-hidden="true"> →</span>
+          </Link>
         </div>
       </section>
 
@@ -111,61 +227,14 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="border-t border-line bg-wash" aria-labelledby="stations-heading">
-        <div className="mx-auto max-w-6xl px-6 py-16 lg:py-20">
-          <h2 id="stations-heading" className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            Desktop and portable rolling-case stations
-          </h2>
-          <p className="mt-4 max-w-2xl text-lg text-muted">
-            The same idea in two forms. A desktop frame stays on the bench. A portable station
-            packs into a rolling instrument case. Motion, PLC control, and, on the published
-            models, a touchscreen. Floor and multi-axis stations are quoted the same way.
-          </p>
-          <div className="mt-12 grid gap-8 md:grid-cols-2">
-            {stationCards.map((product) => {
-              const image = product.images[0];
-              return (
-                <Link
-                  key={product.id}
-                  to="/platforms/$code"
-                  params={{ code: product.slug }}
-                  className="group flex h-full flex-col bg-white"
-                >
-                  {image ? (
-                    <img
-                      src={image.src}
-                      alt={image.alt}
-                      width={image.width}
-                      height={image.height}
-                      loading="lazy"
-                      decoding="async"
-                      className="aspect-[4/3] w-full object-contain"
-                    />
-                  ) : null}
-                  <div className="flex flex-1 flex-col px-7 py-7">
-                    {product.model ? <p className="font-mono text-sm text-navy">{product.model}</p> : null}
-                    <h3 className="mt-1 text-2xl font-semibold tracking-tight text-ink">{product.name}</h3>
-                    <p className="mt-3 text-[15px] leading-relaxed text-muted">{product.description}</p>
-                    <span className="mt-6 text-[15px] font-medium text-navy group-hover:underline">
-                      View station
-                      <span aria-hidden="true"> →</span>
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section className="border-t border-line" aria-labelledby="brands-heading">
+      <section className="border-t border-line bg-wash" aria-labelledby="brands-heading">
         <div className="mx-auto max-w-6xl px-6 py-16 lg:py-20">
           <h2 id="brands-heading" className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
             Works with your brand
           </h2>
           <p className="mt-4 max-w-2xl text-lg text-muted">
-            Examples of cameras and 3D laser heads a WOLAB station is built to accept. The head
-            stays yours. You change the fixture, not the platform.
+            Cameras and 3D laser heads a WOLAB station accepts. The head stays yours. Swap the
+            fixture, not the station.
           </p>
           <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-lg font-medium text-ink">
             {BRANDS.map((brand) => (
@@ -185,8 +254,8 @@ function HomePage() {
             For brands and distributors
           </h2>
           <p className="mt-4 max-w-2xl text-lg text-muted">
-            WOLAB is the demo and test partner for vision brands and their distributors, and a
-            one-stop test platform supplier for end users.
+            Demo stations, co-branded builds, and a written referral program for vision brands,
+            distributors, and end users.
           </p>
           <ul className="mt-8 grid gap-6 md:grid-cols-3">
             <li className="border border-line px-6 py-6">
@@ -222,8 +291,7 @@ function HomePage() {
               Custom builds and exhibition stands
             </h2>
             <p className="mt-5 text-lg leading-relaxed text-muted">
-              WOLAB builds custom demo, exhibition, and lab stands to your specification. Each one
-              is quoted.
+              Custom demo, exhibition, and lab stands, each one quoted to your specification.
             </p>
             <Link to="/custom" className={cx(primaryClass, "mt-8")}>
               See custom builds

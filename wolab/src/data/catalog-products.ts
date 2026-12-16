@@ -8031,5 +8031,81 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
         "alt": "Equipment Enclosure Concept 03"
       }
     ]
+  },
+  {
+    "id": "wl-111",
+    "slug": "wl-xyz350300300-01",
+    "model": "WL-XYZ350300300-01",
+    "name": "Floor-Standing XYZ High-Precision Platform",
+    "description": "Floor-standing 3-axis inspection platform with a granite base, X/Y cross linear motors (±0.5 μm repeatability), and a 300 mm Z-axis servo stage for multi-pass 3D scanning of larger parts.",
+    "section": "platforms",
+    "tags": {
+      "platform": [
+        "3D Point Laser",
+        "3D Line Laser Platform"
+      ],
+      "object": [
+        "Flat Parts"
+      ],
+      "motion": [
+        "XYZ (3-axis)"
+      ],
+      "parts": []
+    },
+    "specs": [
+      {
+        "label": "Effective travel (X / Y)",
+        "value": "350 × 300 mm"
+      },
+      {
+        "label": "X/Y repeatability",
+        "value": "±0.5 μm"
+      },
+      {
+        "label": "Guide straightness",
+        "value": "±3 μm"
+      },
+      {
+        "label": "Vertical (Z) straightness",
+        "value": "±3 μm"
+      },
+      {
+        "label": "Squareness",
+        "value": "±0.02°"
+      },
+      {
+        "label": "X/Y load capacity",
+        "value": "5 kg"
+      },
+      {
+        "label": "Z-axis travel / repeatability / load",
+        "value": "300 mm / ±0.02 mm / 30 kg"
+      },
+      {
+        "label": "Dimensions (L × W × H)",
+        "value": "770 × 1068 × 1700 mm"
+      },
+      {
+        "label": "Weight",
+        "value": "600 kg"
+      },
+      {
+        "label": "Structure",
+        "value": "Granite base, X/Y cross linear motors, Z-axis servo stage, PC/monitor control"
+      },
+      {
+        "label": "Power",
+        "value": "AC 220 V ±10%, 50 Hz (1500 W; regional voltage options available on quote)"
+      }
+    ],
+    "images": [
+      {
+        "file": "wl-xyz350300300-01-1.webp",
+        "src": "/catalog/wl-xyz350300300-01-1.webp",
+        "width": 640,
+        "height": 746,
+        "alt": "WL-XYZ350300300-01 Floor-Standing XYZ High-Precision Platform"
+      }
+    ]
   }
 ];
