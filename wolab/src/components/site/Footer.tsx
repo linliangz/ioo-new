@@ -8,7 +8,7 @@ export function Footer() {
     <footer className="border-t border-line bg-white">
       <div className="mx-auto grid max-w-6xl gap-12 px-6 py-16 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <Wordmark label="WOLAB" className="h-9" />
+          <Wordmark label="WOLAB" className="h-8 md:h-9" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
             Application-based test platforms for machine vision. One station works with any brand's camera or 3D laser head.
           </p>

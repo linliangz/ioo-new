@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img">
-  <title>WOLAB</title>
-  <path fill="#012878" d="M 1.76 7.8 L 7.56 24.13 L 12.29 24.13 L 15.92 14.07 L 19.48 24.05 L 24.36 24.13 L 30.16 8.11 L 30.16 7.8 L 25.29 7.87 L 21.65 18.4 L 18.17 7.87 L 13.83 7.8 L 10.2 18.4 L 6.64 7.87 Z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 1000.000 1000.000"><title>WOLAB</title><g fill="#012878"><path d="M0 0 L290 0 L290 84 L84 84 L84 290 L0 290 Z"/><path d="M710 0 L1000 0 L1000 290 L916 290 L916 84 L710 84 Z"/><path d="M1000 710 L1000 1000 L710 1000 L710 916 L916 916 L916 710 Z"/><path d="M0 710 L84 710 L84 916 L290 916 L290 1000 L0 1000 Z"/><path d="M458 0 H542 V104 H458 Z"/><path d="M458 896 H542 V1000 H458 Z"/><path d="M0 458 H104 V542 H0 Z"/><path d="M896 458 H1000 V542 H896 Z"/><g transform="translate(180 315.96) scale(1.70405)"><path d="M0 0 L61.74 0 L111.96 143.5 L162.19 0 L223.93 0 L148.32 216 L75.6 216 Z"/><path d="M299.98 216 L227.25 216 L151.65 0 L213.39 0 L263.61 143.5 L313.84 0 L375.57 0 Z"/></g></g></svg>
