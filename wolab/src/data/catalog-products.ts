@@ -8107,5 +8107,211 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
         "alt": "WL-XYZ350300300-01 Floor-Standing XYZ High-Precision Platform"
       }
     ]
+  },
+  {
+    "id": "wl-112",
+    "slug": "flexible-mounting-solutions",
+    "model": "",
+    "name": "Flexible Mounting Solutions",
+    "description": "Aim a camera or light at a part without rebuilding the workstation. Choose an articulated arm for angled views, a vertical rail for height changes, or combine both on one baseplate.",
+    "section": "platforms",
+    "tags": {
+      "platform": [],
+      "object": [],
+      "motion": [],
+      "parts": [
+        "Mounts"
+      ]
+    },
+    "specs": [
+      {
+        "label": "Magnetic base",
+        "value": "Reposition the arm on a magnetic work surface without drilling mounting holes."
+      },
+      {
+        "label": "Dual C-clamp",
+        "value": "Clamp one end to the edge of the bench and use the other to hold the device."
+      },
+      {
+        "label": "Support base",
+        "value": "Attach the arm to a baseplate and lock the joints at the desired angle."
+      },
+      {
+        "label": "Vertical rail",
+        "value": "Move the camera up or down while keeping the workpiece in place."
+      }
+    ],
+    "images": [
+      {
+        "file": "flexible-mounting-solutions-1.webp",
+        "src": "/catalog/flexible-mounting-solutions-1.webp",
+        "width": 290,
+        "height": 347,
+        "alt": "Camera rail and articulated arm on a shared baseplate"
+      },
+      {
+        "file": "flexible-mounting-solutions-2.webp",
+        "src": "/catalog/flexible-mounting-solutions-2.webp",
+        "width": 280,
+        "height": 364,
+        "alt": "Magnetic flexible arm"
+      },
+      {
+        "file": "flexible-mounting-solutions-3.webp",
+        "src": "/catalog/flexible-mounting-solutions-3.webp",
+        "width": 222,
+        "height": 376,
+        "alt": "Dual C-clamp arm"
+      },
+      {
+        "file": "flexible-mounting-solutions-4.webp",
+        "src": "/catalog/flexible-mounting-solutions-4.webp",
+        "width": 248,
+        "height": 237,
+        "alt": "Flexible arm with support base"
+      },
+      {
+        "file": "flexible-mounting-solutions-5.webp",
+        "src": "/catalog/flexible-mounting-solutions-5.webp",
+        "width": 139,
+        "height": 265,
+        "alt": "Camera on a vertical rail"
+      }
+    ]
+  },
+  {
+    "id": "wl-113",
+    "slug": "ai-vision-guided-illumination",
+    "model": "",
+    "name": "AI Vision-Guided Illumination",
+    "description": "Show operators where to place a part, then check its position with a camera. A projected guide and front lighting help operators spot and correct misalignment at the workstation.",
+    "section": "platforms",
+    "tags": {
+      "platform": [
+        "2D Area-Scan Platform"
+      ],
+      "object": [],
+      "motion": [],
+      "parts": []
+    },
+    "specs": [
+      {
+        "label": "Micro LED projector",
+        "value": "The projector marks the target position directly on the work surface. The operator aligns the part with this guide before the camera checks placement."
+      },
+      {
+        "label": "Front illumination",
+        "value": "The light faces the part so the camera can see its outline and edges. Adjust the camera arm to keep the target area in view."
+      },
+      {
+        "label": "Placement check",
+        "value": "The vision system compares the observed position with the target and flags misalignment for the operator to correct."
+      }
+    ],
+    "images": [
+      {
+        "file": "ai-vision-guided-illumination-1.webp",
+        "src": "/catalog/ai-vision-guided-illumination-1.webp",
+        "width": 279,
+        "height": 292,
+        "alt": "Projector and inspection camera above the workpiece"
+      },
+      {
+        "file": "ai-vision-guided-illumination-2.webp",
+        "src": "/catalog/ai-vision-guided-illumination-2.webp",
+        "width": 315,
+        "height": 300,
+        "alt": "Front view of the demonstration station"
+      },
+      {
+        "file": "ai-vision-guided-illumination-3.webp",
+        "src": "/catalog/ai-vision-guided-illumination-3.webp",
+        "width": 341,
+        "height": 342,
+        "alt": "Illumination assembly with adjustable camera arm"
+      },
+      {
+        "file": "ai-vision-guided-illumination-4.webp",
+        "src": "/catalog/ai-vision-guided-illumination-4.webp",
+        "width": 355,
+        "height": 366,
+        "alt": "Side view of the light and camera"
+      }
+    ]
+  },
+  {
+    "id": "wl-114",
+    "slug": "pts5-starter-v1",
+    "model": "PTS5-STARTER-V1",
+    "name": "Portable Lab Test Station",
+    "description": "Compare camera angles and lighting on the same part. The vertical track and light bracket share a white wooden baseplate, so the workpiece can stay in place between tests.",
+    "section": "platforms",
+    "tags": {
+      "platform": [
+        "2D Area-Scan Platform"
+      ],
+      "object": [],
+      "motion": [],
+      "parts": [
+        "Mounts"
+      ]
+    },
+    "specs": [
+      {
+        "label": "Camera positioning",
+        "value": "Vertical track module, camera angle module and universal camera mount"
+      },
+      {
+        "label": "Lighting support",
+        "value": "Light mounting bracket"
+      },
+      {
+        "label": "Work surface",
+        "value": "White wooden baseplate"
+      },
+      {
+        "label": "Camera extension plate",
+        "value": "250 × 60 mm, mounted above the track for extra camera height"
+      },
+      {
+        "label": "Case size (L × W × H)",
+        "value": "530 × 230 × 350 mm"
+      },
+      {
+        "label": "Packaged weight",
+        "value": "9 kg"
+      },
+      {
+        "label": "Optional analog controller",
+        "value": "SD-1000-D1-PS2.5A-XX"
+      },
+      {
+        "label": "Optional XY table",
+        "value": "XY-TABLE"
+      }
+    ],
+    "images": [
+      {
+        "file": "pts5-starter-v1-1.webp",
+        "src": "/catalog/pts5-starter-v1-1.webp",
+        "width": 510,
+        "height": 494,
+        "alt": "Portable test station with camera mount and light bracket"
+      },
+      {
+        "file": "pts5-starter-v1-2.webp",
+        "src": "/catalog/pts5-starter-v1-2.webp",
+        "width": 236,
+        "height": 601,
+        "alt": "Extension plate dimensions"
+      },
+      {
+        "file": "pts5-starter-v1-3.webp",
+        "src": "/catalog/pts5-starter-v1-3.webp",
+        "width": 461,
+        "height": 308,
+        "alt": "Carrying case dimensions"
+      }
+    ]
   }
 ];

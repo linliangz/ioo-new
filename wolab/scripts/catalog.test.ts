@@ -96,7 +96,7 @@ test("every model sits in one family and quote options include not sure", () => 
   assert.equal(seen.size, PLATFORMS.length);
   const options = quoteModelOptions();
   assert.equal(options.at(-1), NOT_SURE_MODEL);
-  assert.equal(options.length, 76 + MOUNTS.length + 2);
+  assert.equal(options.length, 79 + MOUNTS.length + 2);
   assert.ok(options.includes(CUSTOM_BUILD));
   assert.ok(options.some((option) => option.startsWith("WL-3DBX180 —")));
   for (const mount of MOUNTS) {

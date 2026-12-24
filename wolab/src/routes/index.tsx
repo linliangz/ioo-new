@@ -199,6 +199,42 @@ function HomePage() {
         </div>
       </section>
 
+      <section className="border-t border-line bg-wash" aria-labelledby="spie-heading">
+        <div className="mx-auto max-w-6xl px-6 py-16">
+          <h2 id="spie-heading" className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            WOLAB at SPIE
+          </h2>
+          <ul className="mt-8 grid gap-6 md:grid-cols-3">
+            {["flexible-mounting-solutions", "ai-vision-guided-illumination", "pts5-starter-v1"].map((slug) => {
+              const product = productBySlug(slug);
+              if (!product) return null;
+              const image = productViews(product)[0];
+              return (
+                <li key={slug}>
+                  <Link
+                    to="/platforms/$code"
+                    params={{ code: slug }}
+                    className="group block h-full border border-line bg-white hover:border-navy"
+                  >
+                    <img
+                      src={image.src}
+                      alt={image.alt}
+                      width={image.width}
+                      height={image.height}
+                      loading="lazy"
+                      className="aspect-[4/3] w-full object-contain p-4"
+                    />
+                    <h3 className="border-t border-line p-5 text-xl font-semibold tracking-tight text-navy group-hover:underline">
+                      {product.name}
+                    </h3>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
       <section className="border-t border-line" aria-labelledby="applications-heading">
         <div className="mx-auto max-w-6xl px-6 py-16 lg:py-20">
           <h2 id="applications-heading" className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">

@@ -48,6 +48,10 @@ function PlatformMissing() {
 
 function PlatformDetail() {
   const { product } = Route.useLoaderData();
+  const illumination = product.slug === "ai-vision-guided-illumination";
+  const details = illumination
+    ? "How the system works"
+    : product.slug === "flexible-mounting-solutions" ? "Mounting options" : "Specifications";
   const tags = [
     ...product.tags.platform,
     ...product.tags.object,
@@ -76,12 +80,14 @@ function PlatformDetail() {
       {tags.length > 0 ? <p className="mt-8 max-w-2xl text-sm text-muted">{tags.join(" · ")}</p> : null}
       {product.specs.length > 0 ? (
         <div className="mt-10 max-w-3xl">
-          <h2 className="text-2xl font-semibold tracking-tight">Specifications</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">{details}</h2>
           <dl className="mt-4">
             {product.specs.map((row) => (
               <div
                 key={row.label}
-                className="grid gap-1 border-b border-line py-3 sm:grid-cols-[16rem_minmax(0,1fr)] sm:gap-6"
+                id={illumination ? (row.label === "Micro LED projector" ? "projector" :
+                  row.label === "Front illumination" ? "illumination" : undefined) : undefined}
+                className="grid scroll-mt-24 gap-1 border-b border-line py-3 sm:grid-cols-[16rem_minmax(0,1fr)] sm:gap-6"
               >
                 <dt className="text-sm text-muted">{row.label}</dt>
                 <dd className="text-sm">{row.value}</dd>

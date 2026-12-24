@@ -130,6 +130,9 @@ const renderSizes: Record<string, [number, number]> = {
   "equipment-enclosure-concept-02-1.webp": [512, 512],
   "equipment-enclosure-concept-03-1.webp": [512, 512],
   "wl-xyz350300300-01-1.webp": [1122, 1402],
+  "flexible-mounting-solutions-1.webp": [1254, 1254],
+  "ai-vision-guided-illumination-1.webp": [1254, 1254],
+  "pts5-starter-v1-1.webp": [1254, 1254],
 };
 
 type ProductView = CatalogImage & { drawing?: CatalogImage };

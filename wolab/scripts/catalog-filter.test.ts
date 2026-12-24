@@ -56,7 +56,7 @@ test("facets absent from the catalog are hidden, filtered zeros stay", () => {
   const sensors = facetRows(platforms, EMPTY_FILTERS, "platform").map((row) => row.value);
   assert.equal(sensors.includes("Robot Cell"), false);
   const parts = facetRows(platforms, EMPTY_FILTERS, "parts");
-  assert.equal(parts.some((row) => row.value === "Mounts"), false);
+  assert.equal(parts.find((row) => row.value === "Mounts")?.count, 2);
   assert.equal(parts.some((row) => row.value === "Rotary Stage"), true);
   const motion = facetRows(platforms, { ...EMPTY_FILTERS, object: ["Cylindrical Parts"] }, "motion");
   const blocked = motion.find((row) => row.count === 0);
@@ -79,14 +79,18 @@ test("URL filters round-trip and drop unknown values", () => {
   assert.equal(filtersToSearch(EMPTY_FILTERS).sensor, undefined);
 });
 
-test("catalog images exist and models stay WL-", async () => {
+test("catalog images exist and product codes match the published model", async () => {
   const { existsSync } = await import("node:fs");
   const { join, dirname } = await import("node:path");
   const { fileURLToPath } = await import("node:url");
   const root = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
-  assert.equal(platforms.length, 76);
+  assert.equal(platforms.length, 79);
   assert.equal(CATALOG_PRODUCTS.filter((product) => product.section === "customized").length, 35);
-  assert.equal(CATALOG_PRODUCTS.length, 111);
+  assert.equal(CATALOG_PRODUCTS.length, 114);
+  for (const slug of ["flexible-mounting-solutions","ai-vision-guided-illumination","pts5-starter-v1"]) {
+    assert.equal(platforms.filter((item) => item.slug === slug).length, 1);
+    assert.ok(sample(slug).specs.length >= 3);
+  }
   const floorXyz = CATALOG_PRODUCTS.find((product) => product.slug === "wl-xyz350300300-01");
   assert.ok(floorXyz);
   assert.equal(floorXyz.id, "wl-111");
@@ -105,7 +109,8 @@ test("catalog images exist and models stay WL-", async () => {
     assert.ok(platforms.some((product) => product.slug === feature.slug), feature.slug);
   }
   for (const product of CATALOG_PRODUCTS) {
-    if (product.model) assert.match(product.model, /^WL-/);
+    if (product.slug === "pts5-starter-v1") assert.equal(product.model, "PTS5-STARTER-V1");
+    else if (product.model) assert.match(product.model, /^WL-/);
     assert.ok(product.images.length > 0, product.slug);
     for (const image of product.images) {
       assert.equal(existsSync(join(root, image.src.slice(1))), true, image.src);
