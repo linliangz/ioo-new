@@ -1,0 +1,35 @@
+name: Build WOLAB release candidate
+on:
+  push:
+    branches: [wolab-build-2419207a]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: wolab
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: wolab
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run build
+      - run: |
+          test -f .output/server/wrangler.json
+          test -f .output/public/products/wl-3dbx180-2.webp
+          test "$(find .output/public/products -name '*.webp' | wc -l)" -eq 128
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wolab-worker
+          path: wolab/.output/
+          include-hidden-files: true
+          retention-days: 1
+          if-no-files-found: error
