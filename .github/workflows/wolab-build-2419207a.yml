@@ -31,6 +31,8 @@ jobs:
           for (const v of views) assert(existsSync("public" + v.src) && existsSync("public" + v.drawing.src));
           TEST
       - run: npm run typecheck
+      - run: npm test > /tmp/wolab-tests.log 2>&1 || (grep -E 'not ok|✖|ℹ|^# (fail|pass)' /tmp/wolab-tests.log; exit 1)
+        continue-on-error: true
       - run: npm run build
       - run: |
           test -f .output/server/wrangler.json
