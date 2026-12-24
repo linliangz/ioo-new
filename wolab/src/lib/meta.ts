@@ -1,6 +1,6 @@
 export const SITE_URL = "https://wolab.com";
 export const SITE_NAME = "WOLAB";
-export const OG_IMAGE = `${SITE_URL}/og.png`;
+export const OG_IMAGE = `${SITE_URL}/og.png?v=platforms`;
 
 export function pageMeta(input: {
   title: string;

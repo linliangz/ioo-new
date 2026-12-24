@@ -1,3 +1,4 @@
+import { productViews } from "@/data/catalog-media";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -144,7 +145,7 @@ function PlatformsPage() {
 
           <ul className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {results.map((product) => {
-              const image = product.images[0];
+              const image = productViews(product)[0];
               const tags = topTags([
                 ...product.tags.platform,
                 ...product.tags.object,
@@ -153,7 +154,7 @@ function PlatformsPage() {
               ]);
               return (
                 <li key={product.id} className="flex h-full flex-col border border-line bg-white">
-                  <Link to="/platforms/$code" params={{ code: product.slug }} className="shrink-0 bg-wash">
+                  <Link to="/platforms/$code" params={{ code: product.slug }} className="shrink-0 bg-white">
                     {image ? (
                       <img
                         src={image.src}

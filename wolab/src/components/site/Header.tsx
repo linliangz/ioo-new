@@ -37,7 +37,7 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-line bg-white">
       <div className="mx-auto flex h-[4.25rem] max-w-6xl items-center justify-between gap-4 px-6 md:grid md:grid-cols-[1fr_auto_1fr]">
         <Link to="/" aria-label="WOLAB home" className="justify-self-start">
-          <Wordmark className="h-7 md:h-8" />
+          <Wordmark className="h-6 md:h-7" />
         </Link>
         <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
           {NAV.map((item) => (

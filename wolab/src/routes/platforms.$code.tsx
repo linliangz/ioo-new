@@ -1,5 +1,5 @@
 import { Link, createFileRoute, notFound, redirect } from "@tanstack/react-router";
-import { useState } from "react";
+import { CatalogGallery } from "@/components/site/CatalogGallery";
 import { catalogQuoteOption } from "@/data/catalog-filter";
 import { productBySlug } from "@/data/catalog-query";
 import { pageMeta } from "@/lib/meta";
@@ -48,8 +48,6 @@ function PlatformMissing() {
 
 function PlatformDetail() {
   const { product } = Route.useLoaderData();
-  const [index, setIndex] = useState(0);
-  const image = product.images[index] ?? product.images[0];
   const tags = [
     ...product.tags.platform,
     ...product.tags.object,
@@ -72,43 +70,9 @@ function PlatformDetail() {
       <div className="mt-4">
         <CommercialTerms />
       </div>
-      {image ? (
-        <div className="mt-10 max-w-3xl">
-          <div className="bg-wash">
-            <img
-              src={image.src}
-              alt={image.alt}
-              width={image.width}
-              height={image.height}
-              decoding="async"
-              className="aspect-[4/3] w-full object-contain"
-            />
-          </div>
-          {product.images.length > 1 ? (
-            <ul className="mt-3 flex gap-3">
-              {product.images.map((item, itemIndex) => (
-                <li key={item.file}>
-                  <button
-                    type="button"
-                    className={itemIndex === index ? "border border-navy" : "border border-line"}
-                    onClick={() => setIndex(itemIndex)}
-                  >
-                    <img
-                      src={item.src}
-                      alt=""
-                      width={item.width}
-                      height={item.height}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-16 w-20 object-contain"
-                    />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      ) : null}
+      <div className="mt-10 max-w-3xl">
+        <CatalogGallery product={product} key={product.slug} priority />
+      </div>
       {tags.length > 0 ? <p className="mt-8 max-w-2xl text-sm text-muted">{tags.join(" · ")}</p> : null}
       {product.specs.length > 0 ? (
         <div className="mt-10 max-w-3xl">
