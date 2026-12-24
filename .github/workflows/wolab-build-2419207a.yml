@@ -20,6 +20,16 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --no-audit --no-fund
+      - run: |
+          node --experimental-strip-types --input-type=module <<'TEST'
+          import { CATALOG_PRODUCTS } from "./src/data/catalog-products.ts";
+          import { productViews } from "./src/data/catalog-media.ts";
+          import assert from "node:assert/strict";
+          import { existsSync } from "node:fs";
+          const views = CATALOG_PRODUCTS.flatMap(productViews);
+          assert.equal(views.length, 128);
+          for (const v of views) assert(existsSync("public" + v.src) && existsSync("public" + v.drawing.src));
+          TEST
       - run: npm run typecheck
       - run: npm run build
       - run: |
