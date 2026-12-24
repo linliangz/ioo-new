@@ -1,3 +1,4 @@
+import { productViews } from "@/data/catalog-media";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { APPLICATIONS } from "@/data/catalog";
 import { CATALOG_PRODUCTS } from "@/data/catalog-products";
@@ -59,7 +60,7 @@ const APPLICATION_SENSORS: Record<(typeof APPLICATIONS)[number]["id"], string[]>
 
 function HomePage() {
   const hero = productBySlug("wl-3dbx180");
-  const heroImage = hero?.images[0];
+  const heroImage = hero ? productViews(hero)[0] : undefined;
   const featured = FEATURED_PLATFORMS.flatMap((feature) => {
     const product = productBySlug(feature.slug);
     return product ? [{ feature, product }] : [];
@@ -97,19 +98,20 @@ function HomePage() {
         </div>
         <figure className="w-full lg:-mr-6 lg:max-w-[714px] lg:justify-self-end">
           {heroImage ? (
-            <div className="bg-wash">
+            <div className="bg-white">
               <img
                 src={heroImage.src}
                 alt={heroImage.alt}
                 width={heroImage.width}
                 height={heroImage.height}
+                fetchPriority="high"
                 decoding="async"
                 className="h-auto w-full object-contain"
               />
             </div>
           ) : null}
           <figcaption className="mt-3 text-sm text-muted">
-            Unpacks in minutes · 180 mm linear motor · ±2 μm repeatability
+            WL-3DBX180 · Product rendering · 180 mm linear motor · ±2 μm repeatability
           </figcaption>
         </figure>
       </section>
@@ -141,7 +143,7 @@ function HomePage() {
           </p>
           <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {featured.map(({ feature, product }) => {
-              const image = product.images[0];
+              const image = productViews(product)[0];
               return (
                 <li key={product.id} className="flex h-full">
                   <Link
@@ -299,7 +301,7 @@ function HomePage() {
           </div>
           <ul className="grid grid-cols-2 gap-3">
             {customShots.map((product) => {
-              const image = product.images[0];
+              const image = productViews(product)[0];
               if (!image) return null;
               return (
                 <li key={product.id} className="bg-white">

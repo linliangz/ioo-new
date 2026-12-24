@@ -1,3 +1,4 @@
+import { CatalogGallery } from "@/components/site/CatalogGallery";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { productsInSection } from "@/data/catalog-query";
 import { pageMeta } from "@/lib/meta";
@@ -36,20 +37,9 @@ function CustomPage() {
       </Link>
       <ul className="mt-14 grid grid-cols-1 gap-10 sm:grid-cols-2">
         {products.map((product) => {
-          const image = product.images[0];
           return (
             <li key={product.id} className="border border-line bg-white">
-              {image ? (
-                <img
-                  src={image.src}
-                  alt={image.alt}
-                  width={image.width}
-                  height={image.height}
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[4/3] w-full bg-wash object-contain"
-                />
-              ) : null}
+              <CatalogGallery product={product} />
               <div className="px-5 py-5">
                 {product.model ? <p className="font-mono text-xs text-navy">{product.model}</p> : null}
                 <h2 className="mt-1 text-xl font-semibold tracking-tight">{product.name}</h2>
